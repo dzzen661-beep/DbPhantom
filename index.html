@@ -896,7 +896,6 @@
             const currentPageUrl = window.location.origin + window.location.pathname;
             const targetRedirectUri = (appState.discordRedirectUri || '').trim() || currentPageUrl;
 
-            // Discord refuse obligatoirement les URLs commençant par file://
             if (targetRedirectUri.startsWith('file://') || !/^https?:\/\//i.test(targetRedirectUri)) {
                 showToast("OAuth2 impossible depuis un fichier local (file://). Lance la page via http://localhost ou utilise la connexion par pseudo ci-dessous.", "error");
                 const pseudoInput = document.getElementById('discord-username-input');
@@ -1201,6 +1200,9 @@
                     <div>
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="px-2 py-0.5 bg-dbz-cyan text-black font-phantom font-black text-[10px] rounded">幻卡 BOOSTER</span>
+                            <h2 class="font-display text-2xl text-white tracking-wide">${shop.shopName}</h2>
+                            ${isOwner ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-dbz-orange/20 text-dbz-orange border border-dbz-orange/40">MA BOUTIQUE</span>' : ''}
+                        </div>
                         <div class="flex items-center gap-2 mt-1.5 flex-wrap">
                             <span class="text-xs text-gray-300 flex items-center gap-1.5 font-medium">
                                 <i class="fa-brands fa-discord text-dbz-discord"></i>
@@ -1453,6 +1455,12 @@
             copyToClipboard(window._lastPreparedDmMessage);
             showToast("Message MP copié dans le presse-papiers !", "success");
         }
+
+        function copySellerTag(tag) {
+            copyToClipboard(tag);
+            showToast(`Pseudo Discord "${tag}" copié !`, 'info');
+        }
+
         function handleCardImageUrl(url, side) {
             const cleanUrl = (url || '').trim();
             const previewEl = document.getElementById(`preview-${side}`);
@@ -1470,6 +1478,21 @@
             previewEl.src = cleanUrl;
             previewEl.classList.remove('hidden');
             placeholderEl.classList.add('hidden');
+        }
+
+        function openAddCardModal() {
+            appState.tempImages = { front: null, back: null };
+            document.getElementById('add-card-form').reset();
+            
+            ['front', 'back'].forEach(side => {
+                document.getElementById(`preview-${side}`).classList.add('hidden');
+                document.getElementById(`preview-${side}`).src = '';
+                document.getElementById(`placeholder-${side}`).classList.remove('hidden');
+                const urlInput = document.getElementById(`input-url-${side}`);
+                if (urlInput) urlInput.value = '';
+            });
+
+            openModal('add-card-modal');
         }
 
         function processCardImage(input, side) {
