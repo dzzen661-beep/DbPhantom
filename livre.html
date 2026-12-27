@@ -147,6 +147,7 @@
     const textures = { front: null, back: null, left: null, right: null };
 
     const texteBlanc = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+    let imageBande = null; // image optionnelle de la bande (checklist/SUR/bande.png), sinon blanc uni
     texteBlanc.needsUpdate = true;
 
     /* Essaie chaque base avec .png, .jpg puis .webp ; renvoie la première image trouvée. */
@@ -247,16 +248,18 @@
 
     async function chargerLivre(index) {
       const livre = CONFIG.livres[index];
-      const [front, back, left, right] = await Promise.all([
+      const [front, back, left, right, bande] = await Promise.all([
         chargerPremiere(CONFIG.faceImages),
         chargerPremiere(livre.dos),
         chargerPremiere(livre.gauche),
-        chargerPremiere(livre.droite)
+        chargerPremiere(livre.droite),
+        chargerPremiere(["checklist/SUR/bande", "images/bande"])
       ]);
       textures.front = ajouterGrain(front);
       textures.back = ajouterGrain(back);
       textures.left = left;
       textures.right = right;
+      imageBande = bande;
       rebuildBook();
     }
 
@@ -525,7 +528,7 @@
         normale: { x: 0, z: -1 },
         decalage: 0.3,
         hauteur: CONFIG.hauteurLivre,
-        texture: texteBlanc,
+        texture: imageBande || texteBlanc,
         cadrage: "cover",
         finition: "blanc"
       }));
