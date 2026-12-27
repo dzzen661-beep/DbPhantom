@@ -789,6 +789,7 @@
                     <div class="card-face absolute inset-0 rounded-2xl overflow-hidden border-2 border-white bg-dbz-dark">
                         <img id="cl-flip-img-front" src="" alt="Recto" class="w-full h-full object-cover">
                         <canvas id="cl-sg-water-canvas" class="hidden absolute inset-0 w-full h-full touch-none cursor-crosshair"></canvas>
+                        <div id="cl-sg-shine-overlay" class="hidden pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-150 mix-blend-screen" style="background: radial-gradient(circle 72px at var(--sg-x, 50%) var(--sg-y, 50%), rgba(255,255,255,0.85) 0%, rgba(125,211,252,0.42) 38%, rgba(24,242,178,0.14) 62%, transparent 78%); box-shadow: inset 0 0 24px rgba(125,211,252,0.35);"></div>
                     </div>
                     <div class="card-face card-back absolute inset-0 rounded-2xl overflow-hidden border-2 border-dbz-cyan bg-dbz-dark"><img id="cl-flip-img-back" src="" alt="Verso" class="w-full h-full object-cover"></div>
                 </div>
@@ -848,7 +849,7 @@
             themeColor: localStorage.getItem('dbz_theme_color') || 'radar',
             selectedShopId: null, selectedCardId: null, activeTradeId: null, activeDmId: null,
             isCardFlipped: false, ownedCards: [], checklistCurrentTab: 'numbered',
-            checklistActiveFolder: null, checklistFilter: 'all', checklistRarityFilter: '',
+            checklistActiveFolder: null, checklistFilter: 'all', checklistCategoryFilter: 'all', checklistRarityFilter: '',
             checklistActiveCardCode: null,
             tempImages: { front: null, back: null },
             shops: [], cards: [], trades: [],
@@ -1774,7 +1775,7 @@
             { code: 'LOT HH', name: 'Lego Dragon Ball (Cadeau)', ratio: '1 / carton', count: 1, ex: '箱配', tab: 'gifts', prefix: 'LOT_HH', isBonus: true }
         ];
         const CHECKLIST_RARITIES = CHECKLIST_FOLDERS.map(f => f.code);
-        const LANDSCAPE_CARD_CODES = new Set(['DR', 'LR', 'SS', 'TR']);
+        const LANDSCAPE_CARD_CODES = new Set(['DR', 'LR', 'SAR', 'SS', 'TR']);
         function getChecklistFolderCards(folder) {
             const list = [], total = Number(folder?.count) || 0, prefix = encodeURIComponent(folder.prefix);
             const formatClass = folder?.tab === 'tickets'
@@ -1877,27 +1878,33 @@
         function setChecklistTab(tab) { appState.checklistCurrentTab = tab; appState.checklistActiveFolder = null; renderChecklistModal(); }
         function setChecklistFolder(code) { appState.checklistActiveFolder = code || null; renderChecklistModal(); }
         function setChecklistFilter(filter) { appState.checklistFilter = filter || 'all'; renderChecklistModal(); }
+        function setChecklistCategoryFilter(category) {
+            const nextCat = category || 'all';
+            appState.checklistCategoryFilter = nextCat;
+        function setChecklistTab(tab) {
+            appState.checklistCurrentTab = tab || 'all';
+            appState.checklistCategoryFilter = tab === 'all' ? 'all' : (tab || 'all');
+            appState.checklistActiveFolder = null;
+            renderChecklistModal();
+        }
+            appState.checklistCurrentTab = nextCat;
+            appState.checklistActiveFolder = null;
+            renderChecklistModal();
+        }
         function setChecklistRarityFilter(rarity) { appState.checklistRarityFilter = rarity || ''; renderChecklistModal(); }
-        function exportChecklistBackup() {
-            const blob = new Blob([JSON.stringify({ version: CHECKLIST_NEWS_VERSION, exportedAt: new Date().toISOString(), ownedCount: (appState.ownedCards || []).length, ownedCards: appState.ownedCards || [] }, null, 2)], { type: 'application/json' });
-            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `checklist_phantom_2025_${Date.now()}.json`; a.click();
-            showToast('Checklist exportée en JSON.', 'success');
-        }
-        function toggleOwnedCardCode(code) {
-            const set = new Set(appState.ownedCards || []); if (set.has(code)) set.delete(code); else set.add(code);
-            appState.ownedCards = Array.from(set); savePersistentState(); saveChecklistToSupabase(); updateChecklistGlobalProgress(); renderChecklistModal(); updateChecklistFlipModalButton();
-        }
         function renderChecklistModal() {
-            updateChecklistGlobalProgress();
-            const tabsBar = document.getElementById('checklist-tabs-bar'), content = document.getElementById('checklist-content');
+            const tabsBar = document.getElementById('checklist-tabs-bar');
+            const content = document.getElementById('checklist-content');
             if (!tabsBar || !content) return;
-            const currentTab = appState.checklistCurrentTab || 'numbered', currentFilter = appState.checklistFilter || 'all', currentRarity = appState.checklistRarityFilter || '';
+            const currentTab = appState.checklistCurrentTab || 'all', currentFilter = appState.checklistFilter || 'all', currentRarity = appState.checklistRarityFilter || '';
             const numberedCount = CHECKLIST_FOLDERS.filter(f => f.tab === 'numbered').reduce((s, f) => s + f.count, 0);
             const ticketsCount = CHECKLIST_FOLDERS.filter(f => f.tab === 'tickets').reduce((s, f) => s + f.count, 0);
             const hitsCount = CHECKLIST_FOLDERS.filter(f => f.tab === 'hits').reduce((s, f) => s + f.count, 0);
             const classicCount = CHECKLIST_FOLDERS.filter(f => f.tab === 'classic').reduce((s, f) => s + f.count, 0);
             const giftsCount = CHECKLIST_FOLDERS.filter(f => f.tab === 'gifts').length;
+            const totalAllCount = numberedCount + ticketsCount + hitsCount + classicCount + giftsCount;
             tabsBar.innerHTML = `
+                <button type="button" onclick="setChecklistTab('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${currentTab === 'all' ? 'bg-dbz-cyan text-black border-white/60' : 'bg-dbz-dark text-dbz-cyan border-dbz-border'}">ALL (${totalAllCount})</button>
                 <button type="button" onclick="setChecklistTab('numbered')" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${currentTab === 'numbered' ? 'bg-dbz-gold text-black border-white/60' : 'bg-dbz-dark text-dbz-gold border-dbz-border'}">Numérotés (${numberedCount})</button>
                 <button type="button" onclick="setChecklistTab('tickets')" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${currentTab === 'tickets' ? 'bg-amber-400 text-black border-white/60' : 'bg-dbz-dark text-amber-300 border-dbz-border'}">Tickets (${ticketsCount})</button>
                 <button type="button" onclick="setChecklistTab('hits')" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${currentTab === 'hits' ? 'bg-dbz-cyan text-black border-white/60' : 'bg-dbz-dark text-dbz-cyan border-dbz-border'}">Hits (${hitsCount})</button>
@@ -1915,7 +1922,9 @@
                 </div>
             `;
             const ownedSet = new Set(appState.ownedCards || []), searchQ = (document.getElementById('checklist-search-input')?.value || '').toLowerCase().trim();
-            let folders = CHECKLIST_FOLDERS.filter(f => f.tab === currentTab);
+            let folders = currentTab === 'all'
+                ? CHECKLIST_FOLDERS.slice()
+                : CHECKLIST_FOLDERS.filter(f => f.tab === currentTab);
             if (currentRarity) folders = folders.filter(f => f.code === currentRarity);
             if (searchQ) folders = folders.filter(f => f.code.toLowerCase().includes(searchQ) || f.name.toLowerCase().includes(searchQ) || (f.ex || '').toLowerCase().includes(searchQ));
             if (!appState.checklistActiveFolder) {
@@ -1997,6 +2006,29 @@
             appState.ownedCards = Array.from(set); savePersistentState(); saveChecklistToSupabase(); updateChecklistGlobalProgress(); renderChecklistModal();
             showToast(owned ? `Dossier ${folderCode} coché.` : `Dossier ${folderCode} décoché.`, 'info');
         }
+        function toggleOwnedCardCode(code) {
+            if (!code) return;
+            const set = new Set(appState.ownedCards || []);
+            if (set.has(code)) set.delete(code); else set.add(code);
+            appState.ownedCards = Array.from(set);
+            savePersistentState();
+            saveChecklistToSupabase();
+            updateChecklistGlobalProgress();
+            renderChecklistModal();
+            updateChecklistFlipModalButton();
+        }
+        function exportChecklistBackup() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                ownedCards: appState.ownedCards || []
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `dbz_phantom_checklist_${Date.now()}.json`;
+            a.click();
+            showToast('Checklist exportée en JSON.', 'success');
+        }
         function updateChecklistFlipModalButton() {
             const code = appState.checklistActiveCardCode, btn = document.getElementById('cl-flip-owned-btn'); if (!code || !btn) return;
             const isOwned = (appState.ownedCards || []).includes(code);
@@ -2011,8 +2043,87 @@
             card: null,
             ctx: null,
             revealImg: null,
-            lastSampleTime: 0
+            lastSampleTime: 0,
+            lastSoundTime: 0
         };
+
+        function playSgWaterScratchSound(intensity = 1) {
+            if (!soundEffectsEnabled) return;
+            const nowMs = Date.now();
+            if (nowMs - sgWaterState.lastSoundTime < 75) return;
+            sgWaterState.lastSoundTime = nowMs;
+            try {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (!Ctx) return;
+                if (!audioCtx) audioCtx = new Ctx();
+                if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+
+                const now = audioCtx.currentTime;
+                const duration = 0.085;
+                const bufferSize = Math.max(1, Math.floor(audioCtx.sampleRate * duration));
+                const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = noiseBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.65));
+                }
+
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = noiseBuffer;
+
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                const baseFreq = 1350 + Math.random() * 900;
+                filter.frequency.setValueAtTime(baseFreq, now);
+                filter.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + duration);
+                filter.Q.setValueAtTime(3.2, now);
+
+                const gain = audioCtx.createGain();
+                const vol = Math.min(0.11, 0.055 * intensity);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+                noise.start(now);
+                noise.stop(now + duration);
+
+                // Petit tintement brillant (shimmer) pour la surbrillance
+                const osc = audioCtx.createOscillator();
+                const oscGain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(1180 + Math.random() * 480, now);
+                osc.frequency.exponentialRampToValueAtTime(1920 + Math.random() * 420, now + 0.07);
+                oscGain.gain.setValueAtTime(0.022, now);
+                oscGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.075);
+                osc.connect(oscGain);
+                oscGain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            } catch (_) {}
+        }
+
+        function updateSgShineOverlay(clientX, clientY, active) {
+            const shine = document.getElementById('cl-sg-shine-overlay');
+            const canvas = document.getElementById('cl-sg-water-canvas');
+            if (!shine || !canvas) return;
+            shine.classList.toggle('hidden', !sgWaterState.active);
+            if (!sgWaterState.active) {
+                shine.style.opacity = '0';
+                return;
+            }
+            if (!active || typeof clientX !== 'number' || typeof clientY !== 'number') {
+                shine.style.opacity = '0';
+                return;
+            }
+            const rect = canvas.getBoundingClientRect();
+            const xPct = Math.max(0, Math.min(100, ((clientX - rect.left) / Math.max(1, rect.width)) * 100));
+            const yPct = Math.max(0, Math.min(100, ((clientY - rect.top) / Math.max(1, rect.height)) * 100));
+            shine.style.setProperty('--sg-x', `${xPct.toFixed(1)}%`);
+            shine.style.setProperty('--sg-y', `${yPct.toFixed(1)}%`);
+            shine.style.opacity = '1';
+        }
 
         function loadSgImageWithFallback(sources, onLoaded) {
             let idx = 0;
@@ -2048,6 +2159,7 @@
             controls.classList.toggle('hidden', !isSg);
             canvas.classList.toggle('hidden', !isSg);
             if (pctEl) pctEl.textContent = '0%';
+            updateSgShineOverlay(null, null, false);
 
             if (!isSg) return;
 
@@ -2143,6 +2255,9 @@
             ctx.fill();
             ctx.restore();
 
+            updateSgShineOverlay(clientX, clientY, true);
+            playSgWaterScratchSound(1.05);
+
             const now = Date.now();
             if (now - sgWaterState.lastSampleTime > 120) {
                 sgWaterState.lastSampleTime = now;
@@ -2172,6 +2287,7 @@
             const endScratch = (e) => {
                 if (!sgWaterState.isDrawing) return;
                 sgWaterState.isDrawing = false;
+                updateSgShineOverlay(null, null, false);
                 try { canvas.releasePointerCapture?.(e.pointerId); } catch (_) {}
                 computeSgRevealedPercentage();
             };
@@ -2219,6 +2335,87 @@
             const lbl = document.getElementById('cl-flip-btn-text'); if (lbl) lbl.textContent = appState.checklistFlipped ? 'Retourner (Recto)' : 'Retourner (Verso)';
         }
         function toggleOwnedFromFlipModal() { const code = appState.checklistActiveCardCode; if (code) toggleOwnedCardCode(code); }
+
+        function getChecklistFlipNeighbors(code) {
+            const folder = appState.checklistActiveFolder
+                ? CHECKLIST_FOLDERS.find(f => f.code === appState.checklistActiveFolder)
+                : null;
+            const pool = folder ? getChecklistFolderCards(folder) : getAllChecklistCards();
+            const idx = pool.findIndex(c => c.code === code);
+            return { pool, idx };
+        }
+
+        function navigateChecklistFlipCard(delta) {
+            const code = appState.checklistActiveCardCode;
+            if (!code) return;
+            const { pool, idx } = getChecklistFlipNeighbors(code);
+            if (!pool.length || idx < 0) return;
+            const nextIdx = (idx + delta + pool.length) % pool.length;
+            const nextCard = pool[nextIdx];
+            if (nextCard?.code) {
+                playUiSound('click');
+                openChecklistCardFlipModal(nextCard.code);
+            }
+        }
+
+        let clFlipSwipeStartX = null;
+        let clFlipSwipeStartY = null;
+        let clFlipSwipeActive = false;
+
+        function bindChecklistFlipSwipe() {
+            const container = document.querySelector('#checklist-card-flip-modal .card-flip-container');
+            if (!container || container.dataset.swipeBound === '1') return;
+            container.dataset.swipeBound = '1';
+
+            container.addEventListener('pointerdown', (e) => {
+                if (sgWaterState.active && e.target?.id === 'cl-sg-water-canvas') return;
+                if (e.target?.closest('button')) return;
+                clFlipSwipeStartX = e.clientX;
+                clFlipSwipeStartY = e.clientY;
+                clFlipSwipeActive = true;
+            }, { passive: true });
+
+            container.addEventListener('pointermove', (e) => {
+                if (!clFlipSwipeActive || clFlipSwipeStartX === null) return;
+                const dx = e.clientX - clFlipSwipeStartX;
+                const dy = e.clientY - clFlipSwipeStartY;
+                if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+                    const inner = document.getElementById('cl-flip-inner');
+                    if (inner && !appState.checklistFlipped) {
+                        const clamped = Math.max(-70, Math.min(70, dx * 0.45));
+                        inner.style.transition = 'none';
+                        inner.style.transform = `translateX(${clamped}px) rotate(${clamped * 0.08}deg)`;
+                    }
+                }
+            }, { passive: true });
+
+            const finishSwipe = (e) => {
+                if (!clFlipSwipeActive || clFlipSwipeStartX === null) return;
+                const dx = e.clientX - clFlipSwipeStartX;
+                const dy = e.clientY - clFlipSwipeStartY;
+                const inner = document.getElementById('cl-flip-inner');
+                if (inner) {
+                    inner.style.transition = '';
+                    inner.style.transform = '';
+                }
+                clFlipSwipeActive = false;
+                clFlipSwipeStartX = null;
+                clFlipSwipeStartY = null;
+
+                if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+                    navigateChecklistFlipCard(dx < 0 ? 1 : -1);
+                }
+            };
+
+            container.addEventListener('pointerup', finishSwipe);
+            container.addEventListener('pointercancel', finishSwipe);
+        }
+
+        const _origOpenChecklistCardFlipModal = openChecklistCardFlipModal;
+        openChecklistCardFlipModal = function(code) {
+            _origOpenChecklistCardFlipModal(code);
+            bindChecklistFlipSwipe();
+        };
 
         function handleSmartBack() {
             const modals = ['image-lightbox-modal','trade-proof-modal','confirm-delete-modal','checklist-card-flip-modal','rename-shop-modal','dm-modal','trade-create-modal','trade-room-modal','trade-hub-modal','card-detail-modal','add-card-modal','settings-modal','admin-panel-modal','checklist-modal','discord-login-modal'];
