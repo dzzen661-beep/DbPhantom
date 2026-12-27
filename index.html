@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DBZ Phantom Market - Boutique Communautaire</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@700;800;900&family=Russo+One&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Russo One', 'sans-serif'],
+                        phantom: ['Orbitron', 'sans-serif'],
+                    },
+                    colors: {
+                        dbz: {
+                            orange: 'var(--theme-orange, #FF7A00)',
+                            gold: 'var(--theme-gold, #FFD43B)',
+                            cyan: 'var(--theme-cyan, #18F2B2)',
+                            magenta: 'var(--theme-magenta, #A855F7)',
+                            red: '#E61919',
+                            dark: 'var(--theme-dark, #061114)',
+                            card: 'var(--theme-card, #0C1E24)',
+                            border: 'var(--theme-border, #1B5E5A)',
+                            discord: '#5865F2'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* === LES 12 THÈMES DYNAMIQUES === */
+        :root {
+            --theme-orange: #FF7A00; --theme-gold: #FFD43B; --theme-cyan: #18F2B2; --theme-magenta: #A855F7;
+            --theme-dark: #061114; --theme-card: #0C1E24; --theme-border: #1B5E5A; --theme-surface: #09171B;
+            --theme-accent-rgb: 24, 242, 178; --theme-glow-rgb: 16, 185, 129;
+            --theme-bg-top: #061317; --theme-bg-bottom: #040C0F;
+            --theme-banner-bg: linear-gradient(135deg, #071A1E 0%, #0B262C 50%, #07181C 100%);
+            --theme-banner-border: #2DD4BF;
+        }
+        body[data-theme="ssj"] {
+            --theme-orange: #FF5500; --theme-gold: #FFD43B; --theme-cyan: #FBBF24; --theme-magenta: #F97316;
+            --theme-dark: #140B06; --theme-card: #24130A; --theme-border: #7C2D12; --theme-surface: #1C0C05;
+            --theme-accent-rgb: 251, 191, 36; --theme-glow-rgb: 249, 115, 22;
+            --theme-bg-top: #180C06; --theme-bg-bottom: #0A0503;
+            --theme-banner-bg: linear-gradient(135deg, #241007 0%, #3B1808 50%, #1C0C05 100%);
+            --theme-banner-border: #F59E0B;
+        }
+        body[data-theme="ui"] {
+            --theme-orange: #38BDF8; --theme-gold: #E2E8F0; --theme-cyan: #00F0FF; --theme-magenta: #818CF8;
+            --theme-dark: #060B16; --theme-card: #0C162B; --theme-border: #1E3A8A; --theme-surface: #071124;
+            --theme-accent-rgb: 0, 240, 255; --theme-glow-rgb: 56, 189, 248;
+            --theme-bg-top: #071024; --theme-bg-bottom: #030711;
+            --theme-banner-bg: linear-gradient(135deg, #09152E 0%, #10254D 50%, #071124 100%);
+            --theme-banner-border: #38BDF8;
+        }
+        body[data-theme="phantom"] {
+            --theme-orange: #EC4899; --theme-gold: #FDE047; --theme-cyan: #34D399; --theme-magenta: #C084FC;
+            --theme-dark: #11081A; --theme-card: #1E0E2E; --theme-border: #6B21A8; --theme-surface: #170826;
+            --theme-accent-rgb: 192, 132, 252; --theme-glow-rgb: 236, 72, 153;
+            --theme-bg-top: #160924; --theme-bg-bottom: #09040F;
+            --theme-banner-bg: linear-gradient(135deg, #1D0B30 0%, #32114F 50%, #170826 100%);
+            --theme-banner-border: #C084FC;
+        }
+        body[data-theme="ssj_blue"] {
+            --theme-orange: #0EA5E9; --theme-gold: #7DD3FC; --theme-cyan: #22D3EE; --theme-magenta: #3B82F6;
+            --theme-dark: #051120; --theme-card: #0B1F38; --theme-border: #0369A1; --theme-surface: #08172B;
+            --theme-accent-rgb: 34, 211, 238; --theme-glow-rgb: 14, 165, 233;
+            --theme-bg-top: #06162B; --theme-bg-bottom: #030A14;
+            --theme-banner-bg: linear-gradient(135deg, #071C36 0%, #0C325E 50%, #06172C 100%);
+            --theme-banner-border: #22D3EE;
+        }
+        body[data-theme="ssj_rose"] {
+            --theme-orange: #F43F5E; --theme-gold: #FDA4AF; --theme-cyan: #F472B6; --theme-magenta: #E879F9;
+            --theme-dark: #190712; --theme-card: #2C0D20; --theme-border: #9D174D; --theme-surface: #200917;
+            --theme-accent-rgb: 244, 114, 182; --theme-glow-rgb: 244, 63, 94;
+            --theme-bg-top: #210918; --theme-bg-bottom: #0E030A;
+            --theme-banner-bg: linear-gradient(135deg, #2A0B1E 0%, #4A1235 50%, #200817 100%);
+            --theme-banner-border: #F472B6;
+        }
+        body[data-theme="broly_lssj"] {
+            --theme-orange: #65A30D; --theme-gold: #BEF264; --theme-cyan: #4ADE80; --theme-magenta: #22C55E;
+            --theme-dark: #071408; --theme-card: #0F2611; --theme-border: #15803D; --theme-surface: #0B1B0C;
+            --theme-accent-rgb: 74, 222, 128; --theme-glow-rgb: 132, 204, 22;
+            --theme-bg-top: #0A1B0C; --theme-bg-bottom: #040C05;
+            --theme-banner-bg: linear-gradient(135deg, #0B210E 0%, #153B19 50%, #091A0B 100%);
+            --theme-banner-border: #4ADE80;
+        }
+        body[data-theme="beerus_hakai"] {
+            --theme-orange: #9333EA; --theme-gold: #E9D5FF; --theme-cyan: #A855F7; --theme-magenta: #EC4899;
+            --theme-dark: #10081F; --theme-card: #1D0E38; --theme-border: #581C87; --theme-surface: #150A29;
+            --theme-accent-rgb: 168, 85, 247; --theme-glow-rgb: 147, 51, 234;
+            --theme-bg-top: #140A29; --theme-bg-bottom: #080412;
+            --theme-banner-bg: linear-gradient(135deg, #190C33 0%, #2E145C 50%, #140929 100%);
+            --theme-banner-border: #A855F7;
+        }
+        body[data-theme="frieza_golden"] {
+            --theme-orange: #EAB308; --theme-gold: #FEF08A; --theme-cyan: #FACC15; --theme-magenta: #A855F7;
+            --theme-dark: #151006; --theme-card: #261C0A; --theme-border: #854D0E; --theme-surface: #1C1407;
+            --theme-accent-rgb: 250, 204, 21; --theme-glow-rgb: 234, 179, 8;
+            --theme-bg-top: #1D1508; --theme-bg-bottom: #0C0903;
+            --theme-banner-bg: linear-gradient(135deg, #241908 0%, #3D2B0E 50%, #1B1306 100%);
+            --theme-banner-border: #FACC15;
+        }
+        body[data-theme="namek_ocean"] {
+            --theme-orange: #14B8A6; --theme-gold: #99F6E4; --theme-cyan: #2DD4BF; --theme-magenta: #38BDF8;
+            --theme-dark: #051416; --theme-card: #0A2428; --theme-border: #0F766E; --theme-surface: #071A1D;
+            --theme-accent-rgb: 45, 212, 191; --theme-glow-rgb: 20, 184, 166;
+            --theme-bg-top: #061A1D; --theme-bg-bottom: #030B0D;
+            --theme-banner-bg: linear-gradient(135deg, #072125 0%, #0C3940 50%, #061A1D 100%);
+            --theme-banner-border: #2DD4BF;
+        }
+        body[data-theme="kaoken_crimson"] {
+            --theme-orange: #EF4444; --theme-gold: #FCA5A5; --theme-cyan: #FB7185; --theme-magenta: #F97316;
+            --theme-dark: #190608; --theme-card: #2C0B0E; --theme-border: #991B1B; --theme-surface: #20080A;
+            --theme-accent-rgb: 251, 113, 133; --theme-glow-rgb: 239, 68, 68;
+            --theme-bg-top: #21080B; --theme-bg-bottom: #0D0304;
+            --theme-banner-bg: linear-gradient(135deg, #2A0A0E 0%, #4A1016 50%, #1F070A 100%);
+            --theme-banner-border: #FB7185;
+        }
+        body[data-theme="trunks_sword"] {
+            --theme-orange: #6366F1; --theme-gold: #C7D2FE; --theme-cyan: #818CF8; --theme-magenta: #38BDF8;
+            --theme-dark: #080A19; --theme-card: #10142E; --theme-border: #3730A3; --theme-surface: #0C0F24;
+            --theme-accent-rgb: 129, 140, 248; --theme-glow-rgb: 99, 102, 241;
+            --theme-bg-top: #0B0E24; --theme-bg-bottom: #04050E;
+            --theme-banner-bg: linear-gradient(135deg, #0E122B 0%, #181F4A 50%, #0B0E22 100%);
+            --theme-banner-border: #818CF8;
+        }
+
+        html, body { max-width: 100%; overflow-x: hidden; }
+        body {
+            position: relative; background-color: var(--theme-bg-bottom); color: #ECFDF5;
+            -webkit-tap-highlight-color: transparent; transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        #namek-bg-layer {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+            background:
+                radial-gradient(circle at 18% 20%, rgba(var(--theme-accent-rgb), 0.16), transparent 42%),
+                radial-gradient(circle at 82% 75%, rgba(var(--theme-glow-rgb), 0.18), transparent 46%),
+                linear-gradient(180deg, var(--theme-bg-top) 0%, var(--theme-bg-bottom) 100%);
+            animation: namekAtmospherePulse 9s ease-in-out infinite alternate;
+        }
+        body > header, body > main, body > #toast-container { position: relative; z-index: 1; }
+        body > header { position: sticky; z-index: 40; }
+        @keyframes namekAtmospherePulse { 0% { opacity: 0.85; } 100% { opacity: 1; } }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--theme-dark); }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--theme-cyan), var(--theme-orange), var(--theme-gold)); border-radius: 3px; }
+
+        body .bg-dbz-dark { background-color: var(--theme-dark) !important; }
+        body .bg-dbz-card { background-color: var(--theme-card) !important; }
+        body .border-dbz-border { border-color: var(--theme-border) !important; }
+        body .text-dbz-cyan { color: var(--theme-cyan) !important; }
+        body .text-dbz-gold { color: var(--theme-gold) !important; }
+        body .text-dbz-orange { color: var(--theme-orange) !important; }
+        body .bg-dbz-orange { background-color: var(--theme-orange) !important; }
+        body .border-dbz-orange { border-color: var(--theme-orange) !important; }
+        body .border-dbz-gold { border-color: var(--theme-gold) !important; }
+        body .border-dbz-cyan\/50 { border-color: rgba(var(--theme-accent-rgb), 0.5) !important; }
+        body input, body select, body textarea { background-color: var(--theme-dark); border-color: var(--theme-border); }
+        body input:focus, body select:focus, body textarea:focus { border-color: var(--theme-cyan); }
+
+        .phantom-title-text {
+            background: linear-gradient(180deg, #FFFFFF 0%, var(--theme-gold) 52%, var(--theme-orange) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0px 3px 0px var(--theme-dark)) drop-shadow(0px 0px 14px rgba(var(--theme-accent-rgb), 0.3));
+        }
+        .arcade-gold-frame {
+            position: relative;
+            background: linear-gradient(135deg, rgba(var(--theme-glow-rgb), 0.14) 0%, var(--theme-card) 22%, var(--theme-dark) 100%);
+            border: 1.5px solid rgba(var(--theme-accent-rgb), 0.65); border-radius: 0.75rem;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 16px rgba(var(--theme-accent-rgb), 0.12), 0 0 18px rgba(var(--theme-glow-rgb), 0.18), 0 10px 26px rgba(0, 0, 0, 0.78);
+            overflow: hidden;
+        }
+        .arcade-gold-btn {
+            background: linear-gradient(180deg, rgba(var(--theme-accent-rgb), 0.28) 0%, var(--theme-surface) 100%);
+            border: 1.5px solid var(--theme-gold);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 0 12px rgba(var(--theme-accent-rgb), 0.22), 0 0 16px rgba(var(--theme-glow-rgb), 0.28);
+            color: var(--theme-gold);
+        }
+        .arcade-gold-btn:hover {
+            background: linear-gradient(180deg, rgba(var(--theme-accent-rgb), 0.42) 0%, var(--theme-card) 100%);
+            border-color: #FFFFFF; color: #FFFFFF;
+        }
+        .phantom-banner-box {
+            background:
+                radial-gradient(circle at 22% 52%, rgba(var(--theme-accent-rgb), 0.18) 0%, transparent 42%),
+                radial-gradient(circle at 78% 50%, rgba(var(--theme-glow-rgb), 0.26) 0%, transparent 46%),
+                repeating-linear-gradient(90deg, rgba(var(--theme-accent-rgb), 0.05) 0px, rgba(var(--theme-accent-rgb), 0.05) 1px, transparent 1px, transparent 28px),
+                repeating-linear-gradient(0deg, rgba(var(--theme-accent-rgb), 0.05) 0px, rgba(var(--theme-accent-rgb), 0.05) 1px, transparent 1px, transparent 28px),
+                var(--theme-banner-bg);
+            border: 2px solid var(--theme-banner-border); border-radius: 1rem;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 28px rgba(var(--theme-accent-rgb), 0.2), 0 0 26px rgba(var(--theme-glow-rgb), 0.28), 0 16px 38px rgba(0, 0, 0, 0.85);
+            position: relative;
+        }
+        .dragon-ball-orb {
+            background: radial-gradient(circle at 30% 30%, #FFF59D 0%, var(--theme-gold) 48%, var(--theme-orange) 88%, #7C2D12 100%);
+            box-shadow: 0 0 18px rgba(var(--theme-glow-rgb), 0.75), inset -3px -3px 6px rgba(0,0,0,0.45);
+        }
+        .phantom-shop-card {
+            background: linear-gradient(180deg, rgba(var(--theme-glow-rgb), 0.16) 0%, var(--theme-card) 22%, var(--theme-dark) 100%);
+            border: 1.5px solid rgba(var(--theme-accent-rgb), 0.58); border-radius: 0.85rem;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 16px rgba(var(--theme-accent-rgb), 0.12), 0 0 16px rgba(var(--theme-glow-rgb), 0.14), 0 12px 26px rgba(0, 0, 0, 0.78);
+            position: relative; overflow: hidden;
+        }
+        .booster-crimp-top {
+            background: linear-gradient(90deg, rgba(var(--theme-accent-rgb),0.28), rgba(var(--theme-glow-rgb),0.26), rgba(var(--theme-accent-rgb),0.28)),
+                        repeating-linear-gradient(90deg, rgba(255,255,255,0.12) 0px, rgba(255,255,255,0.12) 2px, transparent 2px, transparent 5px);
+            height: 4px; border-bottom: 1px solid rgba(var(--theme-accent-rgb),0.38);
+        }
+        .phantom-shop-card:hover { border-color: var(--theme-gold); transform: translateY(-3px); }
+        .card-flip-container { perspective: 1000px; }
+        .card-flip-inner { transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); transform-style: preserve-3d; }
+        .card-flipped { transform: rotateY(180deg); }
+        .card-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .card-back { transform: rotateY(180deg); }
+        .hidden { display: none !important; }
+        .dbz-news-badge {
+            display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.14rem 0.42rem; border-radius: 0.375rem;
+            font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 9px; letter-spacing: 0.06em; line-height: 1;
+            color: #061114;
+            background: linear-gradient(135deg, var(--theme-gold, #FFD43B) 0%, var(--theme-orange, #FF7A00) 55%, var(--theme-cyan, #18F2B2) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            animation: dbzNewsPulse 1.8s ease-in-out infinite;
+        }
+        @keyframes dbzNewsPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+        .dbz-voir-btn {
+            background: linear-gradient(180deg, rgba(var(--theme-accent-rgb), 0.28) 0%, var(--theme-surface) 100%);
+            border: 1.5px solid var(--theme-gold); color: var(--theme-gold);
+            transition: transform 0.18s ease, box-shadow 0.2s ease;
+        }
+        .dbz-voir-btn:hover { background: linear-gradient(180deg, rgba(var(--theme-accent-rgb), 0.42) 0%, var(--theme-card) 100%); border-color: #FFFFFF; color: #FFFFFF; }
+        @media (max-width: 640px) {
+            .phantom-banner-box { padding: 1rem !important; }
+            #shops-grid { grid-template-columns: 1fr !important; gap: 0.85rem !important; }
+            #shop-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.65rem !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-6 font-sans antialiased selection:bg-dbz-orange selection:text-white">
+    <div id="namek-bg-layer" aria-hidden="true"></div>
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-40 bg-gradient-to-b from-dbz-card/95 to-dbz-dark/95 backdrop-blur-md border-b border-dbz-cyan/50 shadow-lg shadow-black/80">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+            <button onclick="navigateTo('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="px-2 py-1 rounded-lg bg-dbz-dark/90 border border-dbz-cyan/60 text-dbz-gold font-phantom font-black text-xs leading-none">
+                    <span class="block text-[13px] tracking-tighter">幻卡</span>
+                    <span class="block text-[8px] tracking-widest text-dbz-cyan">PHANTOM</span>
+                </div>
+                <div class="h-7 w-[1px] bg-dbz-cyan/35 hidden sm:block"></div>
+                <span class="font-display text-base sm:text-xl tracking-wide phantom-title-text uppercase">DRAGON BALL MARKET</span>
+            </button>
+
+            <div class="hidden md:flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full dragon-ball-orb flex items-center justify-center text-[8px] font-black text-red-700 border border-yellow-200 leading-none">★★<br>★★</div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap justify-end">
+                <div class="flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-gradient-to-b from-dbz-card to-dbz-dark border border-dbz-cyan/50 text-xs font-phantom font-bold text-dbz-cyan shadow-md">
+                    <i class="fa-solid fa-palette text-dbz-gold"></i>
+                    <select id="theme-color-select" onchange="applyColorTheme(this.value)" class="bg-transparent text-xs font-phantom font-bold text-white focus:outline-none cursor-pointer pr-1 max-w-[125px] sm:max-w-[165px]">
+                        <option value="radar" class="bg-dbz-dark text-white">01. Radar Vert</option>
+                        <option value="ssj" class="bg-dbz-dark text-white">02. Super Saiyan</option>
+                        <option value="ui" class="bg-dbz-dark text-white">03. Ultra Instinct</option>
+                        <option value="phantom" class="bg-dbz-dark text-white">04. Shenron Phantom</option>
+                        <option value="ssj_blue" class="bg-dbz-dark text-white">05. SSJ Blue</option>
+                        <option value="ssj_rose" class="bg-dbz-dark text-white">06. SSJ Rosé</option>
+                        <option value="broly_lssj" class="bg-dbz-dark text-white">07. Broly LSSJ</option>
+                        <option value="beerus_hakai" class="bg-dbz-dark text-white">08. Beerus Hakai</option>
+                        <option value="frieza_golden" class="bg-dbz-dark text-white">09. Golden Frieza</option>
+                        <option value="namek_ocean" class="bg-dbz-dark text-white">10. Namek Océan</option>
+                        <option value="kaoken_crimson" class="bg-dbz-dark text-white">11. Kaioken</option>
+                        <option value="trunks_sword" class="bg-dbz-dark text-white">12. Trunks Futur</option>
+                    </select>
+                </div>
+
+                <div id="auth-header-area"></div>
+
+                <button id="header-admin-btn" onclick="openAdminGate()" title="Panneau Admin" class="hidden px-3 py-2 rounded-lg bg-gradient-to-b from-dbz-card to-dbz-dark border border-dbz-gold/70 text-dbz-gold hover:bg-dbz-gold hover:text-black text-xs font-phantom font-bold flex items-center gap-1.5 transition-all shadow-md">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span class="hidden sm:inline">ADMIN</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+        <section id="view-home" class="space-y-6">
+            <div class="phantom-banner-box rounded-xl p-5 sm:p-7 overflow-hidden">
+                <div class="relative z-10 flex flex-col items-center text-center gap-4 max-w-4xl mx-auto">
+                    <div class="space-y-2.5">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded text-[11px] font-phantom font-black bg-dbz-dark/90 text-dbz-cyan border border-dbz-cyan/50 shadow">
+                            <span class="text-dbz-gold">幻卡 2025龙珠</span><span>•</span><span class="text-dbz-cyan">次元の震え • 342 SET</span>
+                        </div>
+                        <h2 class="font-display text-2xl sm:text-4xl tracking-wide phantom-title-text uppercase">VITRINES &amp; BOOSTERS PHANTOM</h2>
+                        <p class="text-xs sm:text-sm text-gray-200 max-w-xl mx-auto leading-relaxed">
+                            Collection <span class="text-dbz-gold font-bold">Phantom Cards Dragon Ball</span> — Publie tes cartes <span class="text-dbz-cyan font-bold">Recto / Verso</span> et échange en temps réel avec la communauté.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-2.5">
+                        <button id="hero-cta-btn" type="button" onclick="handleSellerAction()" class="arcade-gold-btn px-6 py-3 rounded-xl font-display tracking-wider uppercase text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-95">
+                            <span>CRÉER MA BOUTIQUE</span><i class="fa-solid fa-bolt text-dbz-gold"></i>
+                        </button>
+                        <button type="button" onclick="openTradeHubModal()" title="Centre d'échanges (Trading)" class="relative px-6 py-3 rounded-xl bg-gradient-to-b from-dbz-card to-dbz-dark border-2 border-dbz-orange/70 text-dbz-orange hover:border-dbz-gold hover:text-dbz-gold font-display tracking-wider uppercase text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-95 shadow-md">
+                            <i class="fa-solid fa-right-left"></i><span>TRADES</span>
+                            <span id="header-trades-news-badge" class="hidden dbz-news-badge">NEWS</span>
+                            <span id="trade-header-badge" class="hidden absolute -top-2 -right-2 min-w-[20px] h-[20px] px-1 rounded-full bg-dbz-orange text-white text-[10px] font-black flex items-center justify-center border border-white">0</span>
+                        </button>
+                        <button type="button" onclick="openChecklistModal()" title="Checklist officielle 2025 (342 cartes)" class="relative px-6 py-3 rounded-xl bg-gradient-to-b from-dbz-card to-dbz-dark border-2 border-dbz-cyan/70 text-dbz-cyan hover:border-dbz-gold hover:text-dbz-gold font-display tracking-wider uppercase text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-95 shadow-md">
+                            <i class="fa-solid fa-list-check text-dbz-gold"></i><span>CHECKLIST</span>
+                            <span id="header-checklist-news-badge" class="hidden dbz-news-badge">NEWS</span>
+                        </button>
+                        <button type="button" onclick="openDirectMessageModal()" title="Messages Privés (MP en temps réel)" class="relative px-6 py-3 rounded-xl bg-gradient-to-b from-dbz-discord/30 to-dbz-dark border-2 border-dbz-discord/80 text-white hover:border-dbz-gold font-display tracking-wider uppercase text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-95 shadow-md">
+                            <i class="fa-solid fa-envelope text-dbz-cyan"></i><span>MP</span>
+                            <span id="dm-header-badge" class="hidden absolute -top-2 -right-2 min-w-[20px] h-[20px] px-1 rounded-full bg-dbz-cyan text-black text-[10px] font-black flex items-center justify-center border border-white">0</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filtres rareté -->
+            <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                <button type="button" data-rarity="" onclick="selectRarityFilter('')" class="rarity-filter-btn px-2.5 py-0.5 rounded bg-dbz-cyan text-black border border-white/60 text-[10px] font-phantom font-black">TOUTES</button>
+                <button type="button" data-rarity="SR" onclick="selectRarityFilter('SR')" class="rarity-filter-btn px-2.5 py-0.5 rounded bg-dbz-card border border-dbz-cyan/55 text-[10px] font-phantom font-black text-dbz-cyan">SR</button>
+                <button type="button" data-rarity="SSR" onclick="selectRarityFilter('SSR')" class="rarity-filter-btn px-2.5 py-0.5 rounded bg-dbz-card border border-dbz-cyan/55 text-[10px] font-phantom font-black text-dbz-cyan">SSR</button>
+                <button type="button" data-rarity="XR" onclick="selectRarityFilter('XR')" class="rarity-filter-btn px-2.5 py-0.5 rounded bg-dbz-card border border-dbz-cyan/55 text-[10px] font-phantom font-black text-dbz-cyan">XR</button>
+                <button type="button" data-rarity="LR" onclick="selectRarityFilter('LR')" class="rarity-filter-btn px-2.5 py-0.5 rounded bg-dbz-card border border-dbz-cyan/55 text-[10px] font-phantom font-black text-dbz-cyan">LR</button>
+                <button type="button" data-rarity="NR" onclick="selectRarityFilter('NR')" class="rarity-filter-btn px-2.5 py-0.5 rounded bg-dbz-card border border-dbz-cyan/55 text-[10px] font-phantom font-black text-dbz-cyan">NR</button>
+                <button type="button" data-rarity="MP" onclick="selectRarityFilter('MP')" class="rarity-filter-btn px-2.5 py-0.5 rounded bg-dbz-card border border-dbz-cyan/55 text-[10px] font-phantom font-black text-dbz-cyan">MP</button>
+                <button type="button" data-rarity="SER" onclick="selectRarityFilter('SER')" class="rarity-filter-btn px-2.5 py-0.5 rounded bg-dbz-card border border-dbz-cyan/55 text-[10px] font-phantom font-black text-dbz-cyan">SER</button>
+                <button type="button" data-rarity="SSP" onclick="selectRarityFilter('SSP')" class="rarity-filter-btn px-2.5 py-0.5 rounded bg-dbz-card border border-dbz-cyan/55 text-[10px] font-phantom font-black text-dbz-cyan">SSP</button>
+                <button type="button" data-rarity="ZR" onclick="selectRarityFilter('ZR')" class="rarity-filter-btn px-2.5 py-0.5 rounded bg-dbz-card border border-dbz-cyan/55 text-[10px] font-phantom font-black text-dbz-cyan">ZR</button>
+                <button type="button" data-rarity="VR" onclick="selectRarityFilter('VR')" class="rarity-filter-btn px-2.5 py-0.5 rounded bg-dbz-card border border-dbz-cyan/55 text-[10px] font-phantom font-black text-dbz-cyan">VR</button>
+                <button type="button" data-rarity="SEC" onclick="selectRarityFilter('SEC')" class="rarity-filter-btn px-2.5 py-0.5 rounded bg-dbz-card border border-dbz-cyan/55 text-[10px] font-phantom font-black text-dbz-cyan">SEC</button>
+            </div>
+
+            <!-- Recherche & Tri -->
+            <div class="arcade-gold-frame p-3 space-y-2.5">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-dbz-cyan text-sm"></i>
+                    <input id="search-shops" oninput="renderShopsList()" type="text" placeholder="Rechercher une boutique, un vendeur Discord ou une carte..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-dbz-dark border border-dbz-border text-sm text-white placeholder-gray-500 focus:outline-none">
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="filter-rarity" onchange="onRaritySelectChange()" class="px-3 py-2 rounded-xl bg-dbz-dark border border-dbz-border text-xs font-semibold text-white">
+                        <option value="">Toutes les raretés</option>
+                        <option value="SR">SR</option><option value="SSR">SSR</option><option value="XR">XR</option>
+                        <option value="LR">LR</option><option value="NR">NR</option><option value="MP">MP</option>
+                        <option value="SER">SER</option><option value="SSP">SSP</option><option value="ZR">ZR</option>
+                        <option value="VR">VR</option><option value="SEC">SEC</option>
+                    </select>
+                    <select id="filter-stock" onchange="renderShopsList()" class="px-3 py-2 rounded-xl bg-dbz-dark border border-dbz-border text-xs font-semibold text-white">
+                        <option value="all">Tout le stock</option>
+                        <option value="in_stock">En stock uniquement</option>
+                    </select>
+                    <select id="sort-shops" onchange="renderShopsList()" class="px-3 py-2 rounded-xl bg-dbz-dark border border-dbz-border text-xs font-semibold text-white">
+                        <option value="recent">Plus récentes</option>
+                        <option value="stock">Plus de stock</option>
+                        <option value="sales">Meilleures ventes</option>
+                    </select>
+                    <button type="button" onclick="markAllNewsAsRead()" class="ml-auto px-3 py-2 rounded-xl bg-dbz-dark border border-dbz-border hover:border-dbz-gold text-xs font-semibold text-dbz-gold flex items-center gap-1.5">
+                        <i class="fa-solid fa-check-double text-dbz-cyan"></i><span>Tout marquer lu</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="shops-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        </section>
+
+        <!-- VUE DÉTAIL BOUTIQUE -->
+        <section id="view-shop" class="hidden space-y-6">
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+                <button type="button" onclick="navigateTo('home')" class="px-3.5 py-2 rounded-xl bg-dbz-card border border-dbz-border text-xs font-semibold text-gray-200 hover:border-dbz-cyan flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i><span>Toutes les boutiques</span>
+                </button>
+                <div id="owner-toolbar" class="hidden">
+                    <button type="button" onclick="openAddCardModal()" class="px-4 py-2.5 rounded-xl bg-dbz-orange text-white text-xs font-bold flex items-center gap-2 shadow-lg">
+                        <i class="fa-solid fa-plus"></i><span>Ajouter une carte</span>
+                    </button>
+                </div>
+            </div>
+            <div id="shop-header-card" class="bg-dbz-card border-2 border-dbz-border rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"></div>
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+                <h3 class="font-display text-lg text-white">Cartes en vente (<span id="shop-cards-count" class="text-dbz-cyan">0</span>)</h3>
+                <label class="inline-flex items-center gap-2 text-xs text-gray-300 cursor-pointer select-none">
+                    <input id="filter-in-stock" type="checkbox" onchange="renderCurrentShopCards()" class="rounded border-dbz-border bg-dbz-dark text-dbz-orange">
+                    <span>Masquer les cartes épuisées</span>
+                </label>
+            </div>
+            <div id="shop-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+        </section>
+    </main>
+
+    <!-- MODALE : CONNEXION DISCORD -->
+    <div id="discord-login-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-dbz-card border-2 border-dbz-border rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5"><i class="fa-brands fa-discord text-2xl text-dbz-discord"></i><h3 class="font-display text-lg text-white">Connexion Discord</h3></div>
+                <button onclick="closeModal('discord-login-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <button type="button" onclick="startDiscordOAuth()" class="w-full py-3.5 px-4 rounded-xl bg-dbz-discord hover:bg-dbz-discord/90 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg">
+                <i class="fa-brands fa-discord text-lg"></i><span>Continuer avec Discord OAuth2</span>
+            </button>
+            <p class="text-[11px] text-gray-400 text-center">Connecte-toi avec ton compte Discord pour créer ta boutique, échanger et envoyer des messages privés.</p>
+        </div>
+    </div>
+
+    <!-- MODALE : AJOUTER CARTE -->
+    <div id="add-card-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-dbz-card border-2 border-dbz-border rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl my-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display text-lg text-white">Ajouter une carte à vendre</h3>
+                <button onclick="closeModal('add-card-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="add-card-form" onsubmit="handleAddCardSubmit(event)" class="space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-dbz-cyan">Photo Recto *</label>
+                        <div class="relative aspect-[3/4] rounded-xl bg-dbz-dark border-2 border-dashed border-dbz-border flex items-center justify-center overflow-hidden">
+                            <img id="preview-front" src="" alt="" class="hidden w-full h-full object-cover">
+                            <div id="placeholder-front" class="text-center p-2 text-gray-500 text-xs"><i class="fa-solid fa-image text-2xl mb-1 block"></i><span>Recto</span></div>
+                        </div>
+                        <input id="input-camera-front" type="file" accept="image/*" capture="environment" onchange="processCardImage(this, 'front')" class="hidden">
+                        <input id="input-file-front" type="file" accept="image/*" onchange="processCardImage(this, 'front')" class="hidden">
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" onclick="document.getElementById('input-camera-front').click()" class="py-1.5 px-2 rounded-lg bg-dbz-dark border border-dbz-border text-[11px] font-semibold text-white"><i class="fa-solid fa-camera text-dbz-cyan"></i> Photo</button>
+                            <button type="button" onclick="document.getElementById('input-file-front').click()" class="py-1.5 px-2 rounded-lg bg-dbz-dark border border-dbz-border text-[11px] font-semibold text-white"><i class="fa-solid fa-upload text-dbz-gold"></i> Fichier</button>
+                        </div>
+                        <input id="input-url-front" type="url" oninput="handleCardImageUrl(this.value, 'front')" placeholder="Lien image..." class="w-full px-2.5 py-1.5 rounded-lg bg-dbz-dark border border-dbz-border text-[11px] text-white">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-dbz-gold">Photo Verso *</label>
+                        <div class="relative aspect-[3/4] rounded-xl bg-dbz-dark border-2 border-dashed border-dbz-border flex items-center justify-center overflow-hidden">
+                            <img id="preview-back" src="" alt="" class="hidden w-full h-full object-cover">
+                            <div id="placeholder-back" class="text-center p-2 text-gray-500 text-xs"><i class="fa-solid fa-rotate text-2xl mb-1 block"></i><span>Verso</span></div>
+                        </div>
+                        <input id="input-camera-back" type="file" accept="image/*" capture="environment" onchange="processCardImage(this, 'back')" class="hidden">
+                        <input id="input-file-back" type="file" accept="image/*" onchange="processCardImage(this, 'back')" class="hidden">
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" onclick="document.getElementById('input-camera-back').click()" class="py-1.5 px-2 rounded-lg bg-dbz-dark border border-dbz-border text-[11px] font-semibold text-white"><i class="fa-solid fa-camera text-dbz-cyan"></i> Photo</button>
+                            <button type="button" onclick="document.getElementById('input-file-back').click()" class="py-1.5 px-2 rounded-lg bg-dbz-dark border border-dbz-border text-[11px] font-semibold text-white"><i class="fa-solid fa-upload text-dbz-gold"></i> Fichier</button>
+                        </div>
+                        <input id="input-url-back" type="url" oninput="handleCardImageUrl(this.value, 'back')" placeholder="Lien image..." class="w-full px-2.5 py-1.5 rounded-lg bg-dbz-dark border border-dbz-border text-[11px] text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 mb-1">Nom de la carte *</label>
+                    <input id="input-card-name" type="text" required placeholder="Ex: Gogeta SSJ4 SEC #01" class="w-full px-3.5 py-2 rounded-xl bg-dbz-dark border border-dbz-border text-sm text-white">
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1">Rareté</label>
+                        <select id="input-card-rarity" class="w-full px-2.5 py-2 rounded-xl bg-dbz-dark border border-dbz-border text-sm text-white">
+                            <option value="SR">SR</option><option value="SSR">SSR</option><option value="XR">XR</option>
+                            <option value="LR">LR</option><option value="NR">NR</option><option value="MP">MP</option>
+                            <option value="SER">SER</option><option value="SSP">SSP</option><option value="ZR">ZR</option>
+                            <option value="VR">VR</option><option value="SEC">SEC</option>
+                        </select>
+                    </div>
+                    <div><label class="block text-xs font-semibold text-gray-300 mb-1">Prix (€) *</label><input id="input-card-price" type="number" step="0.01" min="0" required value="5.00" class="w-full px-2.5 py-2 rounded-xl bg-dbz-dark border border-dbz-border text-sm text-white"></div>
+                    <div><label class="block text-xs font-semibold text-gray-300 mb-1">Port (€)</label><input id="input-card-shipping" type="number" step="0.01" min="0" required value="1.50" class="w-full px-2.5 py-2 rounded-xl bg-dbz-dark border border-dbz-border text-sm text-white"></div>
+                    <div><label class="block text-xs font-semibold text-gray-300 mb-1">Stock *</label><input id="input-card-stock" type="number" min="1" required value="1" class="w-full px-2.5 py-2 rounded-xl bg-dbz-dark border border-dbz-border text-sm text-white"></div>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-dbz-orange text-white font-display tracking-wider uppercase text-sm">Publier la carte</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODALE : DÉTAIL CARTE -->
+    <div id="card-detail-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-dbz-card border-2 border-dbz-border rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl my-auto">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2"><span id="modal-card-rarity" class="px-2.5 py-0.5 rounded bg-dbz-gold text-black font-phantom font-black text-xs">SEC</span><h3 id="modal-card-title" class="font-display text-lg text-white">Nom</h3></div>
+                <button onclick="closeModal('card-detail-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                <div class="space-y-3">
+                    <div class="card-flip-container aspect-[3/4] w-full max-w-xs mx-auto relative">
+                        <div id="modal-flip-inner" class="card-flip-inner relative w-full h-full">
+                            <div onclick="openImageLightbox('modal-img-front')" class="card-face absolute inset-0 rounded-2xl overflow-hidden border-2 border-white shadow-xl bg-dbz-dark cursor-zoom-in"><img id="modal-img-front" src="" alt="Recto" class="w-full h-full object-cover"></div>
+                            <div onclick="openImageLightbox('modal-img-back')" class="card-face card-back absolute inset-0 rounded-2xl overflow-hidden border-2 border-dbz-cyan shadow-xl bg-dbz-dark cursor-zoom-in"><img id="modal-img-back" src="" alt="Verso" class="w-full h-full object-cover"></div>
+                        </div>
+                        <button type="button" onclick="openImageLightbox(appState.isCardFlipped ? 'modal-img-back' : 'modal-img-front')" class="absolute top-2.5 right-2.5 z-10 w-9 h-9 rounded-lg bg-black/75 border border-dbz-cyan/60 text-dbz-cyan flex items-center justify-center"><i class="fa-solid fa-magnifying-glass-plus text-sm"></i></button>
+                    </div>
+                    <button type="button" onclick="toggleCardFlip()" class="w-full max-w-xs mx-auto py-2 px-3 rounded-xl bg-dbz-dark border border-dbz-cyan/50 text-dbz-cyan text-xs font-semibold flex items-center justify-center gap-2"><i class="fa-solid fa-rotate"></i><span id="flip-btn-text">Voir le Verso</span></button>
+                </div>
+                <div class="space-y-4">
+                    <div class="p-4 rounded-xl bg-dbz-dark border border-dbz-border space-y-2.5">
+                        <div class="flex items-center justify-between text-xs text-gray-400"><span>Vendeur</span><span id="modal-seller-name" class="text-white font-bold">@Vendeur</span></div>
+                        <div class="flex items-center justify-between text-xs text-gray-400"><span>Publiée le</span><span id="modal-card-created-at" class="text-dbz-cyan font-semibold">-</span></div>
+                        <div class="flex items-center justify-between text-xs text-gray-400"><span>Disponibilité</span><span id="modal-card-stock" class="font-bold text-emerald-400">1</span></div>
+                        <div class="pt-2 border-t border-white/10 flex items-baseline justify-between"><span id="modal-card-price" class="font-display text-2xl text-dbz-orange">0.00 €</span><span id="modal-card-shipping" class="text-xs text-gray-400">+ 0.00 € port</span></div>
+                    </div>
+                    <form id="instant-interest-form" onsubmit="handleInstantInterest(event)" class="space-y-3">
+                        <input id="buyer-discord-input" type="text" required readonly placeholder="Connecte-toi avec Discord..." class="w-full px-3.5 py-2.5 rounded-xl bg-dbz-dark border border-dbz-border text-sm text-white">
+                    </form>
+                    <div id="direct-dm-action-box" class="hidden p-3.5 rounded-xl bg-dbz-dark border border-dbz-cyan/50 space-y-2.5">
+                        <p id="dm-ready-preview" class="text-[11px] text-gray-200 bg-black/40 p-2.5 rounded-lg break-words"></p>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="copyPreparedDmMessage()" class="flex-1 py-2 px-3 rounded-lg bg-dbz-card border border-dbz-border text-xs font-semibold text-dbz-gold">Copier</button>
+                            <a id="direct-dm-link" href="https://discord.com/channels/@me" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 px-3 rounded-lg bg-dbz-cyan text-black text-xs font-bold flex items-center justify-center gap-1.5">Discord</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="modal-buy-section" class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                <button type="button" onclick="openCreateTradeFromSelectedCard()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-dbz-cyan/20 to-dbz-gold/20 border border-dbz-cyan text-dbz-cyan font-phantom font-bold text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-right-left"></i><span>Proposer un échange</span></button>
+                <button id="btn-send-interest" type="submit" form="instant-interest-form" class="w-full py-3 px-4 rounded-xl bg-dbz-discord text-white font-bold text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-paper-plane"></i><span>Contacter le vendeur</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE : ADMIN -->
+    <div id="admin-panel-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-dbz-card border-2 border-dbz-gold rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl my-auto">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2"><i class="fa-solid fa-shield-halved text-dbz-gold text-xl"></i><h3 class="font-display text-lg text-white">Panneau Admin</h3></div>
+                <button onclick="closeModal('admin-panel-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-4 rounded-xl bg-dbz-dark border border-dbz-border flex items-center justify-between gap-3">
+                <div><div class="text-sm font-bold text-white">Mode Privé</div><p class="text-xs text-gray-400">Restreint l'accès aux boutiques à la session admin.</p></div>
+                <input id="admin-private-mode-toggle" type="checkbox" onchange="markAdminPanelDirty()" class="w-5 h-5 accent-orange-500">
+            </div>
+            <div class="p-4 rounded-xl bg-dbz-dark border border-dbz-border space-y-2.5">
+                <label class="block text-xs font-bold text-dbz-gold">Limite d'annonces par vendeur (0 = illimité)</label>
+                <input id="admin-max-cards-input" type="number" min="0" max="500" value="25" oninput="markAdminPanelDirty()" class="w-full px-3 py-2 rounded-xl bg-dbz-card border border-dbz-border text-sm text-white">
+            </div>
+            <div class="p-4 rounded-xl bg-dbz-dark border border-dbz-border space-y-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <label class="block text-xs font-bold text-dbz-gold">Gestion des Boutiques &amp; Cartes</label>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="exportMarketplaceBackup()" class="px-2.5 py-1 rounded-lg bg-dbz-card border border-dbz-border text-[11px] font-semibold text-dbz-cyan">Export JSON</button>
+                        <button type="button" onclick="purgeAllMarketplaceData()" class="px-2.5 py-1 rounded-lg bg-red-950/60 border border-red-500/40 text-[11px] font-semibold text-red-200">Tout vider</button>
+                    </div>
+                </div>
+                <div id="admin-shops-manager-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-dbz-border flex-wrap">
+                <button type="button" onclick="closeModal('admin-panel-modal'); openModal('settings-modal');" class="px-3.5 py-2 rounded-xl bg-dbz-dark border border-dbz-border text-xs font-semibold text-dbz-cyan">Réglages Discord / DB</button>
+                <div class="flex items-center gap-2">
+                    <button id="admin-save-settings-btn" type="button" onclick="saveAdminPanelSettings()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button>
+                    <button type="button" onclick="lockAdminSession()" class="px-3.5 py-2 rounded-xl bg-red-950/60 border border-red-500/40 text-xs font-semibold text-red-200">Quitter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE : RÉGLAGES -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-dbz-card border-2 border-dbz-border rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl my-auto">
+            <div class="flex items-center justify-between"><h3 class="font-display text-lg text-white">Réglages Discord / Supabase</h3><button onclick="closeModal('settings-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button></div>
+            <div class="space-y-3">
+                <input id="discord-guild-id-input" type="text" placeholder="ID Serveur Discord" class="w-full px-3.5 py-2 rounded-xl bg-dbz-dark border border-dbz-border text-sm text-white">
+                <input id="webhook-url-input" type="text" placeholder="URL Webhook Discord" class="w-full px-3.5 py-2 rounded-xl bg-dbz-dark border border-dbz-border text-sm text-white">
+                <input id="discord-client-id-input" type="text" placeholder="Client ID OAuth2" class="w-full px-3.5 py-2 rounded-xl bg-dbz-dark border border-dbz-border text-sm text-white">
+                <input id="discord-redirect-uri-input" type="text" placeholder="Redirect URI OAuth2" class="w-full px-3.5 py-2 rounded-xl bg-dbz-dark border border-dbz-border text-sm text-white">
+                <input id="supabase-url-input" type="url" placeholder="Supabase URL" class="w-full px-3.5 py-2 rounded-xl bg-dbz-dark border border-dbz-border text-sm text-white">
+                <input id="supabase-anon-key-input" type="text" placeholder="Supabase Anon Key" class="w-full px-3.5 py-2 rounded-xl bg-dbz-dark border border-dbz-border text-sm text-white">
+                <input id="discord-presence-api-input" type="url" placeholder="API Présences Bot" class="w-full px-3.5 py-2 rounded-xl bg-dbz-dark border border-dbz-border text-sm text-white">
+            </div>
+            <button type="button" onclick="saveWebhookSettings()" class="w-full py-2.5 px-4 rounded-xl bg-dbz-orange text-white font-bold text-xs">Enregistrer &amp; Lier</button>
+        </div>
+    </div>
+
+    <!-- MODALE : CONFIRMATION -->
+    <div id="confirm-delete-modal" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-dbz-card border-2 border-red-500/70 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+            <h3 id="confirm-delete-title" class="font-display text-lg text-white">Confirmer</h3>
+            <p id="confirm-delete-message" class="text-sm text-gray-300"></p>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="closeModal('confirm-delete-modal')" class="flex-1 py-2.5 rounded-xl bg-dbz-dark border border-dbz-border text-xs font-semibold text-gray-200">Annuler</button>
+                <button type="button" onclick="executePendingDelete()" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white font-bold text-xs">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE : CENTRE D'ÉCHANGES -->
+    <div id="trade-hub-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-dbz-card border-2 border-dbz-cyan rounded-2xl max-w-3xl w-full p-6 space-y-5 shadow-2xl my-auto">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2.5"><i class="fa-solid fa-right-left text-dbz-cyan text-xl"></i><h3 class="font-display text-lg text-white">Centre d'Échanges</h3></div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" onclick="openCreateTradeModal()" class="px-3 py-2 rounded-xl bg-dbz-orange text-white text-xs font-bold"><i class="fa-solid fa-plus"></i> Nouvel échange</button>
+                    <button type="button" onclick="purgeFinishedTrades()" class="px-3 py-2 rounded-xl bg-red-950/60 border border-red-500/40 text-red-200 text-xs font-bold">Nettoyer</button>
+                    <button onclick="closeModal('trade-hub-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                </div>
+            </div>
+            <div id="trade-hub-list" class="space-y-3 max-h-[60vh] overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
+    <!-- MODALE : CRÉER UN ÉCHANGE -->
+    <div id="trade-create-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-dbz-card border-2 border-dbz-gold rounded-2xl max-w-3xl w-full p-6 space-y-4 shadow-2xl my-auto">
+            <div class="flex items-center justify-between"><h3 class="font-display text-lg text-white">Proposer un échange</h3><button onclick="closeModal('trade-create-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button></div>
+            <form onsubmit="handleCreateTradeSubmit(event)" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-3.5 rounded-xl bg-dbz-dark border border-dbz-cyan/40 space-y-2">
+                        <label class="block text-xs font-bold text-dbz-cyan">1. Carte souhaitée *</label>
+                        <select id="trade-target-card-select" onchange="updateTradeCreatePreview()" required class="w-full px-3 py-2 rounded-xl bg-dbz-card border border-dbz-border text-xs text-white"></select>
+                        <div id="trade-target-preview" class="text-[11px] text-gray-400"></div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-dbz-dark border border-dbz-gold/40 space-y-2">
+                        <label class="block text-xs font-bold text-dbz-gold">2. Délai *</label>
+                        <select id="trade-deadline-select" class="w-full px-3 py-2 rounded-xl bg-dbz-card border border-dbz-border text-xs text-white">
+                            <option value="24">24 heures</option><option value="48" selected>48 heures</option><option value="72">72 heures</option><option value="168">7 jours</option>
+                        </select>
+                        <input id="trade-initial-note" type="text" placeholder="Message d'introduction..." class="w-full px-3 py-2 rounded-xl bg-dbz-card border border-dbz-border text-xs text-white">
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-dbz-dark border border-dbz-border space-y-2">
+                    <div class="flex items-center justify-between"><label class="block text-xs font-bold text-white">3. Tes cartes proposées *</label><span id="trade-offered-count" class="text-[11px] text-dbz-cyan font-bold">0 sélectionnée(s)</span></div>
+                    <div id="trade-offered-cards-picker" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1"></div>
+                </div>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-dbz-cyan to-dbz-gold text-black font-display uppercase text-xs">Envoyer la proposition</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODALE : SALLE DE DEAL -->
+    <div id="trade-room-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-dbz-card border-2 border-dbz-cyan rounded-2xl max-w-3xl w-full p-6 space-y-4 shadow-2xl my-auto">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div>
+                    <div class="flex items-center gap-2"><span id="trade-room-status-badge" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-phantom font-black">EN ATTENTE</span><h3 id="trade-room-title" class="font-display text-lg text-white">Deal #</h3></div>
+                    <p id="trade-room-deadline" class="text-[11px] text-dbz-gold mt-0.5"></p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="exportActiveTradeScreenshot()" class="px-3 py-2 rounded-xl bg-dbz-dark border border-dbz-cyan/60 text-dbz-cyan text-xs font-bold"><i class="fa-solid fa-camera"></i> Screenshot</button>
+                    <button onclick="closeModal('trade-room-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                </div>
+            </div>
+            <div id="trade-room-cards-summary" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            <div id="trade-room-signatures" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <div class="rounded-xl bg-dbz-dark border border-dbz-border overflow-hidden flex flex-col">
+                <div class="px-3.5 py-2 bg-black/40 border-b border-white/10 flex items-center justify-between"><span class="text-xs font-bold text-dbz-cyan"><i class="fa-solid fa-comments"></i> Tchat privé du deal</span><span class="text-[10px] text-gray-400">Instantané</span></div>
+                <div id="trade-room-messages" class="p-3 space-y-2 max-h-52 overflow-y-auto"></div>
+                <form onsubmit="handleSendTradeMessage(event)" class="p-2.5 border-t border-white/10 flex items-center gap-2">
+                    <input id="trade-chat-image-input" type="file" accept="image/*" onchange="handleTradeChatImageUpload(this)" class="hidden">
+                    <button type="button" onclick="document.getElementById('trade-chat-image-input').click()" title="Ajouter une photo" class="px-3 py-2 rounded-xl bg-dbz-card border border-dbz-border text-dbz-gold text-xs"><i class="fa-solid fa-camera"></i></button>
+                    <input id="trade-chat-input" type="text" placeholder="Écrire un message privé..." class="flex-1 px-3 py-2 rounded-xl bg-dbz-card border border-dbz-border text-xs text-white">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-dbz-cyan text-black font-bold text-xs">Envoyer</button>
+                </form>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10 flex-wrap">
+                <button type="button" onclick="cancelActiveTrade()" class="px-3.5 py-2 rounded-xl bg-red-950/60 border border-red-500/40 text-red-200 text-xs font-semibold">Annuler / Refuser</button>
+                <button type="button" onclick="signActiveTrade()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs"><i class="fa-solid fa-signature"></i> Signer &amp; Valider</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE : MESSAGERIE PRIVÉE (MP EN TEMPS RÉEL) -->
+    <div id="dm-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-dbz-card border-2 border-dbz-discord rounded-2xl max-w-4xl w-full p-5 sm:p-6 space-y-4 shadow-2xl my-auto max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-envelope text-dbz-cyan text-xl"></i>
+                    <div><h3 class="font-display text-lg text-white">Messages Privés (MP)</h3><p class="text-[11px] text-dbz-cyan">Synchronisation instantanée en temps réel</p></div>
+                </div>
+                <button type="button" onclick="closeModal('dm-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 flex-1 min-h-[340px]">
+                <div class="md:col-span-1 flex flex-col gap-2 bg-dbz-dark border border-dbz-border rounded-xl p-3">
+                    <label class="text-[11px] font-bold text-dbz-gold">Nouveau message privé</label>
+                    <select id="dm-recipient-select" class="w-full px-2.5 py-2 rounded-lg bg-dbz-card border border-dbz-border text-xs text-white"></select>
+                    <button type="button" onclick="startOrOpenDmFromSelect()" class="w-full py-2 rounded-lg bg-dbz-discord hover:bg-dbz-discord/90 text-white text-xs font-bold"><i class="fa-solid fa-paper-plane mr-1"></i> Ouvrir la discussion</button>
+                    <div class="border-t border-white/10 pt-2 mt-1 text-[10px] font-bold text-gray-400 uppercase">Mes discussions</div>
+                    <div id="dm-threads-list" class="space-y-1.5 overflow-y-auto max-h-56 pr-1"></div>
+                </div>
+                <div class="md:col-span-2 flex flex-col bg-dbz-dark border border-dbz-border rounded-xl overflow-hidden">
+                    <div id="dm-chat-header" class="px-3.5 py-2.5 bg-black/40 border-b border-white/10 text-xs font-bold text-white">Sélectionne un membre pour discuter</div>
+                    <div id="dm-chat-messages" class="flex-1 p-3 space-y-2 overflow-y-auto max-h-[360px]"><p class="text-xs text-gray-500 text-center py-8">Aucun message sélectionné.</p></div>
+                    <form onsubmit="handleSendDirectMessage(event)" class="p-2.5 border-t border-white/10 flex items-center gap-2">
+                        <input id="dm-chat-input" type="text" placeholder="Écrire un message privé..." class="flex-1 px-3 py-2 rounded-xl bg-dbz-card border border-dbz-border text-xs text-white">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-dbz-cyan text-black font-bold text-xs shrink-0"><i class="fa-solid fa-paper-plane"></i> Envoyer</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIGHTBOX -->
+    <div id="image-lightbox-modal" onclick="closeModal('image-lightbox-modal')" class="hidden fixed inset-0 z-[70] bg-black/95 backdrop-blur-md flex items-center justify-center p-4 cursor-zoom-out">
+        <button type="button" onclick="closeModal('image-lightbox-modal')" class="fixed top-4 right-4 z-[71] w-10 h-10 rounded-full bg-dbz-card border border-dbz-cyan/60 text-white flex items-center justify-center"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <img id="lightbox-full-image" src="" alt="Photo agrandie" class="max-w-[95vw] max-h-[90vh] object-contain rounded-xl border-2 border-dbz-cyan/50 shadow-2xl">
+    </div>
+
+    <!-- CHECKLIST -->
+    <div id="checklist-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-dbz-card border-2 border-dbz-cyan rounded-2xl max-w-4xl w-full p-5 sm:p-6 space-y-4 shadow-2xl my-auto max-h-[92vh] flex flex-col">
+            <div class="flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2.5"><i class="fa-solid fa-list-check text-dbz-gold text-xl"></i><div><h3 class="font-display text-lg text-white">Checklist Phantom 2025</h3><p class="text-[11px] text-dbz-cyan">342 cartes au total</p></div></div>
+                <button onclick="closeModal('checklist-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-3 rounded-xl bg-dbz-dark border border-dbz-cyan/40 space-y-1.5 shrink-0">
+                <div class="flex items-center justify-between text-xs font-bold"><span class="text-gray-300">Progression</span><span id="checklist-global-progress-text" class="text-dbz-cyan font-phantom">0 / 0 (0%)</span></div>
+                <div class="w-full h-2.5 bg-black/60 rounded-full overflow-hidden border border-white/10"><div id="checklist-global-progress-bar" class="h-full bg-gradient-to-r from-dbz-cyan via-emerald-400 to-dbz-gold transition-all" style="width: 0%"></div></div>
+            </div>
+            <div id="checklist-tabs-bar" class="flex items-center gap-2 flex-wrap shrink-0"></div>
+            <div id="checklist-content" class="overflow-y-auto pr-1 space-y-3 flex-1"></div>
+        </div>
+    </div>
+
+    <!-- CHECKLIST CARD FLIP -->
+    <div id="checklist-card-flip-modal" class="hidden fixed inset-0 z-[65] bg-black/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-dbz-card border-2 border-dbz-gold rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl my-auto">
+            <div class="flex items-center justify-between">
+                <div><span id="cl-flip-badge" class="px-2 py-0.5 rounded bg-dbz-gold text-black font-phantom font-black text-[10px]">FR</span> <h3 id="cl-flip-title" class="font-display text-base text-white inline">FR001</h3><p id="cl-flip-subtitle" class="text-[11px] text-dbz-cyan"></p></div>
+                <button type="button" onclick="closeModal('checklist-card-flip-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="card-flip-container aspect-[3/4] w-full max-w-[280px] mx-auto relative">
+                <div id="cl-flip-inner" class="card-flip-inner relative w-full h-full">
+                    <div class="card-face absolute inset-0 rounded-2xl overflow-hidden border-2 border-white bg-dbz-dark"><img id="cl-flip-img-front" src="" alt="Recto" class="w-full h-full object-cover"></div>
+                    <div class="card-face card-back absolute inset-0 rounded-2xl overflow-hidden border-2 border-dbz-cyan bg-dbz-dark"><img id="cl-flip-img-back" src="" alt="Verso" class="w-full h-full object-cover"></div>
+                </div>
+            </div>
+            <button type="button" onclick="toggleChecklistCardFlip()" class="w-full py-2.5 px-4 rounded-xl bg-dbz-dark border border-dbz-cyan/60 text-dbz-cyan text-xs font-bold"><i class="fa-solid fa-rotate"></i> <span id="cl-flip-btn-text">Retourner</span></button>
+            <button id="cl-flip-owned-btn" type="button" onclick="toggleOwnedFromFlipModal()" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold border"></button>
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        const DEFAULT_WEBHOOK = "https://discord.com/api/webhooks/1582570460250382506/nC_zULbaQCnYGVq2S1Vwvq-NNJcGeZ0IZix0E5WHFo8p97pfA7vFS_v_K-Ys4W7OF_wP";
+        const DEFAULT_DISCORD_SERVER = "1582569083692515500";
+        const DEFAULT_DISCORD_CLIENT_ID = "1582648730677678123";
+        const DEFAULT_SUPABASE_URL = "https://cejvgzkrhiuohofdjlfz.supabase.co";
+        const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_633mNXVzgsnkhN5usuVLnQ_ohKT9PCY";
+        const DEFAULT_PRESENCE_API = "https://dbphantom-bot.onrender.com/presences";
+        const ADMIN_DISCORD_IDS = ["1436439104370905159"];
+        const NEWS_STORAGE_KEY = "dbz_news_seen";
+        const CHECKLIST_NEWS_VERSION = "2025.342.backFR";
+
+        let supabaseClient = null;
+        let isAdminUnlocked = false;
+        let pendingDeleteAction = null;
+        let discordPresencesMap = {};
+        let presencePollTimer = null;
+        let tradePollTimer = null;
+        let realtimeChannel = null;
+        let fastBroadcastChannel = null;
+        let realtimeSyncTimer = null;
+        let adminExpandedShops = {};
+
+        let appState = {
+            currentUser: null,
+            webhookUrl: localStorage.getItem('dbz_webhook_url') || DEFAULT_WEBHOOK,
+            discordClientId: localStorage.getItem('dbz_discord_client_id') || DEFAULT_DISCORD_CLIENT_ID,
+            discordGuildId: localStorage.getItem('dbz_discord_guild_id') || DEFAULT_DISCORD_SERVER,
+            discordRedirectUri: localStorage.getItem('dbz_discord_redirect_uri') || '',
+            supabaseUrl: localStorage.getItem('dbz_supabase_url') || DEFAULT_SUPABASE_URL,
+            supabaseAnonKey: localStorage.getItem('dbz_supabase_anon_key') || DEFAULT_SUPABASE_ANON_KEY,
+            discordPresenceApiUrl: localStorage.getItem('dbz_discord_presence_api_url') || DEFAULT_PRESENCE_API,
+            privateMode: localStorage.getItem('dbz_private_mode') === 'true',
+            maxCardsPerSeller: parseInt(localStorage.getItem('dbz_max_cards_per_seller') || '25', 10),
+            themeColor: localStorage.getItem('dbz_theme_color') || 'radar',
+            selectedShopId: null, selectedCardId: null, activeTradeId: null, activeDmId: null,
+            isCardFlipped: false, ownedCards: [], checklistCurrentTab: 'euro',
+            checklistActiveFolder: null, checklistFilter: 'all', checklistFlipped: false, checklistActiveCardCode: null,
+            tempImages: { front: null, back: null },
+            shops: [], cards: [], trades: [],
+            newsSeen: { shopsVisitedAt: {}, cardsSeen: {}, tradesSeen: {}, checklistSeenVersion: '' }
+        };
+
+        function isCurrentUserAdmin() {
+            return Boolean(appState.currentUser?.discordId && ADMIN_DISCORD_IDS.includes(String(appState.currentUser.discordId)));
+        }
+        function updateAdminHeaderButton() {
+            document.getElementById('header-admin-btn')?.classList.toggle('hidden', !isCurrentUserAdmin());
+        }
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+        function copyToClipboard(text) {
+            const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+            document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (_) {} document.body.removeChild(t);
+        }
+        function showToast(message, type = 'info') {
+            const c = document.getElementById('toast-container'); if (!c) return;
+            const toast = document.createElement('div');
+            const s = { success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200', error: 'bg-red-950/95 border-red-500/50 text-red-200', info: 'bg-dbz-card/95 border-dbz-orange/50 text-gray-100' };
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl text-xs font-medium ${s[type] || s.info}`;
+            toast.innerHTML = `<i class="fa-solid fa-bell text-base"></i><span>${escapeHtml(message)}</span>`;
+            c.appendChild(toast); setTimeout(() => toast.remove(), 3500);
+        }
+
+        function savePersistentState() {
+            try {
+                localStorage.setItem('dbz_current_user', JSON.stringify(appState.currentUser));
+                localStorage.setItem('dbz_shops', JSON.stringify(appState.shops));
+                localStorage.setItem('dbz_cards', JSON.stringify(appState.cards));
+                localStorage.setItem('dbz_trades', JSON.stringify(appState.trades));
+                localStorage.setItem('dbz_owned_cards', JSON.stringify(appState.ownedCards || []));
+            } catch (_) {}
+        }
+        function loadNewsSeen() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem(NEWS_STORAGE_KEY) || '{}');
+                appState.newsSeen = {
+                    shopsVisitedAt: parsed.shopsVisitedAt || {}, cardsSeen: parsed.cardsSeen || {},
+                    tradesSeen: parsed.tradesSeen || {}, checklistSeenVersion: String(parsed.checklistSeenVersion || '')
+                };
+            } catch (_) {}
+        }
+        function saveNewsSeen() { try { localStorage.setItem(NEWS_STORAGE_KEY, JSON.stringify(appState.newsSeen)); } catch (_) {} }
+        function loadPersistentState() {
+            loadNewsSeen();
+            try {
+                appState.currentUser = JSON.parse(localStorage.getItem('dbz_current_user') || 'null');
+                appState.shops = JSON.parse(localStorage.getItem('dbz_shops') || '[]') || [];
+                appState.cards = JSON.parse(localStorage.getItem('dbz_cards') || '[]') || [];
+                appState.trades = JSON.parse(localStorage.getItem('dbz_trades') || '[]') || [];
+                appState.ownedCards = JSON.parse(localStorage.getItem('dbz_owned_cards') || '[]') || [];
+            } catch (_) {}
+        }
+
+        // === SUPABASE ===
+        function initSupabaseClient() {
+            if (window.supabase && appState.supabaseUrl && appState.supabaseAnonKey) {
+                try { supabaseClient = window.supabase.createClient(appState.supabaseUrl, appState.supabaseAnonKey); return true; } catch (_) {}
+            }
+            supabaseClient = null; return false;
+        }
+        function broadcastFastEvent(eventName, payload) {
+            if (!fastBroadcastChannel) return;
+            try { fastBroadcastChannel.send({ type: 'broadcast', event: eventName, payload }); } catch (_) {}
+        }
+        async function upsertShopInSupabase(shop) {
+            if (!supabaseClient || !shop?.id) return;
+            broadcastFastEvent('shop_upsert', shop);
+            try {
+                await supabaseClient.from('shops').upsert({
+                    id: shop.id, seller_discord: shop.sellerDiscord, seller_discord_id: shop.sellerDiscordId || '',
+                    avatar_url: shop.avatarUrl || null, shop_name: shop.shopName, avatar_color: shop.avatarColor || 'from-orange-500 to-amber-500',
+                    total_sales: Number(shop.totalSales) || 0, verified_seller: Boolean(shop.verifiedSeller),
+                    hidden_shop: Boolean(shop.hiddenShop), joined_at: Number(shop.joinedAt) || Date.now()
+                });
+            } catch (_) {}
+        }
+        async function upsertCardInSupabase(card) {
+            if (!supabaseClient || !card?.id) return;
+            broadcastFastEvent('card_upsert', card);
+            try {
+                await supabaseClient.from('cards').upsert({
+                    id: card.id, shop_id: card.shopId, name: card.name, rarity: card.rarity,
+                    price: Number(card.price) || 0, shipping: Number(card.shipping) || 0, stock: Number(card.stock) || 0,
+                    hidden: Boolean(card.hidden), front_img: card.frontImg, back_img: card.backImg,
+                    created_at: card.createdAt || new Date().toISOString()
+                });
+            } catch (_) {}
+        }
+        async function upsertTradeInSupabase(trade) {
+            if (!supabaseClient || !trade?.id) return { error: 'Non connecté à Supabase' };
+            try {
+                const payload = { ...trade }; delete payload._unsynced;
+                broadcastFastEvent('trade_upsert', payload);
+                const { error } = await supabaseClient.from('trades').upsert({ id: trade.id, data: payload, updated_at: new Date().toISOString() });
+                if (error) showToast(`Erreur sauvegarde (Supabase) : ${error.message}`, 'error');
+                return { error: error ? error.message : null };
+            } catch (err) { return { error: err.message }; }
+        }
+        async function syncTradesFromSupabase() {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient.from('trades').select('*').order('updated_at', { ascending: false });
+                if (!error && Array.isArray(data)) {
+                    const remoteTrades = data.map(row => row.data).filter(Boolean);
+                    const remoteIds = new Set(remoteTrades.map(t => t.id));
+                    const localUnsynced = (appState.trades || []).filter(t => t && t._unsynced && !remoteIds.has(t.id));
+                    appState.trades = [...localUnsynced, ...remoteTrades];
+                    savePersistentState(); updateTradeHeaderBadge();
+                }
+            } catch (_) {}
+        }
+        async function syncFromSupabase() {
+            if (!supabaseClient) return;
+            try {
+                const [{ data: dbShops }, { data: dbCards }] = await Promise.all([
+                    supabaseClient.from('shops').select('*').order('joined_at', { ascending: false }),
+                    supabaseClient.from('cards').select('*').order('created_at', { ascending: false })
+                ]);
+                if (Array.isArray(dbShops)) {
+                    appState.shops = dbShops.map(s => ({
+                        id: s.id, sellerDiscord: s.seller_discord, sellerDiscordId: s.seller_discord_id || '',
+                        avatarUrl: s.avatar_url || null, shopName: s.shop_name, avatarColor: s.avatar_color || 'from-orange-500 to-amber-500',
+                        totalSales: Number(s.total_sales) || 0, verifiedSeller: Boolean(s.verified_seller),
+                        hiddenShop: Boolean(s.hidden_shop), joinedAt: Number(s.joined_at) || Date.now()
+                    }));
+                }
+                if (Array.isArray(dbCards)) {
+                    appState.cards = dbCards.map(c => ({
+                        id: c.id, shopId: c.shop_id, name: c.name, rarity: c.rarity,
+                        price: Number(c.price) || 0, shipping: Number(c.shipping) || 0, stock: Number(c.stock) || 0,
+                        hidden: Boolean(c.hidden), frontImg: c.front_img, backImg: c.back_img, createdAt: c.created_at || null
+                    }));
+                }
+                await syncTradesFromSupabase();
+                savePersistentState();
+            } catch (_) {}
+        }
+        function startSupabaseRealtime() {
+            if (!supabaseClient) return;
+            const host = window.location.hostname || '';
+            const isSandbox = window.location.protocol === 'about:' || window.location.protocol === 'blob:' || host.includes('googleusercontent.com') || window.self !== window.top;
+            if (isSandbox) return;
+            try {
+                fastBroadcastChannel = supabaseClient.channel('dbz-phantom-fast', { config: { broadcast: { self: false } } })
+                    .on('broadcast', { event: 'trade_upsert' }, ({ payload }) => {
+                        if (!payload?.id) return;
+                        const idx = appState.trades.findIndex(t => t.id === payload.id);
+                        if (idx >= 0) appState.trades[idx] = payload; else appState.trades.unshift(payload);
+                        savePersistentState();
+                        if (payload.type === 'dm') { renderDmThreadsList(); if (appState.activeDmId === payload.id) renderDmMessages(); }
+                        else {
+                            if (!document.getElementById('trade-hub-modal')?.classList.contains('hidden')) renderTradeHubList();
+                            if (appState.activeTradeId === payload.id && !document.getElementById('trade-room-modal')?.classList.contains('hidden')) renderTradeRoom();
+                        }
+                        updateTradeHeaderBadge();
+                    })
+                    .on('broadcast', { event: 'shop_upsert' }, ({ payload }) => {
+                        if (!payload?.id) return;
+                        const idx = appState.shops.findIndex(s => s.id === payload.id);
+                        if (idx >= 0) appState.shops[idx] = payload; else appState.shops.unshift(payload);
+                        savePersistentState(); renderShopsList();
+                    })
+                    .on('broadcast', { event: 'card_upsert' }, ({ payload }) => {
+                        if (!payload?.id) return;
+                        const idx = appState.cards.findIndex(c => c.id === payload.id);
+                        if (idx >= 0) appState.cards[idx] = payload; else appState.cards.unshift(payload);
+                        savePersistentState(); renderShopsList();
+                        if (appState.selectedShopId === payload.shopId) renderShopDetail(payload.shopId);
+                    }).subscribe();
+                realtimeChannel = supabaseClient.channel('dbz-phantom-realtime')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'shops' }, () => { clearTimeout(realtimeSyncTimer); realtimeSyncTimer = setTimeout(async () => { await syncFromSupabase(); renderShopsList(); }, 250); })
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'cards' }, () => { clearTimeout(realtimeSyncTimer); realtimeSyncTimer = setTimeout(async () => { await syncFromSupabase(); renderShopsList(); if (appState.selectedShopId) renderShopDetail(appState.selectedShopId); }, 250); })
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'trades' }, async () => { await syncTradesFromSupabase(); if (!document.getElementById('dm-modal')?.classList.contains('hidden')) { renderDmThreadsList(); if (appState.activeDmId) renderDmMessages(); } if (!document.getElementById('trade-hub-modal')?.classList.contains('hidden')) renderTradeHubList(); if (!document.getElementById('trade-room-modal')?.classList.contains('hidden')) renderTradeRoom(); })
+                    .subscribe();
+            } catch (_) {}
+        }
+        function startTradePolling() {
+            if (tradePollTimer) clearInterval(tradePollTimer);
+            tradePollTimer = setInterval(async () => {
+                if (!supabaseClient) return;
+                const hubOpen = !document.getElementById('trade-hub-modal')?.classList.contains('hidden');
+                const roomOpen = !document.getElementById('trade-room-modal')?.classList.contains('hidden');
+                const dmOpen = !document.getElementById('dm-modal')?.classList.contains('hidden');
+                if (!hubOpen && !roomOpen && !dmOpen) return;
+                await syncTradesFromSupabase();
+                if (hubOpen) renderTradeHubList();
+                if (roomOpen && appState.activeTradeId) renderTradeRoom();
+                if (dmOpen) { renderDmThreadsList(); if (appState.activeDmId) renderDmMessages(); }
+            }, 3000);
+        }
+
+        // === DISCORD AUTH ===
+        function startDiscordOAuth() {
+            const targetRedirectUri = (appState.discordRedirectUri || '').trim() || (window.location.origin + window.location.pathname);
+            window.location.href = `https://discord.com/api/oauth2/authorize?client_id=${appState.discordClientId}&redirect_uri=${encodeURIComponent(targetRedirectUri)}&response_type=token&scope=identify&prompt=none`;
+        }
+        async function handleDiscordOAuthCallback() {
+            const hash = window.location.hash;
+            if (!hash || !hash.includes('access_token=')) return;
+            const accessToken = new URLSearchParams(hash.substring(1)).get('access_token');
+            if (!accessToken) return;
+            history.replaceState(null, null, window.location.pathname + window.location.search);
+            try {
+                const res = await fetch('https://discord.com/api/users/@me', { headers: { Authorization: `Bearer ${accessToken}` } });
+                if (!res.ok) throw new Error();
+                const user = await res.json();
+                const username = user.global_name || user.username;
+                const avatarUrl = user.avatar ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${String(user.avatar).startsWith('a_') ? 'gif' : 'png'}?size=128` : null;
+                let existingShop = appState.shops.find(s => String(s.sellerDiscordId) === String(user.id));
+                if (!existingShop) {
+                    existingShop = { id: 'shop_dc_' + user.id, sellerDiscord: username, sellerDiscordId: String(user.id), avatarUrl, shopName: `Boutique de ${username}`, avatarColor: 'from-orange-500 to-amber-500', totalSales: 0, joinedAt: Date.now() };
+                    appState.shops.unshift(existingShop);
+                } else { existingShop.sellerDiscord = username; existingShop.avatarUrl = avatarUrl || existingShop.avatarUrl; }
+                appState.currentUser = { shopId: existingShop.id, discordName: existingShop.sellerDiscord, discordId: existingShop.sellerDiscordId, avatarUrl: existingShop.avatarUrl, shopName: existingShop.shopName };
+                savePersistentState(); await upsertShopInSupabase(existingShop); updateAuthUI(); navigateTo('shop', existingShop.id);
+            } catch (_) { showToast("Erreur récupération profil Discord.", "error"); }
+        }
+        function logoutDiscord() {
+            appState.currentUser = null; isAdminUnlocked = false; savePersistentState(); updateAuthUI();
+            if (appState.selectedShopId) renderShopDetail(appState.selectedShopId);
+            showToast('Déconnecté de Discord.', 'info');
+        }
+        function updateAuthUI() {
+            updateAdminHeaderButton();
+            const headerArea = document.getElementById('auth-header-area');
+            const heroBtn = document.getElementById('hero-cta-btn');
+            if (!headerArea) return;
+            headerArea.innerHTML = '';
+            if (appState.currentUser) {
+                const safeName = String(appState.currentUser.discordName || 'Membre');
+                const wrap = document.createElement('div'); wrap.className = 'flex items-center gap-2';
+                const shopBtn = document.createElement('button'); shopBtn.type = 'button';
+                shopBtn.className = 'px-3 py-2 rounded-xl bg-dbz-orange/15 border border-dbz-orange/40 text-dbz-orange text-xs font-semibold flex items-center gap-1.5';
+                shopBtn.innerHTML = '<i class="fa-solid fa-store"></i><span class="hidden sm:inline">Ma Boutique</span>';
+                shopBtn.onclick = openMyShop;
+                const avatarBtn = document.createElement('button'); avatarBtn.type = 'button';
+                avatarBtn.title = `Se déconnecter (${safeName})`;
+                avatarBtn.className = 'w-9 h-9 rounded-xl bg-dbz-discord text-white font-bold text-sm flex items-center justify-center overflow-hidden border border-white/40';
+                if (appState.currentUser.avatarUrl) avatarBtn.innerHTML = `<img src="${escapeHtml(appState.currentUser.avatarUrl)}" alt="${escapeHtml(safeName)}" class="w-full h-full object-cover">`;
+                else avatarBtn.textContent = safeName.substring(0, 2).toUpperCase();
+                avatarBtn.onclick = logoutDiscord;
+                wrap.appendChild(shopBtn); wrap.appendChild(avatarBtn); headerArea.appendChild(wrap);
+                if (heroBtn) heroBtn.innerHTML = `<i class="fa-solid fa-store"></i><span>Gérer ma boutique (${escapeHtml(safeName)})</span>`;
+            } else {
+                const loginBtn = document.createElement('button'); loginBtn.type = 'button';
+                loginBtn.className = 'px-3.5 py-2 rounded-xl bg-dbz-discord text-white text-xs font-semibold flex items-center gap-2';
+                loginBtn.innerHTML = '<i class="fa-brands fa-discord text-sm"></i><span>CONNEXION DISCORD</span>';
+                loginBtn.onclick = () => openModal('discord-login-modal');
+                headerArea.appendChild(loginBtn);
+                if (heroBtn) heroBtn.innerHTML = `<span>CRÉER MA BOUTIQUE</span><i class="fa-solid fa-bolt text-dbz-gold"></i>`;
+            }
+            updateTradeHeaderBadge();
+        }
+
+        // === NAVIGATION & VUES ===
+        function navigateTo(view, shopId = null) {
+            const homeView = document.getElementById('view-home');
+            const shopView = document.getElementById('view-shop');
+            if (view === 'shop' && shopId) {
+                appState.selectedShopId = shopId; markShopAsSeen(shopId);
+                homeView.classList.add('hidden'); shopView.classList.remove('hidden'); renderShopDetail(shopId);
+            } else {
+                appState.selectedShopId = null; shopView.classList.add('hidden'); homeView.classList.remove('hidden'); renderShopsList();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function handleSellerAction() { if (appState.currentUser) openMyShop(); else openModal('discord-login-modal'); }
+        function openMyShop() {
+            if (!appState.currentUser) return openModal('discord-login-modal');
+            let targetShop = appState.shops.find(s => s.id === appState.currentUser.shopId);
+            if (!targetShop) {
+                targetShop = { id: appState.currentUser.shopId || ('shop_' + Date.now()), sellerDiscord: appState.currentUser.discordName, sellerDiscordId: appState.currentUser.discordId || '', avatarUrl: appState.currentUser.avatarUrl || null, shopName: appState.currentUser.shopName || `Boutique de ${appState.currentUser.discordName}`, avatarColor: 'from-orange-500 to-amber-500', totalSales: 0, joinedAt: Date.now() };
+                appState.currentUser.shopId = targetShop.id; appState.shops.unshift(targetShop); savePersistentState(); upsertShopInSupabase(targetShop);
+            }
+            navigateTo('shop', targetShop.id);
+        }
+
+        function getCardSignature(c) { return c ? `${c.createdAt || ''}|${Number(c.stock) || 0}|${Number(c.price) || 0}` : ''; }
+        function isCardNews(c) { if (!c || c.hidden) return false; return appState.newsSeen.cardsSeen[c.id] !== getCardSignature(c) && Boolean(c.createdAt); }
+        function markShopAsSeen(shopId) { appState.newsSeen.shopsVisitedAt[shopId] = Date.now(); appState.cards.filter(c => c.shopId === shopId).forEach(c => { appState.newsSeen.cardsSeen[c.id] = getCardSignature(c); }); saveNewsSeen(); updateAllNewsBadges(); }
+        function markAllNewsAsRead() { appState.shops.forEach(s => { appState.newsSeen.shopsVisitedAt[s.id] = Date.now(); }); appState.cards.forEach(c => { appState.newsSeen.cardsSeen[c.id] = getCardSignature(c); }); appState.newsSeen.checklistSeenVersion = CHECKLIST_NEWS_VERSION; saveNewsSeen(); updateAllNewsBadges(); renderShopsList(); showToast("Tout marqué comme lu.", "success"); }
+        function updateAllNewsBadges() {
+            const checklistBadge = document.getElementById('header-checklist-news-badge');
+            if (checklistBadge) checklistBadge.classList.toggle('hidden', appState.newsSeen.checklistSeenVersion === CHECKLIST_NEWS_VERSION);
+        }
+        function updateTradeHeaderBadge() {
+            const actor = appState.currentUser;
+            const badge = document.getElementById('trade-header-badge');
+            if (badge) {
+                const pendingCount = (appState.trades || []).filter(t => t && t.type !== 'dm' && t.status === 'pending' && (isAdminUnlocked || !actor || t.proposerShopId === actor.shopId || t.targetShopId === actor.shopId)).length;
+                badge.textContent = String(pendingCount); badge.classList.toggle('hidden', pendingCount === 0);
+            }
+            const dmBadge = document.getElementById('dm-header-badge');
+            if (dmBadge) {
+                const dmCount = actor ? (appState.trades || []).filter(t => t && t.type === 'dm' && (t.proposerShopId === actor.shopId || t.targetShopId === actor.shopId)).length : 0;
+                dmBadge.textContent = String(dmCount); dmBadge.classList.toggle('hidden', dmCount === 0);
+            }
+            updateAllNewsBadges();
+        }
+
+        function selectRarityFilter(r) {
+            const s = document.getElementById('filter-rarity'); if (s) s.value = r;
+            document.querySelectorAll('.rarity-filter-btn').forEach(b => {
+                const active = b.getAttribute('data-rarity') === r;
+                b.className = active ? 'rarity-filter-btn px-2.5 py-0.5 rounded bg-dbz-cyan text-black border border-white/60 text-[10px] font-phantom font-black' : 'rarity-filter-btn px-2.5 py-0.5 rounded bg-dbz-card border border-dbz-cyan/55 text-[10px] font-phantom font-black text-dbz-cyan';
+            });
+            renderShopsList();
+        }
+        function onRaritySelectChange() { selectRarityFilter(document.getElementById('filter-rarity')?.value || ''); }
+        function getDiscordStatusMeta(shop) {
+            const s = String(shop?.sellerDiscordId ? (discordPresencesMap[String(shop.sellerDiscordId)] || 'online') : 'online').toLowerCase();
+            if (s === 'idle') return { label: 'Absent', dotClass: 'bg-amber-400' };
+            if (s === 'dnd') return { label: 'Ne pas déranger', dotClass: 'bg-red-500' };
+            return { label: 'En ligne', dotClass: 'bg-emerald-500' };
+        }
+        function renderShopsList() {
+            const grid = document.getElementById('shops-grid'); if (!grid) return;
+            const query = (document.getElementById('search-shops')?.value || '').toLowerCase().trim();
+            const rarity = document.getElementById('filter-rarity')?.value || '';
+            const stockMode = document.getElementById('filter-stock')?.value || 'all';
+            const sortBy = document.getElementById('sort-shops')?.value || 'recent';
+            let list = (appState.shops || []).filter(s => !s.hiddenShop || isAdminUnlocked).map(shop => {
+                const shopCards = (appState.cards || []).filter(c => c.shopId === shop.id && (!c.hidden || isAdminUnlocked));
+                const filtered = rarity ? shopCards.filter(c => c.rarity === rarity) : shopCards;
+                const availableCards = filtered.filter(c => c.stock > 0);
+                const availableStock = shopCards.reduce((sum, c) => sum + (Number(c.stock) || 0), 0);
+                return { ...shop, shopCards, availableCards, availableStock };
+            });
+            if (query) list = list.filter(s => s.shopName.toLowerCase().includes(query) || s.sellerDiscord.toLowerCase().includes(query) || s.shopCards.some(c => c.name.toLowerCase().includes(query)));
+            if (rarity) list = list.filter(s => s.availableCards.length > 0);
+            if (stockMode === 'in_stock') list = list.filter(s => s.availableStock > 0);
+            list.sort((a, b) => sortBy === 'stock' ? b.availableStock - a.availableStock : (sortBy === 'sales' ? b.totalSales - a.totalSales : b.joinedAt - a.joinedAt));
+            if (list.length === 0) { grid.innerHTML = `<div class="col-span-full bg-dbz-card border border-dbz-border rounded-2xl p-10 text-center text-gray-400 text-sm">Aucune boutique trouvée.</div>`; return; }
+            grid.innerHTML = list.map(shop => {
+                const st = getDiscordStatusMeta(shop);
+                const av = shop.avatarUrl ? `<img src="${escapeHtml(shop.avatarUrl)}" class="w-full h-full object-cover rounded-xl" alt="">` : escapeHtml(shop.sellerDiscord.substring(0, 2).toUpperCase());
+                const previews = shop.availableCards.slice(0, 3).map(c => `<div class="relative aspect-[3/4] rounded-lg overflow-hidden bg-dbz-dark border border-white/70"><img src="${c.frontImg}" alt="${escapeHtml(c.name)}" class="w-full h-full object-cover"><span class="absolute top-1 left-1 bg-black/90 text-dbz-cyan text-[9px] font-phantom font-black px-1.5 rounded">${escapeHtml(c.rarity)}</span><span class="absolute bottom-1 right-1 bg-dbz-orange text-white text-[10px] font-black px-1.5 py-0.5 rounded">${Number(c.price).toFixed(0)}€</span></div>`).join('') || `<div class="col-span-3 py-6 text-center text-xs text-gray-400 bg-dbz-dark/60 rounded-xl border border-dashed border-dbz-border">Aucune carte en stock</div>`;
+                return `<div onclick="navigateTo('shop', '${shop.id}')" class="phantom-shop-card rounded-2xl cursor-pointer flex flex-col justify-between"><div class="booster-crimp-top w-full"></div><div class="p-4 flex-1 flex flex-col justify-between gap-4"><div class="flex items-center justify-between gap-3"><div class="flex items-center gap-3 min-w-0"><div class="relative w-11 h-11 rounded-xl bg-gradient-to-br ${shop.avatarColor} border border-white flex items-center justify-center text-white font-display font-bold shrink-0 overflow-hidden">${av}<span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ${st.dotClass} border border-dbz-dark"></span></div><div class="min-w-0"><h3 class="font-display text-base text-white truncate">${escapeHtml(shop.shopName)}</h3><p class="text-xs text-dbz-cyan font-semibold">@${escapeHtml(shop.sellerDiscord)}</p></div></div><div class="flex items-center gap-2 shrink-0"><div class="text-center px-2 py-1 rounded-lg bg-dbz-dark border border-dbz-cyan/50"><div class="text-xs font-phantom font-black text-dbz-cyan">${shop.availableStock}</div><div class="text-[8px] text-gray-300 uppercase">Stock</div></div><div class="text-center px-2 py-1 rounded-lg bg-dbz-dark border border-dbz-orange/60"><div class="text-xs font-phantom font-black text-dbz-gold">${shop.totalSales}</div><div class="text-[8px] text-gray-300 uppercase">Ventes</div></div></div></div><div class="grid grid-cols-3 gap-2">${previews}</div><div class="flex justify-center"><button type="button" class="dbz-voir-btn px-5 py-1.5 rounded-lg text-xs font-phantom font-black uppercase">VOIR <i class="fa-solid fa-bolt ml-0.5"></i></button></div></div></div>`;
+            }).join('');
+        }
+        function renderShopDetail(shopId) {
+            const shop = appState.shops.find(s => s.id === shopId); if (!shop) return navigateTo('home');
+            const isOwner = appState.currentUser && appState.currentUser.shopId === shop.id;
+            const shopCards = appState.cards.filter(c => c.shopId === shop.id && (!c.hidden || isOwner || isAdminUnlocked));
+            const totalStock = shopCards.reduce((sum, c) => sum + (Number(c.stock) || 0), 0);
+            document.getElementById('owner-toolbar').classList.toggle('hidden', !isOwner);
+            const av = shop.avatarUrl ? `<img src="${escapeHtml(shop.avatarUrl)}" class="w-full h-full object-cover rounded-2xl" alt="">` : escapeHtml(shop.sellerDiscord.substring(0, 2).toUpperCase());
+            document.getElementById('shop-header-card').innerHTML = `<div class="flex items-center gap-4"><div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${shop.avatarColor} border-2 border-white flex items-center justify-center text-white font-display font-bold text-xl overflow-hidden">${av}</div><div><h2 class="font-display text-2xl text-white">${escapeHtml(shop.shopName)}</h2><p class="text-xs text-dbz-cyan font-semibold">@${escapeHtml(shop.sellerDiscord)}</p></div></div><div class="flex items-center gap-3">${!isOwner ? `<button onclick="openDirectMessageModal('${shop.id}')" class="px-3.5 py-2 rounded-xl bg-dbz-discord text-white text-xs font-bold"><i class="fa-solid fa-envelope mr-1"></i> MP</button>` : ''}<div class="px-4 py-2 rounded-xl bg-dbz-dark border border-dbz-cyan/50 text-center"><div class="font-phantom font-black text-lg text-dbz-cyan">${totalStock}</div><div class="text-[10px] text-gray-400 uppercase font-bold">Stock</div></div></div>`;
+            renderCurrentShopCards();
+        }
+        function renderCurrentShopCards() {
+            const shopId = appState.selectedShopId; if (!shopId) return;
+            const isOwner = appState.currentUser && appState.currentUser.shopId === shopId;
+            const hideOos = Boolean(document.getElementById('filter-in-stock')?.checked);
+            let cards = appState.cards.filter(c => c.shopId === shopId && (!c.hidden || isOwner || isAdminUnlocked));
+            if (hideOos && !isOwner) cards = cards.filter(c => c.stock > 0);
+            document.getElementById('shop-cards-count').textContent = cards.length;
+            const grid = document.getElementById('shop-cards-grid');
+            grid.innerHTML = cards.length ? cards.map(c => `<div class="bg-dbz-card border-2 ${c.stock <= 0 ? 'border-dbz-border/50 opacity-60' : 'border-dbz-border hover:border-dbz-cyan'} rounded-2xl overflow-hidden flex flex-col justify-between"><div onclick="openCardZoomModal('${c.id}')" class="relative aspect-[3/4] bg-dbz-dark cursor-pointer overflow-hidden"><img src="${c.frontImg}" alt="${escapeHtml(c.name)}" class="w-full h-full object-cover"><span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-phantom font-black bg-black/85 text-dbz-gold">${escapeHtml(c.rarity)}</span></div><div class="p-3 space-y-2"><h4 onclick="openCardZoomModal('${c.id}')" class="font-semibold text-sm text-white line-clamp-1 cursor-pointer">${escapeHtml(c.name)}</h4><div class="flex items-baseline justify-between"><span class="font-display text-base text-dbz-orange">${Number(c.price).toFixed(2)} €</span><span class="text-[10px] text-gray-400">+${Number(c.shipping).toFixed(2)}€</span></div>${isOwner ? `<div class="flex gap-1.5"><button onclick="markCardAsSold('${c.id}')" class="flex-1 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Vendu (-1)</button><button onclick="deleteCardBySeller('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-950/70 text-red-200 text-xs"><i class="fa-solid fa-trash"></i></button></div>` : `<button onclick="openCardZoomModal('${c.id}')" class="w-full py-2 rounded-xl bg-dbz-discord text-white font-semibold text-xs">Acheter / MP</button>`}</div></div>`).join('') : `<div class="col-span-full bg-dbz-card border border-dbz-border rounded-2xl p-10 text-center text-gray-400 text-sm">Aucune carte disponible.</div>`;
+        }
+
+        function openCardZoomModal(cardId) {
+            const card = appState.cards.find(c => c.id === cardId); if (!card) return;
+            const shop = appState.shops.find(s => s.id === card.shopId);
+            appState.selectedCardId = card.id; appState.isCardFlipped = false;
+            document.getElementById('buyer-discord-input').value = appState.currentUser?.discordName || '';
+            document.getElementById('modal-flip-inner').classList.remove('card-flipped');
+            document.getElementById('modal-card-rarity').textContent = card.rarity;
+            document.getElementById('modal-img-front').src = card.frontImg; document.getElementById('modal-img-back').src = card.backImg;
+            document.getElementById('modal-card-title').textContent = card.name;
+            document.getElementById('modal-seller-name').textContent = shop ? `@${shop.sellerDiscord}` : '@Vendeur';
+            document.getElementById('modal-card-price').textContent = `${Number(card.price).toFixed(2)} €`;
+            document.getElementById('modal-card-shipping').textContent = `+ ${Number(card.shipping).toFixed(2)} € port`;
+            document.getElementById('modal-card-created-at').textContent = card.createdAt ? new Date(card.createdAt).toLocaleString('fr-FR') : '-';
+            document.getElementById('modal-card-stock').textContent = card.stock > 0 ? `${card.stock} disponible(s)` : 'Rupture';
+            document.getElementById('direct-dm-action-box').classList.add('hidden');
+            openModal('card-detail-modal');
+        }
+        function toggleCardFlip() { appState.isCardFlipped = !appState.isCardFlipped; document.getElementById('modal-flip-inner').classList.toggle('card-flipped', appState.isCardFlipped); }
+        function openImageLightbox(id) { const src = document.getElementById(id)?.src; if (src) openLightboxSrc(src); }
+        function openLightboxSrc(src) { if (!src) return; document.getElementById('lightbox-full-image').src = src; openModal('image-lightbox-modal'); }
+
+        function handleInstantInterest(e) {
+            e.preventDefault();
+            if (!appState.currentUser) { closeModal('card-detail-modal'); return openModal('discord-login-modal'); }
+            const card = appState.cards.find(c => c.id === appState.selectedCardId);
+            const shop = card ? appState.shops.find(s => s.id === card.shopId) : null;
+            if (!card || !shop) return;
+            const msg = `Salut ${shop.sellerDiscord} ! Je suis ${appState.currentUser.discordName}, intéressé par "${card.name}" (${card.rarity}) à ${Number(card.price).toFixed(2)}€.`;
+            window._lastPreparedDmMessage = msg; copyToClipboard(msg);
+            document.getElementById('dm-ready-preview').textContent = msg;
+            document.getElementById('direct-dm-link').href = shop.sellerDiscordId ? `discord://-/users/${shop.sellerDiscordId}` : 'https://discord.com/channels/@me';
+            document.getElementById('direct-dm-action-box').classList.remove('hidden');
+            showToast("Message MP copié !", "success");
+        }
+        function copyPreparedDmMessage() { if (window._lastPreparedDmMessage) { copyToClipboard(window._lastPreparedDmMessage); showToast("Copié !", "success"); } }
+
+        function openAddCardModal() { appState.tempImages = { front: null, back: null }; document.getElementById('add-card-form').reset(); ['front','back'].forEach(s => { document.getElementById(`preview-${s}`).classList.add('hidden'); document.getElementById(`placeholder-${s}`).classList.remove('hidden'); }); openModal('add-card-modal'); }
+        function handleCardImageUrl(url, side) { appState.tempImages[side] = (url || '').trim() || null; const p = document.getElementById(`preview-${side}`); p.src = url; p.classList.toggle('hidden', !url); document.getElementById(`placeholder-${side}`).classList.toggle('hidden', Boolean(url)); }
+        function processCardImage(input, side) {
+            const file = input.files[0]; if (!file) return;
+            const reader = new FileReader(); reader.onload = ev => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); let w = img.width, h = img.height; if (w > 550) { h *= 550 / w; w = 550; } c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); const data = c.toDataURL('image/jpeg', 0.72); appState.tempImages[side] = data; const p = document.getElementById(`preview-${side}`); p.src = data; p.classList.remove('hidden'); document.getElementById(`placeholder-${side}`).classList.add('hidden'); }; img.src = ev.target.result; }; reader.readAsDataURL(file);
+        }
+        async function handleAddCardSubmit(e) {
+            e.preventDefault(); if (!appState.currentUser) return;
+            if (!appState.tempImages.front || !appState.tempImages.back) return showToast("Ajoute les photos Recto et Verso.", "error");
+            const newCard = { id: 'card_' + Date.now(), shopId: appState.currentUser.shopId, name: document.getElementById('input-card-name').value.trim(), rarity: document.getElementById('input-card-rarity').value, price: parseFloat(document.getElementById('input-card-price').value), shipping: parseFloat(document.getElementById('input-card-shipping').value), stock: parseInt(document.getElementById('input-card-stock').value, 10), frontImg: appState.tempImages.front, backImg: appState.tempImages.back, createdAt: new Date().toISOString() };
+            appState.cards.unshift(newCard); savePersistentState(); await upsertCardInSupabase(newCard); closeModal('add-card-modal'); renderShopDetail(appState.currentUser.shopId); showToast("Carte publiée !", "success");
+        }
+        async function markCardAsSold(cardId) {
+            const c = appState.cards.find(x => x.id === cardId); if (!c || c.stock <= 0) return;
+            c.stock -= 1; const s = appState.shops.find(x => x.id === c.shopId); if (s) s.totalSales = (Number(s.totalSales) || 0) + 1;
+            savePersistentState(); await upsertCardInSupabase(c); if (s) await upsertShopInSupabase(s); renderShopDetail(c.shopId); showToast("Vente enregistrée.", "success");
+        }
+        function deleteCardBySeller(cardId) {
+            const c = appState.cards.find(x => x.id === cardId); if (!c) return;
+            openConfirmDeleteModal('Supprimer la carte ?', `Supprimer "${c.name}" ?`, async () => {
+                appState.cards = appState.cards.filter(x => x.id !== cardId); savePersistentState();
+                if (supabaseClient) try { await supabaseClient.from('cards').delete().eq('id', cardId); } catch (_) {}
+                renderShopDetail(c.shopId); showToast("Carte supprimée.", "success");
+            });
+        }
+        function openConfirmDeleteModal(t, m, fn) { document.getElementById('confirm-delete-title').textContent = t; document.getElementById('confirm-delete-message').textContent = m; pendingDeleteAction = fn; openModal('confirm-delete-modal'); }
+        async function executePendingDelete() { const fn = pendingDeleteAction; pendingDeleteAction = null; closeModal('confirm-delete-modal'); if (fn) await fn(); }
+
+        // === ADMIN ===
+        function openAdminGate() {
+            if (!isCurrentUserAdmin()) return showToast("Accès réservé à l'administrateur Discord.", "error");
+            isAdminUnlocked = true; document.getElementById('admin-private-mode-toggle').checked = Boolean(appState.privateMode);
+            document.getElementById('admin-max-cards-input').value = Number(appState.maxCardsPerSeller) || 0;
+            renderAdminShopsManager(); openModal('admin-panel-modal');
+        }
+        function lockAdminSession() { isAdminUnlocked = false; closeModal('admin-panel-modal'); renderShopsList(); }
+        function markAdminPanelDirty() { const b = document.getElementById('admin-save-settings-btn'); if (b) b.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Enregistrer'; }
+        function saveAdminPanelSettings() {
+            if (!isAdminUnlocked) return;
+            appState.privateMode = Boolean(document.getElementById('admin-private-mode-toggle').checked);
+            appState.maxCardsPerSeller = Math.max(0, parseInt(document.getElementById('admin-max-cards-input').value, 10) || 0);
+            localStorage.setItem('dbz_private_mode', String(appState.privateMode));
+            localStorage.setItem('dbz_max_cards_per_seller', String(appState.maxCardsPerSeller));
+            savePersistentState(); renderShopsList(); showToast("Paramètres enregistrés !", "success");
+        }
+        function renderAdminShopsManager() {
+            const c = document.getElementById('admin-shops-manager-list'); if (!c) return;
+            c.innerHTML = appState.shops.map(s => `<div class="p-2.5 rounded-xl bg-dbz-card border border-dbz-border flex items-center justify-between gap-2"><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeHtml(s.shopName)}</div><div class="text-[10px] text-dbz-cyan">@${escapeHtml(s.sellerDiscord)}</div></div><button type="button" onclick="adminDeleteShop('${s.id}')" class="px-2 py-1 rounded bg-red-950/70 text-red-200 text-xs"><i class="fa-solid fa-trash"></i></button></div>`).join('') || '<p class="text-xs text-gray-400">Aucune boutique.</p>';
+        }
+        function adminDeleteShop(shopId) {
+            const s = appState.shops.find(x => x.id === shopId); if (!s) return;
+            openConfirmDeleteModal('Supprimer la boutique ?', `Supprimer "${s.shopName}" ?`, async () => {
+                appState.shops = appState.shops.filter(x => x.id !== shopId); appState.cards = appState.cards.filter(x => x.shopId !== shopId);
+                savePersistentState();
+                if (supabaseClient) try { await supabaseClient.from('cards').delete().eq('shop_id', shopId); await supabaseClient.from('shops').delete().eq('id', shopId); } catch (_) {}
+                renderAdminShopsManager(); renderShopsList(); showToast("Boutique supprimée.", "success");
+            });
+        }
+        function exportMarketplaceBackup() { const b = new Blob([JSON.stringify({ shops: appState.shops, cards: appState.cards, trades: appState.trades }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'dbz_phantom_backup.json'; a.click(); }
+        function purgeAllMarketplaceData() { openConfirmDeleteModal('Tout vider ?', 'Supprimer toutes les données ?', async () => { appState.shops = []; appState.cards = []; appState.trades = []; savePersistentState(); renderAdminShopsManager(); renderShopsList(); }); }
+        function saveWebhookSettings() {
+            appState.webhookUrl = document.getElementById('webhook-url-input').value.trim();
+            appState.discordClientId = document.getElementById('discord-client-id-input').value.trim();
+            appState.discordGuildId = document.getElementById('discord-guild-id-input').value.trim();
+            appState.discordRedirectUri = document.getElementById('discord-redirect-uri-input').value.trim();
+            appState.supabaseUrl = document.getElementById('supabase-url-input').value.trim();
+            appState.supabaseAnonKey = document.getElementById('supabase-anon-key-input').value.trim();
+            appState.discordPresenceApiUrl = document.getElementById('discord-presence-api-input').value.trim();
+            localStorage.setItem('dbz_webhook_url', appState.webhookUrl); localStorage.setItem('dbz_discord_client_id', appState.discordClientId);
+            localStorage.setItem('dbz_discord_guild_id', appState.discordGuildId); localStorage.setItem('dbz_discord_redirect_uri', appState.discordRedirectUri);
+            localStorage.setItem('dbz_supabase_url', appState.supabaseUrl); localStorage.setItem('dbz_supabase_anon_key', appState.supabaseAnonKey);
+            localStorage.setItem('dbz_discord_presence_api_url', appState.discordPresenceApiUrl);
+            initSupabaseClient(); closeModal('settings-modal'); showToast("Réglages enregistrés !", "success");
+        }
+
+        // === TRADES ===
+        function formatRemainingTime(d) { const diff = (Number(d) || 0) - Date.now(); if (diff <= 0) return 'Expiré'; return `${Math.floor(diff / 3600000)}h ${Math.floor((diff % 3600000) / 60000)}m`; }
+        async function openTradeHubModal() {
+            if (!appState.currentUser) { openModal('discord-login-modal'); return showToast("Connecte-toi avec Discord pour accéder aux échanges.", "info"); }
+            if (supabaseClient) await syncTradesFromSupabase();
+            renderTradeHubList(); openModal('trade-hub-modal');
+        }
+        function renderTradeHubList() {
+            const list = document.getElementById('trade-hub-list'); if (!list) return;
+            const actor = appState.currentUser;
+            const rel = (appState.trades || []).filter(t => t && t.type !== 'dm' && (isAdminUnlocked || !actor || t.proposerShopId === actor.shopId || t.targetShopId === actor.shopId || t.proposerName === actor.discordName || t.targetName === actor.discordName));
+            list.innerHTML = rel.length ? rel.map(t => `<div class="p-3.5 rounded-xl bg-dbz-dark border border-dbz-border flex items-center justify-between gap-3 flex-wrap"><div><span class="px-2 py-0.5 rounded bg-dbz-card text-dbz-gold text-[10px] font-phantom font-black">${escapeHtml(t.status.toUpperCase())}</span> <span class="text-xs font-bold text-white">Deal #${escapeHtml(String(t.id).slice(-6))}</span><p class="text-[11px] text-gray-300 mt-1">@${escapeHtml(t.proposerName)} ⇄ @${escapeHtml(t.targetName)} • ${formatRemainingTime(t.deadlineAt)}</p></div><button type="button" onclick="openTradeRoom('${t.id}')" class="px-3 py-1.5 rounded-lg bg-dbz-cyan text-black text-xs font-bold">Ouvrir</button></div>`).join('') : `<div class="p-6 text-center rounded-xl bg-dbz-dark border border-dbz-border text-xs text-gray-400">Aucun échange en cours.</div>`;
+        }
+        function openTradeRoom(id) { appState.activeTradeId = id; renderTradeRoom(); closeModal('trade-hub-modal'); openModal('trade-room-modal'); }
+        function renderTradeRoom() {
+            const t = appState.trades.find(x => x.id === appState.activeTradeId); if (!t) return;
+            document.getElementById('trade-room-title').textContent = `Deal #${String(t.id).slice(-6)}`;
+            document.getElementById('trade-room-status-badge').textContent = t.status.toUpperCase();
+            document.getElementById('trade-room-deadline').textContent = `Délai : ${formatRemainingTime(t.deadlineAt)}`;
+            const off = (t.offeredCards || []).map(c => `<div class="flex items-center gap-2"><img src="${c.frontImg}" onclick="openLightboxSrc('${c.frontImg}')" class="w-10 h-14 object-cover rounded cursor-zoom-in border border-white/40"><img src="${c.backImg}" onclick="openLightboxSrc('${c.backImg}')" class="w-10 h-14 object-cover rounded cursor-zoom-in border border-dbz-cyan/40"><div class="text-xs text-white truncate">${escapeHtml(c.name)}</div></div>`).join('');
+            const tgt = t.targetCard ? `<div class="flex items-center gap-2"><img src="${t.targetCard.frontImg}" onclick="openLightboxSrc('${t.targetCard.frontImg}')" class="w-10 h-14 object-cover rounded cursor-zoom-in border border-white/40"><img src="${t.targetCard.backImg}" onclick="openLightboxSrc('${t.targetCard.backImg}')" class="w-10 h-14 object-cover rounded cursor-zoom-in border border-dbz-cyan/40"><div class="text-xs text-white truncate">${escapeHtml(t.targetCard.name)}</div></div>` : '-';
+            document.getElementById('trade-room-cards-summary').innerHTML = `<div class="p-3 rounded-xl bg-dbz-dark border border-dbz-cyan/40 space-y-2"><div class="text-[11px] font-bold text-dbz-cyan">@${escapeHtml(t.proposerName)} propose :</div>${off}</div><div class="p-3 rounded-xl bg-dbz-dark border border-dbz-gold/40 space-y-2"><div class="text-[11px] font-bold text-dbz-gold">@${escapeHtml(t.targetName)} échange :</div>${tgt}</div>`;
+            document.getElementById('trade-room-signatures').innerHTML = `<div class="p-2 rounded-xl bg-dbz-dark border border-dbz-border text-[11px]">@${escapeHtml(t.proposerName)} : ${t.proposerSignedAt ? '<span class="text-emerald-400">Signé</span>' : 'En attente'}</div><div class="p-2 rounded-xl bg-dbz-dark border border-dbz-border text-[11px]">@${escapeHtml(t.targetName)} : ${t.targetSignedAt ? '<span class="text-emerald-400">Signé</span>' : 'En attente'}</div>`;
+            const box = document.getElementById('trade-room-messages');
+            box.innerHTML = (t.messages || []).map(m => `<div class="p-2 rounded-xl bg-dbz-card border border-white/10 text-xs"><div class="text-[10px] text-dbz-cyan font-bold">@${escapeHtml(m.sender)} • ${escapeHtml(m.time || '')}</div>${m.image ? `<img src="${m.image}" onclick="openLightboxSrc('${m.image}')" class="max-h-40 rounded mt-1 cursor-zoom-in">` : ''}<div class="text-white break-words">${escapeHtml(m.text || '')}</div></div>`).join('') || '<p class="text-center text-xs text-gray-500 py-4">Aucun message.</p>';
+            box.scrollTop = box.scrollHeight;
+        }
+        function openCreateTradeModal(preselectedCardId = null) {
+            if (!appState.currentUser) return openModal('discord-login-modal');
+            const others = appState.cards.filter(c => c.shopId !== appState.currentUser.shopId && c.stock > 0);
+            document.getElementById('trade-target-card-select').innerHTML = others.map(c => `<option value="${c.id}" ${c.id === preselectedCardId ? 'selected' : ''}>${escapeHtml(c.name)} (${escapeHtml(c.rarity)})</option>`).join('');
+            const mine = appState.cards.filter(c => c.shopId === appState.currentUser.shopId && c.stock > 0);
+            document.getElementById('trade-offered-cards-picker').innerHTML = mine.map(c => `<label class="flex items-center gap-2 p-2 rounded-lg bg-dbz-card border border-dbz-border cursor-pointer"><input type="checkbox" value="${c.id}" onchange="document.getElementById('trade-offered-count').textContent = document.querySelectorAll('.trade-offer-checkbox:checked').length + ' sélectionnée(s)'" class="trade-offer-checkbox"><img src="${c.frontImg}" class="w-8 h-10 object-cover rounded"><span class="text-xs text-white truncate">${escapeHtml(c.name)}</span></label>`).join('');
+            updateTradeCreatePreview(); openModal('trade-create-modal');
+        }
+        function openCreateTradeFromSelectedCard() { closeModal('card-detail-modal'); openCreateTradeModal(appState.selectedCardId); }
+        function updateTradeCreatePreview() { const c = appState.cards.find(x => x.id === document.getElementById('trade-target-card-select')?.value); document.getElementById('trade-target-preview').innerHTML = c ? `<span class="text-white">${escapeHtml(c.name)} (${escapeHtml(c.rarity)})</span>` : ''; }
+        async function handleCreateTradeSubmit(e) {
+            e.preventDefault(); if (!appState.currentUser) return;
+            const targetCard = appState.cards.find(c => c.id === document.getElementById('trade-target-card-select').value); if (!targetCard) return;
+            const targetShop = appState.shops.find(s => s.id === targetCard.shopId);
+            const ids = Array.from(document.querySelectorAll('.trade-offer-checkbox:checked')).map(el => el.value);
+            if (!ids.length) return showToast("Sélectionne au moins une carte.", "error");
+            const note = document.getElementById('trade-initial-note').value.trim();
+            const trade = { id: 'trade_' + Date.now(), status: 'pending', createdAt: Date.now(), deadlineAt: Date.now() + (parseInt(document.getElementById('trade-deadline-select').value, 10) || 48) * 3600000, proposerShopId: appState.currentUser.shopId, proposerName: appState.currentUser.discordName, targetShopId: targetShop ? targetShop.id : '', targetName: targetShop ? targetShop.sellerDiscord : 'Vendeur', targetCard, offeredCards: appState.cards.filter(c => ids.includes(c.id)), proposerSignedAt: null, targetSignedAt: null, messages: note ? [{ sender: appState.currentUser.discordName, text: note, time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) }] : [] };
+            appState.trades.unshift(trade); savePersistentState(); await upsertTradeInSupabase(trade); updateTradeHeaderBadge(); closeModal('trade-create-modal'); openTradeRoom(trade.id);
+        }
+        async function handleSendTradeMessage(e) {
+            e.preventDefault(); const i = document.getElementById('trade-chat-input'); const text = (i.value || '').trim(); if (!text) return;
+            const t = appState.trades.find(x => x.id === appState.activeTradeId); if (!t) return;
+            t.messages = t.messages || []; t.messages.push({ sender: appState.currentUser?.discordName || 'Membre', text, time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) });
+            i.value = ''; savePersistentState(); renderTradeRoom(); await upsertTradeInSupabase(t);
+        }
+        function handleTradeChatImageUpload(input) {
+            const file = input.files[0]; if (!file) return;
+            const r = new FileReader(); r.onload = ev => { const img = new Image(); img.onload = async () => { const c = document.createElement('canvas'); let w = img.width, h = img.height; if (w > 600) { h *= 600 / w; w = 600; } c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); const t = appState.trades.find(x => x.id === appState.activeTradeId); if (!t) return; t.messages = t.messages || []; t.messages.push({ sender: appState.currentUser?.discordName || 'Membre', text: '', image: c.toDataURL('image/jpeg', 0.72), time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) }); savePersistentState(); renderTradeRoom(); await upsertTradeInSupabase(t); }; img.src = ev.target.result; }; r.readAsDataURL(file);
+        }
+        async function signActiveTrade() {
+            const t = appState.trades.find(x => x.id === appState.activeTradeId); if (!t) return;
+            const now = new Date().toLocaleString('fr-FR');
+            if (appState.currentUser?.shopId === t.targetShopId) t.targetSignedAt = now; else t.proposerSignedAt = now;
+            if (t.proposerSignedAt && t.targetSignedAt) t.status = 'signed';
+            savePersistentState(); renderTradeRoom(); await upsertTradeInSupabase(t); showToast("Signature enregistrée !", "success");
+        }
+        async function cancelActiveTrade() { const t = appState.trades.find(x => x.id === appState.activeTradeId); if (!t) return; t.status = 'cancelled'; savePersistentState(); renderTradeRoom(); await upsertTradeInSupabase(t); }
+        async function purgeFinishedTrades() {
+            const ids = appState.trades.filter(t => t && t.type !== 'dm' && (t.status === 'cancelled' || t.status === 'signed')).map(t => t.id);
+            if (!ids.length) return showToast("Rien à nettoyer.", "info");
+            appState.trades = appState.trades.filter(t => !ids.includes(t.id)); savePersistentState();
+            if (supabaseClient) try { await supabaseClient.from('trades').delete().in('id', ids); } catch (_) {}
+            renderTradeHubList();
+        }
+        function exportActiveTradeScreenshot() {
+            const t = appState.trades.find(x => x.id === appState.activeTradeId); if (!t) return;
+            const c = document.createElement('canvas'); c.width = 800; c.height = 360; const ctx = c.getContext('2d');
+            ctx.fillStyle = '#061114'; ctx.fillRect(0, 0, 800, 360); ctx.fillStyle = '#FFD43B'; ctx.font = 'bold 24px sans-serif'; ctx.fillText(`DEAL #${String(t.id).slice(-6)} — ${t.status.toUpperCase()}`, 40, 60);
+            ctx.fillStyle = '#18F2B2'; ctx.font = '18px sans-serif'; ctx.fillText(`@${t.proposerName} ⇄ @${t.targetName}`, 40, 110);
+            const a = document.createElement('a'); a.download = `deal_${String(t.id).slice(-6)}.png`; a.href = c.toDataURL('image/png'); a.click();
+        }
+
+        // === MESSAGERIE PRIVÉE (MP) ===
+        function openDirectMessageModal(targetShopId = null) {
+            if (!appState.currentUser) { openModal('discord-login-modal'); return showToast("Connecte-toi avec Discord pour envoyer un MP.", "info"); }
+            const sel = document.getElementById('dm-recipient-select');
+            if (sel) {
+                const others = (appState.shops || []).filter(s => s.id !== appState.currentUser.shopId);
+                sel.innerHTML = others.length ? others.map(s => `<option value="${s.id}" ${s.id === targetShopId ? 'selected' : ''}>@${escapeHtml(s.sellerDiscord)} (${escapeHtml(s.shopName)})</option>`).join('') : `<option value="">Aucun autre membre</option>`;
+            }
+            renderDmThreadsList(); if (targetShopId) openDmWithShop(targetShopId); openModal('dm-modal');
+            if (supabaseClient) syncTradesFromSupabase().then(() => { renderDmThreadsList(); if (appState.activeDmId) renderDmMessages(); });
+        }
+        function startOrOpenDmFromSelect() { const id = document.getElementById('dm-recipient-select')?.value; if (id) openDmWithShop(id); }
+        async function openDmWithShop(targetShopId) {
+            if (!appState.currentUser) return;
+            const targetShop = appState.shops.find(s => s.id === targetShopId); if (!targetShop) return;
+            const pair = [String(appState.currentUser.shopId), String(targetShop.id)].sort();
+            const dmId = `dm_${pair[0]}__${pair[1]}`;
+            let th = appState.trades.find(t => t.id === dmId);
+            if (!th) { th = { id: dmId, type: 'dm', status: 'open', createdAt: Date.now(), deadlineAt: Date.now() + 31536000000, proposerShopId: appState.currentUser.shopId, proposerName: appState.currentUser.discordName, targetShopId: targetShop.id, targetName: targetShop.sellerDiscord, messages: [] }; appState.trades.unshift(th); savePersistentState(); await upsertTradeInSupabase(th); }
+            appState.activeDmId = dmId; renderDmThreadsList(); renderDmMessages();
+        }
+        function renderDmThreadsList() {
+            const list = document.getElementById('dm-threads-list'); if (!list || !appState.currentUser) return;
+            const myId = appState.currentUser.shopId;
+            const ths = appState.trades.filter(t => t && t.type === 'dm' && (t.proposerShopId === myId || t.targetShopId === myId));
+            list.innerHTML = ths.length ? ths.map(t => { const other = t.proposerShopId === myId ? t.targetName : t.proposerName; const last = (t.messages || []).slice(-1)[0]; return `<button type="button" onclick="appState.activeDmId='${t.id}'; renderDmThreadsList(); renderDmMessages();" class="w-full text-left p-2 rounded-lg border ${appState.activeDmId === t.id ? 'bg-dbz-discord/25 border-dbz-cyan' : 'bg-dbz-card border-dbz-border'}"><div class="text-xs font-bold text-white truncate">@${escapeHtml(other)}</div><div class="text-[10px] text-gray-400 truncate">${last ? escapeHtml(last.text) : 'Démarrer...'}</div></button>`; }).join('') : '<p class="text-[11px] text-gray-500">Aucune discussion.</p>';
+        }
+        function renderDmMessages() {
+            const box = document.getElementById('dm-chat-messages'); if (!box || !appState.activeDmId) return;
+            const th = appState.trades.find(t => t.id === appState.activeDmId); if (!th) return;
+            const myName = appState.currentUser?.discordName || ''; const other = th.proposerShopId === appState.currentUser?.shopId ? th.targetName : th.proposerName;
+            document.getElementById('dm-chat-header').innerHTML = `Discussion avec <span class="text-dbz-cyan">@${escapeHtml(other)}</span>`;
+            box.innerHTML = (th.messages || []).length ? th.messages.map(m => `<div class="flex ${m.sender === myName ? 'justify-end' : 'justify-start'}"><div class="max-w-[80%] px-3 py-2 rounded-xl text-xs ${m.sender === myName ? 'bg-dbz-discord text-white' : 'bg-dbz-card border border-dbz-border text-gray-100'}"><div class="text-[10px] opacity-75">${escapeHtml(m.sender)} • ${escapeHtml(m.time || '')}</div><div class="break-words">${escapeHtml(m.text)}</div></div></div>`).join('') : `<p class="text-xs text-gray-500 text-center py-8">Envoie le premier message !</p>`;
+            box.scrollTop = box.scrollHeight;
+        }
+        async function handleSendDirectMessage(e) {
+            e.preventDefault(); if (!appState.currentUser) return openModal('discord-login-modal');
+            const input = document.getElementById('dm-chat-input'); const text = (input.value || '').trim(); if (!text || !appState.activeDmId) return;
+            const th = appState.trades.find(t => t.id === appState.activeDmId); if (!th) return;
+            th.messages = th.messages || []; th.messages.push({ sender: appState.currentUser.discordName, text, time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) });
+            input.value = ''; savePersistentState(); renderDmThreadsList(); renderDmMessages(); await upsertTradeInSupabase(th);
+        }
+
+        // === CHECKLIST ===
+        const PHANTOM_CHECKLIST_DATA = {
+            euro: [{ code: 'NR', name: 'Tenue de combat brodée', total: 8 }, { code: 'FR', name: 'Peinture à l’huile', total: 6 }, { code: 'USR', name: 'Déesse diamant', total: 8 }, { code: 'SUR', name: 'Livre Tournoi', total: 8 }, { code: 'SSP', name: 'Signée', total: 12 }, { code: 'VR', name: 'Magnétique', total: 8 }, { code: 'PR', name: 'Spéciale Goku', total: 8 }, { code: 'MP', name: 'Puissance ultime', total: 8 }, { code: 'SAR', name: 'Dorure 3 couches', total: 6 }, { code: 'TR', name: 'Holographique', total: 8 }, { code: 'DR', name: 'Storyboard', total: 15 }, { code: 'QR', name: 'Résine époxy', total: 7 }, { code: 'YR', name: 'Manga brillant', total: 12 }, { code: 'SG', name: 'Sensible à l’eau', total: 14 }],
+            classic: [{ code: 'LR', name: 'Commando Ginyu', total: 6 }, { code: 'VSR', name: 'Duo de combat', total: 10 }, { code: 'AR', name: 'Fenêtre manga', total: 12 }, { code: 'ZR', name: 'Réfractif', total: 12 }, { code: 'ER', name: 'Objets multicolores', total: 10 }, { code: 'IR', name: 'Encre de Chine', total: 8 }, { code: 'WR', name: 'Puzzle', total: 9 }, { code: 'XR', name: 'Attaque spéciale', total: 12 }, { code: 'SSR', name: 'En couches', total: 15 }, { code: 'SS', name: 'Journal', total: 18 }, { code: 'BR', name: 'Croquis néon', total: 12 }, { code: 'JR', name: 'Affiche manga', total: 18 }, { code: 'SR', name: 'Standard', total: 24 }, { code: 'RS', name: 'Attaque perso', total: 16 }],
+            ticket: [{ code: 'YP', name: 'Ticket lenticulaire', total: 8 }, { code: 'GP', name: 'Ticket portrait', total: 8 }, { code: 'SER', name: 'Ticket réfractif', total: 8 }, { code: 'YG', name: 'Ticket laser', total: 8 }]
+        };
+        function openChecklistModal() { appState.newsSeen.checklistSeenVersion = CHECKLIST_NEWS_VERSION; saveNewsSeen(); updateAllNewsBadges(); renderChecklistTab('euro'); openModal('checklist-modal'); }
+        function renderChecklistTab(tab) {
+            appState.checklistCurrentTab = tab; appState.checklistActiveFolder = null;
+            document.getElementById('checklist-tabs-bar').innerHTML = ['euro','classic','ticket'].map(k => `<button onclick="renderChecklistTab('${k}')" class="px-3 py-1.5 rounded-lg text-xs font-phantom font-black ${tab === k ? 'bg-dbz-gold text-black' : 'bg-dbz-dark border border-dbz-border text-gray-300'}">${k.toUpperCase()}</button>`).join('');
+            const rows = PHANTOM_CHECKLIST_DATA[tab] || [];
+            document.getElementById('checklist-content').innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${rows.map(r => `<div onclick="openChecklistSetGallery('${r.code}')" class="p-3 rounded-xl bg-dbz-dark border border-dbz-border cursor-pointer hover:border-dbz-cyan"><span class="px-1.5 py-0.5 rounded bg-dbz-card text-dbz-gold text-[10px] font-phantom font-black">${r.code}</span> <span class="text-xs font-bold text-white">${escapeHtml(r.name)} (${r.total})</span></div>`).join('')}</div>`;
+            updateChecklistGlobalProgress();
+        }
+        function openChecklistSetGallery(folder) {
+            appState.checklistActiveFolder = folder;
+            const s = Object.values(PHANTOM_CHECKLIST_DATA).flat().find(x => x.code === folder); if (!s) return;
+            document.getElementById('checklist-tabs-bar').innerHTML = `<button onclick="renderChecklistTab('${appState.checklistCurrentTab}')" class="px-3 py-1.5 rounded-lg bg-dbz-dark border border-dbz-cyan/50 text-dbz-cyan text-xs font-bold"><i class="fa-solid fa-arrow-left"></i> Retour</button><span class="text-xs font-bold text-dbz-gold">${s.code} — ${escapeHtml(s.name)}</span>`;
+            const cards = []; for (let i = 1; i <= s.total; i++) { const code = `${folder}${String(i).padStart(3,'0')}`; const owned = appState.ownedCards.includes(code); cards.push(`<div class="rounded-xl bg-dbz-dark border-2 ${owned ? 'border-emerald-400' : 'border-dbz-border'} overflow-hidden"><img onclick="openChecklistCardFlipModal('${folder}','${code}')" src="checklist/${folder}/${code}.webp" onerror="this.onerror=null;this.src='checklist/${folder}/${code}.png';" class="w-full aspect-[3/4] object-cover cursor-pointer"><button onclick="toggleCardOwned('${code}')" class="w-full py-1.5 text-[11px] font-bold ${owned ? 'bg-emerald-600/25 text-emerald-300' : 'bg-dbz-card text-gray-300'}">${owned ? 'Possédée' : 'Manquante'}</button></div>`); }
+            document.getElementById('checklist-content').innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${cards.join('')}</div>`;
+        }
+        function openChecklistCardFlipModal(folder, code) {
+            appState.checklistActiveCardCode = code; appState.checklistFlipped = false; document.getElementById('cl-flip-inner').classList.remove('card-flipped');
+            document.getElementById('cl-flip-badge').textContent = folder; document.getElementById('cl-flip-title').textContent = code;
+            document.getElementById('cl-flip-img-front').src = `checklist/${folder}/${code}.webp`;
+            document.getElementById('cl-flip-img-back').src = `checklist/${folder}/back${folder}.png`;
+            updateChecklistFlipOwnedBtn(); openModal('checklist-card-flip-modal');
+        }
+        function toggleChecklistCardFlip() { appState.checklistFlipped = !appState.checklistFlipped; document.getElementById('cl-flip-inner').classList.toggle('card-flipped', appState.checklistFlipped); }
+        async function toggleCardOwned(code) { const set = new Set(appState.ownedCards); set.has(code) ? set.delete(code) : set.add(code); appState.ownedCards = Array.from(set); savePersistentState(); if (supabaseClient && appState.currentUser?.discordId) try { await supabaseClient.from('user_checklists').upsert({ discord_id: String(appState.currentUser.discordId), owned_cards: appState.ownedCards, updated_at: new Date().toISOString() }); } catch (_) {} updateChecklistGlobalProgress(); if (appState.checklistActiveFolder) openChecklistSetGallery(appState.checklistActiveFolder); updateChecklistFlipOwnedBtn(); }
+        function updateChecklistFlipOwnedBtn() { const b = document.getElementById('cl-flip-owned-btn'); const code = appState.checklistActiveCardCode; if (!b || !code) return; const o = appState.ownedCards.includes(code); b.className = `w-full py-2.5 px-4 rounded-xl text-xs font-bold border ${o ? 'bg-emerald-600/25 border-emerald-400 text-emerald-300' : 'bg-dbz-dark border-dbz-border text-gray-200'}`; b.textContent = o ? 'Possédée' : 'Marquer comme possédée'; }
+        function toggleOwnedFromFlipModal() { if (appState.checklistActiveCardCode) toggleCardOwned(appState.checklistActiveCardCode); }
+        function updateChecklistGlobalProgress() { const total = Object.values(PHANTOM_CHECKLIST_DATA).flat().reduce((s, r) => s + r.total, 0); const owned = appState.ownedCards.length; const pct = total ? Math.round((owned / total) * 100) : 0; const t = document.getElementById('checklist-global-progress-text'); const bar = document.getElementById('checklist-global-progress-bar'); if (t) t.textContent = `${owned} / ${total} (${pct}%)`; if (bar) bar.style.width = `${pct}%`; }
+
+        // === THÈME & RETOUR (ÉCHAP / SWIPE) ===
+        function applyColorTheme(t, silent = false) {
+            appState.themeColor = t || 'radar'; localStorage.setItem('dbz_theme_color', appState.themeColor);
+            if (appState.themeColor === 'radar') document.body.removeAttribute('data-theme'); else document.body.setAttribute('data-theme', appState.themeColor);
+            const sel = document.getElementById('theme-color-select'); if (sel) sel.value = appState.themeColor;
+            if (!silent) showToast(`Thème appliqué.`, 'info');
+        }
+        function handleSmartBack() {
+            const modals = ['image-lightbox-modal','confirm-delete-modal','checklist-card-flip-modal','dm-modal','trade-create-modal','trade-room-modal','trade-hub-modal','card-detail-modal','add-card-modal','settings-modal','admin-panel-modal','checklist-modal','discord-login-modal'];
+            for (const id of modals) { const el = document.getElementById(id); if (el && !el.classList.contains('hidden')) { closeModal(id); return; } }
+            if (appState.selectedShopId) navigateTo('home');
+        }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') handleSmartBack(); });
+        let touchStartX = null;
+        document.addEventListener('touchstart', e => { const x = e.touches[0].clientX; touchStartX = (x <= 32 || x >= window.innerWidth - 32) ? x : null; }, { passive: true });
+        document.addEventListener('touchend', e => { if (touchStartX === null) return; const dx = e.changedTouches[0].clientX - touchStartX; if (Math.abs(dx) > 65) handleSmartBack(); touchStartX = null; }, { passive: true });
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            applyColorTheme(appState.themeColor, true);
+            document.getElementById('webhook-url-input').value = appState.webhookUrl;
+            document.getElementById('discord-client-id-input').value = appState.discordClientId;
+            document.getElementById('discord-guild-id-input').value = appState.discordGuildId;
+            document.getElementById('discord-redirect-uri-input').value = appState.discordRedirectUri;
+            document.getElementById('supabase-url-input').value = appState.supabaseUrl;
+            document.getElementById('supabase-anon-key-input').value = appState.supabaseAnonKey;
+            document.getElementById('discord-presence-api-input').value = appState.discordPresenceApiUrl;
+            loadPersistentState();
+            initSupabaseClient();
+            await syncFromSupabase();
+            await handleDiscordOAuthCallback();
+            startSupabaseRealtime();
+            startTradePolling();
+            updateChecklistGlobalProgress();
+            updateAuthUI();
+            updateAllNewsBadges();
+            renderShopsList();
+        });
+    </script>
+</body>
+</html>
