@@ -1780,8 +1780,23 @@
             const formatClass = folder?.tab === 'tickets'
                 ? (folder.code === 'YP' ? 'cl-ratio-ticket-portrait' : 'cl-ratio-ticket-landscape')
                 : (LANDSCAPE_CARD_CODES.has(folder?.code) ? 'cl-ratio-landscape' : 'cl-ratio-standard');
+            const exts = ['png', 'jpg', 'jpeg', 'webp', 'gif'];
+            const buildCandidates = (bases) => {
+                const urls = [];
+                bases.forEach(base => exts.forEach(ext => urls.push(`${base}.${ext}`)));
+                return urls;
+            };
             if (folder?.isBonus) {
-                return [{ code: folder.code, name: folder.name, rarity: folder.code, formatClass, frontImg: `checklist/${prefix}.jpg`, fallbackFrontImg: `https://placehold.co/300x420/0C1E24/FFD43B?text=${encodeURIComponent(folder.code)}`, placeholderFrontImg: `https://placehold.co/300x420/0C1E24/FFD43B?text=${encodeURIComponent(folder.code)}`, backImg: `checklist/${prefix}_back.jpg`, fallbackBackImg: `https://placehold.co/300x420/061114/18F2B2?text=${encodeURIComponent(folder.code)}`, placeholderBackImg: `https://placehold.co/300x420/061114/18F2B2?text=${encodeURIComponent(folder.code)}` }];
+                const bonusFronts = buildCandidates([`checklist/${prefix}`, `checklist/${prefix}/${prefix}`]);
+                const bonusBacks = buildCandidates([`checklist/${prefix}_back`, `checklist/${prefix}/${prefix}_back`]);
+                const placeholder = `https://placehold.co/300x420/0C1E24/FFD43B?text=${encodeURIComponent(folder.code)}`;
+                return [{
+                    code: folder.code, name: folder.name, rarity: folder.code, formatClass,
+                    frontImg: bonusFronts[0], fallbackFrontImg: bonusFronts[1] || placeholder,
+                    frontCandidates: bonusFronts, placeholderFrontImg: placeholder,
+                    backImg: bonusBacks[0], fallbackBackImg: bonusBacks[1] || placeholder,
+                    backCandidates: bonusBacks, placeholderBackImg: placeholder
+                }];
             }
             for (let i = 1; i <= total; i++) {
                 const num = String(i).padStart(3, '0'), code = `${folder.prefix}${num}`;
@@ -1790,32 +1805,38 @@
                 const isAr = folder.code === 'AR';
                 const shortCode = `${folder.prefix}${String(i).padStart(2, '0')}`;
                 const displayCode = isAr ? shortCode : code;
-                const primaryFront = isAr
-                    ? `checklist/AR/${shortCode}.png`
-                    : `checklist/${code}.png`;
-                const fallbackFront = isAr
-                    ? `checklist/${shortCode}.png`
-                    : `checklist/${prefix}.jpg`;
-                const primaryBack = isAr
-                    ? `checklist/AR/${shortCode}_2.png`
-                    : `checklist/${code}_2.png`;
-                const fallbackBack = isAr
-                    ? `checklist/${shortCode}_2.png`
-                    : `checklist/${prefix}_back.jpg`;
+                const frontBases = isAr
+                    ? [`checklist/AR/${shortCode}`, `checklist/${shortCode}`, `checklist/AR/${code}`, `checklist/${code}`]
+                    : [`checklist/${folder.prefix}/${code}`, `checklist/${code}`, `checklist/${folder.prefix}/${shortCode}`, `checklist/${shortCode}`];
+                const backBases = isAr
+                    ? [`checklist/AR/${shortCode}_2`, `checklist/${shortCode}_2`, `checklist/AR/${code}_2`, `checklist/${code}_2`]
+                    : [`checklist/${folder.prefix}/${code}_2`, `checklist/${code}_2`, `checklist/${folder.prefix}/${shortCode}_2`, `checklist/${shortCode}_2`];
+                const frontCandidates = buildCandidates(frontBases);
+                const backCandidates = buildCandidates(backBases);
+                const wetCandidates = isSg ? buildCandidates([
+                    `checklist/SG/SG${sgNum}N`,
+                    `checklist/SG${sgNum}N`,
+                    `checklist/SG/${code}_2`,
+                    `checklist/${code}_2`
+                ]) : [];
+                const placeholderFront = `https://placehold.co/300x420/0C1E24/FFD43B?text=${encodeURIComponent(displayCode)}`;
+                const placeholderBack = `https://placehold.co/300x420/061114/18F2B2?text=${encodeURIComponent(displayCode)}`;
                 list.push({
                     code: displayCode,
                     name: `${folder.name} #${isAr ? String(i).padStart(2, '0') : num}`,
                     rarity: folder.code,
                     formatClass,
-                    frontImg: primaryFront,
-                    fallbackFrontImg: fallbackFront,
-                    placeholderFrontImg: `https://placehold.co/300x420/0C1E24/FFD43B?text=${encodeURIComponent(displayCode)}`,
-                    // Pour les cartes SG, le 2e visuel (après eau) est prioritaire sur le canvas interactif
-                    wetRevealImg: isSg ? `checklist/SG${sgNum}N.png` : null,
-                    fallbackWetRevealImg: isSg ? `checklist/${code}_2.png` : null,
-                    backImg: primaryBack,
-                    fallbackBackImg: fallbackBack,
-                    placeholderBackImg: `https://placehold.co/300x420/061114/18F2B2?text=${encodeURIComponent(displayCode)}`
+                    frontImg: frontCandidates[0],
+                    fallbackFrontImg: frontCandidates[1] || placeholderFront,
+                    frontCandidates,
+                    placeholderFrontImg: placeholderFront,
+                    wetRevealImg: wetCandidates[0] || null,
+                    fallbackWetRevealImg: wetCandidates[1] || null,
+                    wetCandidates,
+                    backImg: backCandidates[0],
+                    fallbackBackImg: backCandidates[1] || placeholderBack,
+                    backCandidates,
+                    placeholderBackImg: placeholderBack
                 });
             }
             return list;
@@ -1953,7 +1974,7 @@
                     const cardColClass = isLandscape ? 'col-span-2 sm:col-span-2 md:col-span-2' : '';
                     return `<div class="${cardColClass} rounded-xl bg-dbz-dark border ${isOwned ? 'border-emerald-400 shadow-emerald-500/20 shadow-md' : 'border-dbz-border'} overflow-hidden flex flex-col justify-between">
                         <div onclick="openChecklistCardFlipModal('${escapeHtml(c.code)}')" class="relative ${c.formatClass || 'cl-ratio-standard'} w-full cursor-pointer overflow-hidden bg-black/40">
-                            <img src="${c.frontImg}" alt="${escapeHtml(c.code)}" data-fb1="${c.fallbackFrontImg}" data-fb2="${c.placeholderFrontImg}" onerror="if(!this.dataset.step){this.dataset.step='1';this.src=this.dataset.fb1;}else if(this.dataset.step==='1'){this.dataset.step='2';this.src=this.dataset.fb2;}" loading="lazy" class="w-full h-full object-cover">
+                            <img src="${c.frontImg}" alt="${escapeHtml(c.code)}" data-candidates="${escapeHtml(JSON.stringify(c.frontCandidates || []))}" data-idx="0" data-fb2="${c.placeholderFrontImg}" onerror="const list=JSON.parse(this.dataset.candidates||'[]');const next=(Number(this.dataset.idx)||0)+1;if(next<list.length){this.dataset.idx=String(next);this.src=list[next];}else if(this.src!==this.dataset.fb2){this.src=this.dataset.fb2;}" loading="lazy" class="w-full h-full object-cover">
                             <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/85 text-dbz-gold text-[9px] font-phantom font-black">${escapeHtml(c.rarity)}</span>
                         </div>
                         <div class="p-2 space-y-1.5"><div class="text-[11px] font-bold text-white truncate">${escapeHtml(c.code)}</div><button type="button" onclick="toggleOwnedCardCode('${escapeHtml(c.code)}')" class="w-full py-1 rounded-lg text-[10px] font-bold border ${isOwned ? 'bg-emerald-600 text-white border-emerald-300' : 'bg-dbz-card text-gray-300 border-dbz-border'}">${isOwned ? 'Possédée' : 'Marquer'}</button></div>
@@ -2027,6 +2048,7 @@
 
             // Charge le visuel "après eau" (ex: SG01N.png -> SG001_2.png -> placeholder)
             const revealSources = [
+                ...(card.wetCandidates || []),
                 card.wetRevealImg,
                 card.fallbackWetRevealImg,
                 `https://placehold.co/360x500/072936/38BDF8?text=${encodeURIComponent(card.code + '+EAU')}`
@@ -2164,8 +2186,19 @@
             document.getElementById('cl-flip-inner')?.classList.remove('card-flipped'); document.getElementById('cl-flip-btn-text').textContent = 'Retourner (Verso)';
             document.getElementById('cl-flip-badge').textContent = card.rarity; document.getElementById('cl-flip-title').textContent = card.code; document.getElementById('cl-flip-subtitle').textContent = card.name;
             const frontEl = document.getElementById('cl-flip-img-front'), backEl = document.getElementById('cl-flip-img-back');
-            if (frontEl) { frontEl.dataset.step = ''; frontEl.onerror = () => { if (!frontEl.dataset.step) { frontEl.dataset.step = '1'; frontEl.src = card.fallbackFrontImg; } else if (frontEl.dataset.step === '1') { frontEl.dataset.step = '2'; frontEl.src = card.placeholderFrontImg; } }; frontEl.src = card.frontImg; }
-            if (backEl) { backEl.dataset.step = ''; backEl.onerror = () => { if (!backEl.dataset.step) { backEl.dataset.step = '1'; backEl.src = card.fallbackBackImg; } else if (backEl.dataset.step === '1') { backEl.dataset.step = '2'; backEl.src = card.placeholderBackImg; } }; backEl.src = card.backImg; }
+            const bindMultiFormat = (el, candidates, placeholder) => {
+                if (!el) return;
+                const list = Array.isArray(candidates) && candidates.length ? candidates : [placeholder];
+                let idx = 0;
+                el.onerror = () => {
+                    idx++;
+                    if (idx < list.length) el.src = list[idx];
+                    else if (el.src !== placeholder) el.src = placeholder;
+                };
+                el.src = list[0];
+            };
+            bindMultiFormat(frontEl, card.frontCandidates, card.placeholderFrontImg);
+            bindMultiFormat(backEl, card.backCandidates, card.placeholderBackImg);
             bindSgWaterEvents();
             updateChecklistFlipModalButton();
             openModal('checklist-card-flip-modal');
