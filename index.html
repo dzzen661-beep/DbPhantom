@@ -1205,448 +1205,15 @@
             if (!supabaseClient || !trade || !trade.id) return { error: 'Non connecté à Supabase' };
             try {
                 const { error } = await supabaseClient.from('trades').upsert({ id: trade.id, data: trade, updated_at: new Date().toISOString() });
+                if (error) {
+                    console.warn('Supabase upsertTrade error:', error.message);
+                    showToast(`Erreur sauvegarde Trade (Supabase) : ${error.message}`, 'error');
+                }
                 return { error: error ? (error.message || 'Erreur Supabase (trades)') : null };
-            } catch (err) { return { error: err.message || 'Erreur réseau Supabase' }; }
-        }
-
-        function adminRenameShop(shopId) {
-            if (!isAdminUnlocked) return;
-            const shop = appState.shops.find(s => s.id === shopId);
-            if (!shop) return;
-            const newName = window.prompt(`Nouveau nom pour "${shop.shopName}" :`, shop.shopName);
-            if (newName === null) return;
-            const cleanName = newName.trim();
-            if (!cleanName) return showToast("Le nom de la boutique ne peut pas être vide.", "error");
-            shop.shopName = cleanName;
-            if (appState.currentUser && appState.currentUser.shopId === shop.id) appState.currentUser.shopName = cleanName;
-            savePersistentState();
-            if (supabaseClient) upsertShopInSupabase(shop);
-            renderAdminShopsManager(); renderShopsList();
-            if (appState.selectedShopId === shop.id) renderShopDetail(shop.id);
-            showToast("Boutique renommée avec succès.", "success");
-        }
-
-        function togglePrivateMode(enabled) {
-            if (!isAdminUnlocked) return;
-            appState.privateMode = Boolean(enabled);
-            localStorage.setItem('dbz_private_mode', String(appState.privateMode));
-            showToast(appState.privateMode ? "Mode privé activé." : "Mode privé désactivé.", "info");
-        }
-
-        function updateAdminPin() {
-            if (!isAdminUnlocked) return;
-            const pinInput = document.getElementById('new-admin-pin-input');
-            const newPin = (pinInput?.value || '').trim();
-            if (newPin.length < 4) return showToast("Le code PIN doit contenir au moins 4 chiffres.", "error");
-            appState.adminPin = newPin; localStorage.setItem('dbz_admin_pin', newPin);
-            if (pinInput) pinInput.value = '';
-            showToast("Code PIN Admin mis à jour !", "success");
-        }
-
-        function updateMaxCardsLimit() {
-            if (!isAdminUnlocked) return;
-            const maxInput = document.getElementById('admin-max-cards-input');
-            const maxVal = Math.max(0, parseInt(maxInput?.value, 10) || 0);
-            appState.maxCardsPerSeller = maxVal; localStorage.setItem('dbz_max_cards_per_seller', String(maxVal));
-            showToast(maxVal === 0 ? "Limite d'annonces : illimitée." : `Limite fixée à ${maxVal} annonces / vendeur.`, "success");
-        }
-
-        function exportMarketplaceBackup() {
-            if (!isAdminUnlocked) return;
-            try {
-                const payload = { exportedAt: new Date().toISOString(), shops: appState.shops, cards: appState.cards, trades: appState.trades };
-                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a'); a.href = url; a.download = `dbz_phantom_backup_${new Date().toISOString().slice(0, 10)}.json`;
-                a.click(); URL.revokeObjectURL(url);
-                showToast("Sauvegarde JSON exportée !", "success");
-            } catch (_) { showToast("Erreur lors de l'export JSON.", "error"); }
-        }
-
-        async function purgeAllMarketplaceData() {
-            if (!isAdminUnlocked) return;
-            openConfirmDeleteModal('Tout vider ?', 'Supprimer TOUTES les boutiques, cartes et échanges enregistrés ?', async () => {
-                if (supabaseClient) {
-                    try {
-                        await supabaseClient.from('cards').delete().neq('id', '');
-                        await supabaseClient.from('shops').delete().neq('id', '');
-                        await supabaseClient.from('trades').delete().neq('id', '');
-                    } catch (err) { console.warn(err); }
-                }
-                appState.shops = []; appState.cards = []; appState.trades = []; appState.currentUser = null;
-                savePersistentState(); updateAuthUI(); renderAdminShopsManager(); navigateTo('home');
-                showToast("Toutes les données ont été vidées.", "success");
-            });
-        }
-
-        function updateTradeCreatePreview() {
-            const select = document.getElementById('trade-target-card-select');
-            const preview = document.getElementById('trade-target-preview');
-            if (!select || !preview) return;
-            const card = appState.cards.find(c => c.id === select.value);
-            if (!card) { preview.innerHTML = `<span class="text-gray-500">Aucune carte sélectionnée.</span>`; return; }
-            const shop = appState.shops.find(s => s.id === card.shopId);
-            preview.innerHTML = `
-                <div class="flex items-center gap-2.5 pt-1">
-                    <img src="${card.frontImg}" alt="" class="w-10 h-14 object-cover rounded border border-dbz-cyan/50">
-                    <div class="min-w-0">
-                        <div class="text-xs font-bold text-white truncate">${escapeHtml(card.name)}</div>
-                        <div class="text-[10px] text-dbz-gold font-bold">${escapeHtml(card.rarity)} • ${Number(card.price).toFixed(2)} €</div>
-                        <div class="text-[10px] text-dbz-cyan">@${escapeHtml(shop ? shop.sellerDiscord : 'Vendeur')}</div>
-                    </div>
-                </div>
-            `;
-        }
-
-        function escapeHtml(str) {
-            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-        }
-
-        function showVerifiedSellerInfo(event) {
-            if (event) event.stopPropagation();
-            showToast("Vendeur fiable : ventes et échanges validés sans litige.", "info");
-        }
-
-        function toggleAdminShopCollapse(shopId) { adminExpandedShops[shopId] = !adminExpandedShops[shopId]; renderAdminShopsManager(); }
-
-        function renderAdminShopsManager() {
-            const container = document.getElementById('admin-shops-manager-list');
-            if (!container) return;
-            if (!Array.isArray(appState.shops) || appState.shops.length === 0) {
-                container.innerHTML = `<p class="text-xs text-gray-400 text-center py-4">Aucune boutique enregistrée pour le moment.</p>`;
-                return;
-            }
-            container.innerHTML = appState.shops.map(shop => {
-                const shopCards = appState.cards.filter(c => c.shopId === shop.id);
-                const totalStock = shopCards.reduce((sum, c) => sum + (Number(c.stock) || 0), 0);
-                const isHiddenShop = Boolean(shop.hiddenShop);
-                const isVerified = Boolean(shop.verifiedSeller);
-                const isExpanded = Boolean(adminExpandedShops[shop.id]);
-                const cardsRows = shopCards.length > 0
-                    ? shopCards.map(card => `
-                        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-dbz-card/80 border border-white/10 text-[11px] ${card.hidden ? 'opacity-60' : ''}">
-                            <span class="text-gray-200 truncate flex-1">${card.hidden ? '[Masquée] ' : ''}${escapeHtml(card.name)} <span class="text-dbz-gold font-bold">(${escapeHtml(card.rarity)})</span></span>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <button type="button" onclick="toggleCardVisibility('${card.id}')" class="px-1.5 py-0.5 rounded bg-dbz-dark border border-dbz-border ${card.hidden ? 'text-amber-300' : 'text-gray-300'}"><i class="fa-solid ${card.hidden ? 'fa-eye' : 'fa-eye-slash'}"></i></button>
-                                <button type="button" onclick="adminAdjustCardStock('${card.id}', -1)" class="px-1.5 py-0.5 rounded bg-dbz-dark border border-dbz-border text-gray-200">-</button>
-                                <span class="font-mono font-bold text-dbz-cyan">${card.stock}</span>
-                                <button type="button" onclick="adminAdjustCardStock('${card.id}', 1)" class="px-1.5 py-0.5 rounded bg-dbz-dark border border-dbz-border text-gray-200">+</button>
-                                <button type="button" onclick="adminDeleteCard('${card.id}')" class="px-1.5 py-0.5 rounded bg-red-950/70 border border-red-500/40 text-red-300"><i class="fa-solid fa-trash"></i></button>
-                            </div>
-                        </div>
-                    `).join('')
-                    : `<p class="text-[11px] text-gray-500 italic px-1">Aucune carte dans cette boutique.</p>`;
-
-                return `
-                    <div class="p-3 rounded-xl bg-dbz-card border ${isHiddenShop ? 'border-amber-500/50 opacity-75' : 'border-dbz-border'} space-y-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <button type="button" onclick="toggleAdminShopCollapse('${shop.id}')" class="min-w-0 flex-1 text-left flex items-center gap-2">
-                                <i class="fa-solid fa-chevron-${isExpanded ? 'down' : 'right'} text-dbz-cyan text-[10px]"></i>
-                                <div class="min-w-0">
-                                    <div class="text-xs font-bold text-white truncate flex items-center gap-1.5">
-                                        <span>${escapeHtml(shop.shopName)}</span>
-                                        ${isVerified ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/50 text-[9px]"><i class="fa-solid fa-circle-check"></i> Fiable</span>' : ''}
-                                        ${isHiddenShop ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/50 text-[9px]">Masquée</span>' : ''}
-                                    </div>
-                                    <div class="text-[11px] text-dbz-cyan truncate">@${escapeHtml(shop.sellerDiscord)} • ${shopCards.length} carte(s) • Stock ${totalStock}</div>
-                                </div>
-                            </button>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <button type="button" onclick="adminToggleShopVerified('${shop.id}')" class="px-2 py-1 rounded-lg bg-dbz-dark border ${isVerified ? 'border-sky-400 text-sky-300' : 'border-dbz-border text-gray-400'} text-[11px]"><i class="fa-solid fa-circle-check"></i></button>
-                                <button type="button" onclick="adminToggleShopHidden('${shop.id}')" class="px-2 py-1 rounded-lg bg-dbz-dark border ${isHiddenShop ? 'border-amber-400 text-amber-300' : 'border-dbz-border text-gray-300'} text-[11px]"><i class="fa-solid fa-eye${isHiddenShop ? '' : '-slash'}"></i></button>
-                                <button type="button" onclick="adminRenameShop('${shop.id}')" class="px-2 py-1 rounded-lg bg-dbz-dark border border-dbz-border text-dbz-gold text-[11px]"><i class="fa-solid fa-pen"></i></button>
-                                <button type="button" onclick="adminDeleteShop('${shop.id}')" class="px-2 py-1 rounded-lg bg-red-950/70 border border-red-500/40 text-red-200 text-[11px]"><i class="fa-solid fa-trash"></i></button>
-                            </div>
-                        </div>
-                        ${isExpanded ? `<div class="space-y-1 pt-1 border-t border-white/10">${cardsRows}</div>` : ''}
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function adminToggleShopHidden(shopId) {
-            if (!isAdminUnlocked) return;
-            const shop = appState.shops.find(s => s.id === shopId); if (!shop) return;
-            shop.hiddenShop = !shop.hiddenShop;
-            savePersistentState();
-            if (supabaseClient) upsertShopInSupabase(shop);
-            renderAdminShopsManager(); renderShopsList();
-            showToast(shop.hiddenShop ? `Boutique "${shop.shopName}" masquée.` : `Boutique "${shop.shopName}" affichée.`, "info");
-        }
-
-        function adminToggleShopVerified(shopId) {
-            if (!isAdminUnlocked) return;
-            const shop = appState.shops.find(s => s.id === shopId); if (!shop) return;
-            shop.verifiedSeller = !shop.verifiedSeller;
-            savePersistentState();
-            if (supabaseClient) upsertShopInSupabase(shop);
-            renderAdminShopsManager(); renderShopsList();
-            if (appState.selectedShopId === shop.id) renderShopDetail(shop.id);
-            showToast(shop.verifiedSeller ? `Badge Vendeur fiable ajouté.` : `Badge Vendeur fiable retiré.`, "success");
-        }
-
-        function toggleCardVisibility(cardId) {
-            const card = appState.cards.find(c => c.id === cardId); if (!card) return;
-            const isOwner = appState.currentUser && appState.currentUser.shopId === card.shopId;
-            if (!isOwner && !isAdminUnlocked) return showToast("Action réservée au vendeur ou à l'admin.", "error");
-            card.hidden = !card.hidden;
-            savePersistentState();
-            if (supabaseClient) upsertCardInSupabase(card);
-            if (isAdminUnlocked) renderAdminShopsManager();
-            if (appState.selectedShopId === card.shopId) renderCurrentShopCards();
-            renderShopsList();
-            showToast(card.hidden ? `Carte "${card.name}" masquée.` : `Carte "${card.name}" visible.`, "info");
-        }
-
-        async function adminDeleteShop(shopId) {
-            if (!isAdminUnlocked) return;
-            const shop = appState.shops.find(s => s.id === shopId); if (!shop) return;
-            openConfirmDeleteModal('Supprimer la boutique ?', `Supprimer "${shop.shopName}" et toutes ses cartes ?`, async () => {
-                if (supabaseClient) {
-                    try {
-                        await supabaseClient.from('cards').delete().eq('shop_id', shopId);
-                        await supabaseClient.from('shops').delete().eq('id', shopId);
-                    } catch (err) { console.warn(err); }
-                }
-                appState.shops = appState.shops.filter(s => s.id !== shopId);
-                appState.cards = appState.cards.filter(c => c.shopId !== shopId);
-                if (appState.currentUser && appState.currentUser.shopId === shopId) appState.currentUser = null;
-                savePersistentState();
-                if (appState.selectedShopId === shopId) navigateTo('home'); else renderShopsList();
-                renderAdminShopsManager(); updateAuthUI();
-                showToast(`Boutique "${shop.shopName}" supprimée.`, "success");
-            });
-        }
-
-        async function adminAdjustCardStock(cardId, delta) {
-            if (!isAdminUnlocked) return;
-            const card = appState.cards.find(c => c.id === cardId); if (!card) return;
-            card.stock = Math.max(0, (Number(card.stock) || 0) + delta);
-            savePersistentState(); if (supabaseClient) await upsertCardInSupabase(card);
-            renderAdminShopsManager();
-            if (appState.selectedShopId === card.shopId) renderCurrentShopCards();
-            renderShopsList();
-            showToast(`Stock de "${card.name}" : ${card.stock}.`, "info");
-        }
-
-        async function adminDeleteCard(cardId) {
-            if (!isAdminUnlocked) return;
-            const card = appState.cards.find(c => c.id === cardId); if (!card) return;
-            openConfirmDeleteModal('Supprimer la carte ?', `Supprimer "${card.name}" (${card.rarity}) ?`, async () => {
-                if (supabaseClient) {
-                    try {
-                        await supabaseClient.from('cards').delete().eq('id', cardId);
-                    } catch (err) { console.warn(err); }
-                }
-                appState.cards = appState.cards.filter(c => c.id !== cardId);
-                savePersistentState(); renderAdminShopsManager();
-                if (appState.selectedShopId === card.shopId) renderShopDetail(card.shopId);
-                renderShopsList();
-                showToast(`Carte "${card.name}" supprimée.`, "success");
-            });
-        }
-
-        function getCurrentActorInfo() {
-            if (appState.currentUser) return { shopId: appState.currentUser.shopId, discordName: appState.currentUser.discordName, discordId: appState.currentUser.discordId || '' };
-            return null;
-        }
-
-        function formatRemainingTime(deadlineAt) {
-            const diff = (Number(deadlineAt) || 0) - Date.now();
-            if (diff <= 0) return 'Expiré';
-            const hours = Math.floor(diff / 3600000);
-            const mins = Math.floor((diff % 3600000) / 60000);
-            return `${hours}h ${mins}m restantes`;
-        }
-
-        async function openTradeHubModal() {
-            if (!appState.currentUser || !appState.currentUser.discordId) {
-                openModal('discord-login-modal');
-                return showToast("Connecte-toi avec Discord pour accéder aux échanges (Trades).", "info");
-            }
-            if (supabaseClient) await syncTradesFromSupabase();
-            renderTradeHubList();
-            updateAllNewsBadges();
-            openModal('trade-hub-modal');
-        }
-
-        function renderTradeHubList() {
-            const list = document.getElementById('trade-hub-list');
-            if (!list) return;
-            const actor = getCurrentActorInfo();
-            const relevantTrades = (appState.trades || []).filter(t => {
-                if (!t) return false;
-                if (isAdminUnlocked || !actor) return true;
-                return t.proposerShopId === actor.shopId || t.targetShopId === actor.shopId;
-            });
-            if (relevantTrades.length === 0) {
-                list.innerHTML = `<div class="p-6 text-center rounded-xl bg-dbz-dark border border-dbz-border text-xs text-gray-400">Aucun échange en cours pour le moment.</div>`;
-                return;
-            }
-            list.innerHTML = relevantTrades.map(t => {
-                const statusLabel = t.status === 'signed' ? 'VALIDÉ' : (t.status === 'cancelled' ? 'ANNULÉ' : 'EN ATTENTE');
-                const statusClass = t.status === 'signed' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50' : (t.status === 'cancelled' ? 'bg-red-500/20 text-red-300 border-red-400/50' : 'bg-amber-500/20 text-amber-300 border-amber-400/50');
-                const hasNews = isTradeNews(t);
-                return `
-                    <div class="p-3.5 rounded-xl bg-dbz-dark border ${hasNews ? 'border-dbz-gold/70' : 'border-dbz-border'} flex items-center justify-between gap-3 flex-wrap">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2">
-                                <span class="px-2 py-0.5 rounded border text-[10px] font-phantom font-black ${statusClass}">${statusLabel}</span>
-                                <span class="text-xs font-bold text-white">Deal ${escapeHtml(String(t.id).slice(-6))}</span>
-                                ${hasNews ? '<span class="dbz-news-badge">NEWS</span>' : ''}
-                            </div>
-                            <p class="text-[11px] text-gray-300 mt-1">@${escapeHtml(t.proposerName)} ⇄ @${escapeHtml(t.targetName)} • ${formatRemainingTime(t.deadlineAt)}</p>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button type="button" onclick="openTradeRoom('${t.id}')" class="px-3 py-1.5 rounded-lg bg-dbz-cyan text-black text-xs font-bold">Ouvrir le deal</button>
-                            <button type="button" onclick="deleteTradeById('${t.id}')" title="Supprimer l'échange" class="px-2.5 py-1.5 rounded-lg bg-red-950/70 border border-red-500/40 text-red-200 hover:bg-red-900/70 text-xs">
-                                <i class="fa-solid fa-trash"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        async function deleteTradeById(tradeId) {
-            const trade = (appState.trades || []).find(t => t.id === tradeId);
-            if (!trade) return;
-            const actor = getCurrentActorInfo();
-            const canDelete = Boolean(isAdminUnlocked || !actor || trade.proposerShopId === actor.shopId || trade.targetShopId === actor.shopId);
-            if (!canDelete) return showToast("Tu ne peux supprimer que tes propres échanges.", "error");
-
-            openConfirmDeleteModal(
-                'Supprimer cet échange ?',
-                `Supprimer définitivement le Deal #${String(trade.id).slice(-6)} (${trade.status}) ?`,
-                async () => {
-                    appState.trades = (appState.trades || []).filter(t => t.id !== tradeId);
-                    delete appState.newsSeen.tradesSeen[tradeId];
-                    saveNewsSeen();
-                    if (appState.activeTradeId === tradeId) { appState.activeTradeId = null; closeModal('trade-room-modal'); }
-                    savePersistentState(); updateTradeHeaderBadge(); updateAllNewsBadges();
-                    if (supabaseClient) {
-                        try { await supabaseClient.from('trades').delete().eq('id', tradeId); } catch (err) { console.warn(err); }
-                    }
-                    renderTradeHubList();
-                    showToast("Échange supprimé.", "success");
-                }
-            );
-        }
-
-        async function purgeFinishedTrades() {
-            const actor = getCurrentActorInfo();
-            const toRemove = (appState.trades || []).filter(t => {
-                if (!t) return false;
-                const isFinished = t.status === 'cancelled' || t.status === 'signed' || (Number(t.deadlineAt) || 0) <= Date.now();
-                if (!isFinished) return false;
-                if (isAdminUnlocked || !actor) return true;
-                return t.proposerShopId === actor.shopId || t.targetShopId === actor.shopId;
-            });
-            if (toRemove.length === 0) return showToast("Aucun échange terminé ou expiré à nettoyer.", "info");
-
-            openConfirmDeleteModal(
-                'Nettoyer les échanges terminés ?',
-                `Supprimer ${toRemove.length} échange(s) validé(s), annulé(s) ou expiré(s) ?`,
-                async () => {
-                    const removeIds = new Set(toRemove.map(t => t.id));
-                    appState.trades = (appState.trades || []).filter(t => !removeIds.has(t.id));
-                    removeIds.forEach(id => delete appState.newsSeen.tradesSeen[id]);
-                    saveNewsSeen();
-                    if (appState.activeTradeId && removeIds.has(appState.activeTradeId)) { appState.activeTradeId = null; closeModal('trade-room-modal'); }
-                    savePersistentState(); updateTradeHeaderBadge(); updateAllNewsBadges();
-                    if (supabaseClient) {
-                        try { await supabaseClient.from('trades').delete().in('id', Array.from(removeIds)); } catch (err) { console.warn(err); }
-                    }
-                    renderTradeHubList();
-                    showToast(`${toRemove.length} échange(s) supprimé(s).`, "success");
-                }
-            );
-        }
-
-        function openTradeRoom(tradeId) {
-            appState.activeTradeId = tradeId;
-            const trade = (appState.trades || []).find(t => t.id === tradeId);
-            if (trade) markTradeAsSeen(trade);
-            renderTradeRoom();
-            closeModal('trade-hub-modal');
-            openModal('trade-room-modal');
-        }
-
-        function renderTradeRoom() {
-            const trade = (appState.trades || []).find(t => t.id === appState.activeTradeId);
-            if (!trade) return;
-            document.getElementById('trade-room-title').textContent = `Deal #${String(trade.id).slice(-6)}`;
-            document.getElementById('trade-room-status-badge').textContent = trade.status === 'signed' ? 'VALIDÉ' : (trade.status === 'cancelled' ? 'ANNULÉ' : 'EN ATTENTE');
-            document.getElementById('trade-room-deadline').textContent = `Délai : ${formatRemainingTime(trade.deadlineAt)}`;
-
-            const renderTradeCardTile = (c, accentClass) => {
-                if (!c) return `<div class="text-xs text-gray-500">-</div>`;
-                const front = c.frontImg || '';
-                const back = c.backImg || '';
-                return `
-                    <div class="p-2 rounded-lg bg-dbz-card/80 border border-white/10 flex items-center gap-2.5">
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            ${front ? `<img src="${front}" onclick="openLightboxSrc(this.src)" title="Agrandir le Recto" class="w-11 h-14 object-cover rounded border ${accentClass} cursor-zoom-in hover:scale-105 transition-transform">` : ''}
-                            ${back ? `<img src="${back}" onclick="openLightboxSrc(this.src)" title="Agrandir le Verso" class="w-11 h-14 object-cover rounded border border-white/30 cursor-zoom-in hover:scale-105 transition-transform opacity-90">` : ''}
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="text-xs font-bold text-white truncate">${escapeHtml(c.name)}</div>
-                            <div class="text-[10px] text-dbz-gold font-phantom font-black">${escapeHtml(c.rarity)}</div>
-                            <div class="text-[9px] text-gray-400 mt-0.5"><i class="fa-solid fa-magnifying-glass-plus"></i> Cliquer pour zoomer</div>
-                        </div>
-                    </div>
-                `;
-            };
-
-            const summaryEl = document.getElementById('trade-room-cards-summary');
-            if (summaryEl) {
-                const offered = Array.isArray(trade.offeredCards) ? trade.offeredCards : [];
-                const target = trade.targetCard;
-                summaryEl.innerHTML = `
-                    <div class="p-3 rounded-xl bg-dbz-dark border border-dbz-cyan/40 space-y-2">
-                        <div class="text-[11px] font-bold text-dbz-cyan">@${escapeHtml(trade.proposerName)} propose :</div>
-                        <div class="space-y-1.5">${offered.length ? offered.map(c => renderTradeCardTile(c, 'border-dbz-cyan/60')).join('') : '<div class="text-xs text-gray-500">-</div>'}</div>
-                    </div>
-                    <div class="p-3 rounded-xl bg-dbz-dark border border-dbz-gold/40 space-y-2">
-                        <div class="text-[11px] font-bold text-dbz-gold">@${escapeHtml(trade.targetName)} échange :</div>
-                        <div class="space-y-1.5">${target ? renderTradeCardTile(target, 'border-dbz-gold/60') : '<div class="text-xs text-gray-500">-</div>'}</div>
-                    </div>
-                `;
-            }
-
-            const sigEl = document.getElementById('trade-room-signatures');
-            if (sigEl) {
-                sigEl.innerHTML = `
-                    <div class="p-2.5 rounded-xl bg-dbz-dark border ${trade.proposerSignedAt ? 'border-emerald-500/60' : 'border-dbz-border'} text-[11px]">
-                        <span class="font-bold text-dbz-cyan">@${escapeHtml(trade.proposerName)} :</span>
-                        <span class="${trade.proposerSignedAt ? 'text-emerald-400' : 'text-gray-400'}">${trade.proposerSignedAt ? 'Signé le ' + escapeHtml(trade.proposerSignedAt) : 'En attente de signature'}</span>
-                    </div>
-                    <div class="p-2.5 rounded-xl bg-dbz-dark border ${trade.targetSignedAt ? 'border-emerald-500/60' : 'border-dbz-border'} text-[11px]">
-                        <span class="font-bold text-dbz-gold">@${escapeHtml(trade.targetName)} :</span>
-                        <span class="${trade.targetSignedAt ? 'text-emerald-400' : 'text-gray-400'}">${trade.targetSignedAt ? 'Signé le ' + escapeHtml(trade.targetSignedAt) : 'En attente de signature'}</span>
-                    </div>
-                `;
-            }
-
-            const messagesEl = document.getElementById('trade-room-messages');
-            const actor = getCurrentActorInfo();
-            if (messagesEl) {
-                const msgs = Array.isArray(trade.messages) ? trade.messages : [];
-                messagesEl.innerHTML = msgs.map(m => {
-                    if (m.sender === 'SYSTÈME') return `<div class="text-center text-[10px] text-emerald-400 font-semibold py-1">${escapeHtml(m.text)}</div>`;
-                    const isMine = actor && m.sender === actor.discordName;
-                    const imgHtml = m.image ? `<img src="${m.image}" onclick="openLightboxSrc(this.src)" alt="Photo de détail" class="mt-1.5 max-w-[200px] max-h-[200px] rounded-lg border border-white/20 object-cover cursor-zoom-in hover:opacity-90">` : '';
-                    return `
-                        <div class="flex ${isMine ? 'justify-start' : 'justify-end'}">
-                            <div class="max-w-[80%] px-3 py-2 rounded-xl border text-xs ${isMine ? 'bg-dbz-cyan/15 border-dbz-cyan/50 text-white' : 'bg-amber-500/15 border-amber-400/50 text-white'}">
-                                <div class="flex items-center justify-between gap-3 mb-0.5"><span class="font-bold text-[10px] ${isMine ? 'text-dbz-cyan' : 'text-amber-300'}">@${escapeHtml(m.sender)}</span><span class="text-[9px] text-gray-400">${escapeHtml(m.time || '')}</span></div>
-                                ${m.text ? `<div class="break-words">${escapeHtml(m.text)}</div>` : ''}
-                                ${imgHtml}
-                            </div>
-                        </div>
-                    `;
-                }).join('') || `<p class="text-center text-xs text-gray-500 py-4">Aucun message pour le moment.</p>`;
-                messagesEl.scrollTop = messagesEl.scrollHeight;
+            } catch (err) {
+                console.warn('Supabase upsertTrade exception:', err);
+                showToast(`Erreur réseau Trade (Supabase)`, 'error');
+                return { error: err.message || 'Erreur réseau Supabase' };
             }
         }
 
@@ -1660,6 +1227,33 @@
                 btn.className = 'w-full py-3 px-4 rounded-xl bg-dbz-discord hover:bg-dbz-discord/90 text-white font-bold text-xs flex items-center justify-center gap-2';
                 btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i><span>Contacter le vendeur & ouvrir le MP</span>`;
             }, 3500);
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getCurrentActorInfo() {
+            if (!appState.currentUser) return null;
+            return {
+                shopId: appState.currentUser.shopId || '',
+                discordId: appState.currentUser.discordId || '',
+                discordName: appState.currentUser.discordName || 'Membre',
+                name: appState.currentUser.discordName || 'Membre'
+            };
+        }
+
+        function formatRemainingTime(deadlineAt) {
+            const diff = (Number(deadlineAt) || 0) - Date.now();
+            if (diff <= 0) return 'Expiré';
+            const hours = Math.floor(diff / 3600000);
+            const mins = Math.floor((diff % 3600000) / 60000);
+            return `${hours}h ${mins}m restantes`;
         }
 
         function updateTradeHeaderBadge() {
@@ -1745,7 +1339,7 @@
             if (!supabaseClient) return;
             try {
                 const { data, error } = await supabaseClient.from('trades').select('*').order('updated_at', { ascending: false });
-                if (!error && Array.isArray(data) && data.length > 0) {
+                if (!error && Array.isArray(data)) {
                     appState.trades = data.map(row => row.data).filter(Boolean);
                     savePersistentState(); updateTradeHeaderBadge();
                 }
@@ -1803,28 +1397,6 @@
                 };
                 const { error } = await supabaseClient.from('cards').upsert(payload);
                 if (error) console.warn('Supabase upsertCard error:', error.message);
-            } catch (_) {}
-        }
-
-        async function upsertShopInSupabase(shop) {
-            if (!supabaseClient) return;
-            try {
-                await supabaseClient.from('shops').upsert({
-                    id: shop.id, seller_discord: shop.sellerDiscord, seller_discord_id: shop.sellerDiscordId || '',
-                    avatar_url: shop.avatarUrl || null, shop_name: shop.shopName, avatar_color: shop.avatarColor,
-                    total_sales: shop.totalSales || 0, joined_at: shop.joinedAt || Date.now()
-                });
-            } catch (_) {}
-        }
-
-        async function upsertCardInSupabase(card) {
-            if (!supabaseClient) return;
-            try {
-                await supabaseClient.from('cards').upsert({
-                    id: card.id, shop_id: card.shopId, name: card.name, rarity: card.rarity,
-                    price: card.price, shipping: card.shipping, stock: card.stock,
-                    front_img: card.frontImg, back_img: card.backImg
-                });
             } catch (_) {}
         }
 
@@ -1969,23 +1541,35 @@
             const stockMode = document.getElementById('filter-stock')?.value || 'all';
             const sortBy = document.getElementById('sort-shops')?.value || 'recent';
 
-            let enriched = appState.shops.filter(s => !s.hiddenShop || isAdminUnlocked).map(shop => {
-                const shopCards = appState.cards.filter(c => c.shopId === shop.id && (!c.hidden || isAdminUnlocked));
-                const filteredCards = rarity ? shopCards.filter(c => c.rarity === rarity) : shopCards;
-                const availableCards = filteredCards.filter(c => c.stock > 0);
-                const availableStock = shopCards.reduce((sum, c) => sum + (Number(c.stock) || 0), 0);
-                const newsCount = getShopNewCardsCount(shop.id);
-                return { ...shop, shopCards, availableCards, availableStock, newsCount };
-            });
-
-            if (query) enriched = enriched.filter(s => s.shopName.toLowerCase().includes(query) || s.sellerDiscord.toLowerCase().includes(query) || s.shopCards.some(c => c.name.toLowerCase().includes(query)));
-            if (rarity) enriched = enriched.filter(s => s.availableCards.length > 0);
-            if (stockMode === 'in_stock') enriched = enriched.filter(s => s.availableStock > 0);
-
-            enriched.sort((a, b) => sortBy === 'stock' ? b.availableStock - a.availableStock : (sortBy === 'sales' ? b.totalSales - a.totalSales : b.joinedAt - a.joinedAt));
+            const enriched = (appState.shops || [])
+                .filter(shop => !shop.hiddenShop || isAdminUnlocked || (appState.currentUser && appState.currentUser.shopId === shop.id))
+                .map(shop => {
+                    const shopCards = (appState.cards || []).filter(c => c.shopId === shop.id && !c.hidden);
+                    const availableCards = shopCards.filter(c => (Number(c.stock) || 0) > 0 && (!rarity || c.rarity === rarity));
+                    const availableStock = availableCards.reduce((sum, c) => sum + (Number(c.stock) || 0), 0);
+                    const newsCount = getShopNewCardsCount(shop.id);
+                    return { ...shop, shopCards, availableCards, availableStock, newsCount };
+                })
+                .filter(shop => {
+                    if (stockMode === 'in_stock' && shop.availableStock <= 0) return false;
+                    if (rarity && shop.availableCards.length === 0) return false;
+                    if (query) {
+                        const matchShop = String(shop.shopName || '').toLowerCase().includes(query) ||
+                                          String(shop.sellerDiscord || '').toLowerCase().includes(query);
+                        const matchCard = shop.shopCards.some(c => String(c.name || '').toLowerCase().includes(query));
+                        if (!matchShop && !matchCard) return false;
+                    }
+                    return true;
+                })
+                .sort((a, b) => {
+                    if (sortBy === 'stock') return b.availableStock - a.availableStock;
+                    if (sortBy === 'sales') return (Number(b.totalSales) || 0) - (Number(a.totalSales) || 0);
+                    return (Number(b.joinedAt) || 0) - (Number(a.joinedAt) || 0);
+                });
 
             if (enriched.length === 0) {
-                grid.innerHTML = `<div class="col-span-full bg-dbz-card border border-dbz-border rounded-2xl p-10 text-center text-gray-400 text-sm">Aucune boutique ou carte trouvée.</div>`;
+                grid.innerHTML = `<div class="col-span-full bg-dbz-card border border-dbz-border rounded-2xl p-10 text-center text-gray-400 text-sm">Aucune boutique ne correspond à ta recherche.</div>`;
+                updateAllNewsBadges();
                 return;
             }
 
@@ -2311,27 +1895,204 @@
             closeModal('confirm-delete-modal');
             if (typeof fn === 'function') await fn();
         }
-
-        function openAdminGate() {
-            if (!appState.currentUser) {
-                openModal('discord-login-modal');
-                return showToast("Connecte-toi avec ton compte Discord administrateur.", "info");
-            }
-            if (isCurrentUserAdmin()) {
-                isAdminUnlocked = true;
-                syncAdminPanelUI();
-                openModal('admin-panel-modal');
-            } else {
-                isAdminUnlocked = false;
-                showToast("Accès réservé au compte Discord administrateur.", "error");
-            }
-        }
         function handleAdminPinSubmit(e) {
             e.preventDefault();
             if (document.getElementById('admin-pin-input').value.trim() === appState.adminPin) {
                 isAdminUnlocked = true; closeModal('admin-pin-modal'); syncAdminPanelUI(); openModal('admin-panel-modal');
                 showToast("Accès Admin déverrouillé.", "success");
             } else showToast("Code PIN incorrect.", "error");
+        }
+        function openAdminGate() {
+            if (!isCurrentUserAdmin()) {
+                return showToast("Accès réservé aux administrateurs Discord.", "error");
+            }
+            if (isAdminUnlocked) {
+                syncAdminPanelUI();
+                openModal('admin-panel-modal');
+            } else {
+                const pinInput = document.getElementById('admin-pin-input');
+                if (pinInput) pinInput.value = '';
+                openModal('admin-pin-modal');
+            }
+        }
+        function togglePrivateMode(checked) {
+            appState.privateMode = Boolean(checked);
+            localStorage.setItem('dbz_private_mode', String(appState.privateMode));
+            savePersistentState();
+            renderShopsList();
+        }
+        function updateAdminPin() {
+            const pinInput = document.getElementById('new-admin-pin-input');
+            const newPin = (pinInput?.value || '').trim();
+            if (newPin.length < 4) {
+                return showToast("Le code PIN doit contenir au moins 4 caractères.", "error");
+            }
+            appState.adminPin = newPin;
+            localStorage.setItem('dbz_admin_pin', newPin);
+            if (pinInput) pinInput.value = '';
+            showToast("Code PIN Admin mis à jour !", "success");
+        }
+        function updateMaxCardsLimit() {
+            const maxInput = document.getElementById('admin-max-cards-input');
+            const maxVal = Math.max(0, parseInt(maxInput?.value || '0', 10) || 0);
+            appState.maxCardsPerSeller = maxVal;
+            localStorage.setItem('dbz_max_cards_per_seller', String(maxVal));
+            showToast(`Limite mise à jour (${maxVal === 0 ? 'illimitée' : maxVal + ' cartes'}).`, "success");
+        }
+        function exportMarketplaceBackup() {
+            const backup = {
+                exportedAt: new Date().toISOString(),
+                shops: appState.shops,
+                cards: appState.cards,
+                trades: appState.trades
+            };
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `dbz_phantom_backup_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Backup JSON exporté !", "success");
+        }
+        function purgeAllMarketplaceData() {
+            openConfirmDeleteModal(
+                'Tout vider ?',
+                'Supprimer toutes les boutiques, cartes et échanges (local + Supabase) ?',
+                async () => {
+                    if (supabaseClient) {
+                        try {
+                            await Promise.all([
+                                supabaseClient.from('cards').delete().neq('id', ''),
+                                supabaseClient.from('shops').delete().neq('id', ''),
+                                supabaseClient.from('trades').delete().neq('id', '')
+                            ]);
+                        } catch (_) {}
+                    }
+                    appState.shops = [];
+                    appState.cards = [];
+                    appState.trades = [];
+                    savePersistentState();
+                    renderAdminShopsManager();
+                    renderShopsList();
+                    updateTradeHeaderBadge();
+                    showToast("Toutes les données ont été vidées.", "success");
+                }
+            );
+        }
+        function adminToggleShopExpand(shopId) {
+            adminExpandedShops[shopId] = !adminExpandedShops[shopId];
+            renderAdminShopsManager();
+        }
+        async function adminToggleShopHidden(shopId) {
+            const shop = appState.shops.find(s => s.id === shopId);
+            if (!shop) return;
+            shop.hiddenShop = !shop.hiddenShop;
+            savePersistentState();
+            if (supabaseClient) {
+                try {
+                    await supabaseClient.from('shops').update({ hidden_shop: shop.hiddenShop }).eq('id', shopId);
+                } catch (_) {}
+            }
+            renderAdminShopsManager();
+            renderShopsList();
+            showToast(shop.hiddenShop ? "Boutique masquée." : "Boutique visible.", "info");
+        }
+        async function adminToggleShopVerified(shopId) {
+            const shop = appState.shops.find(s => s.id === shopId);
+            if (!shop) return;
+            shop.verifiedSeller = !shop.verifiedSeller;
+            savePersistentState();
+            if (supabaseClient) {
+                try {
+                    await supabaseClient.from('shops').update({ verified_seller: shop.verifiedSeller }).eq('id', shopId);
+                } catch (_) {}
+            }
+            renderAdminShopsManager();
+            renderShopsList();
+            showToast(shop.verifiedSeller ? "Vendeur marqué fiable." : "Badge fiable retiré.", "success");
+        }
+        function adminDeleteShop(shopId) {
+            const shop = appState.shops.find(s => s.id === shopId);
+            if (!shop) return;
+            openConfirmDeleteModal(
+                'Supprimer la boutique ?',
+                `Supprimer "${shop.shopName}" et toutes ses cartes ?`,
+                async () => {
+                    if (supabaseClient) {
+                        try {
+                            await supabaseClient.from('cards').delete().eq('shop_id', shopId);
+                            await supabaseClient.from('shops').delete().eq('id', shopId);
+                        } catch (_) {}
+                    }
+                    appState.cards = appState.cards.filter(c => c.shopId !== shopId);
+                    appState.shops = appState.shops.filter(s => s.id !== shopId);
+                    savePersistentState();
+                    renderAdminShopsManager();
+                    renderShopsList();
+                    showToast("Boutique supprimée.", "success");
+                }
+            );
+        }
+        function adminDeleteCard(cardId) {
+            const card = appState.cards.find(c => c.id === cardId);
+            if (!card) return;
+            openConfirmDeleteModal(
+                'Supprimer la carte ?',
+                `Supprimer "${card.name}" ?`,
+                async () => {
+                    if (supabaseClient) {
+                        try { await supabaseClient.from('cards').delete().eq('id', cardId); } catch (_) {}
+                    }
+                    appState.cards = appState.cards.filter(c => c.id !== cardId);
+                    savePersistentState();
+                    renderAdminShopsManager();
+                    renderShopsList();
+                    showToast("Carte supprimée.", "success");
+                }
+            );
+        }
+        function renderAdminShopsManager() {
+            const list = document.getElementById('admin-shops-manager-list');
+            if (!list) return;
+            if (!appState.shops || appState.shops.length === 0) {
+                list.innerHTML = `<p class="text-xs text-gray-400 text-center py-4">Aucune boutique enregistrée.</p>`;
+                return;
+            }
+            list.innerHTML = appState.shops.map(shop => {
+                const shopCards = (appState.cards || []).filter(c => c.shopId === shop.id);
+                const expanded = Boolean(adminExpandedShops[shop.id]);
+                return `
+                    <div class="p-2.5 rounded-xl bg-dbz-card border border-dbz-border space-y-2">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <button type="button" onclick="adminToggleShopExpand('${shop.id}')" class="text-left min-w-0 flex-1 flex items-center gap-2">
+                                <i class="fa-solid fa-chevron-${expanded ? 'down' : 'right'} text-[10px] text-dbz-cyan"></i>
+                                <span class="text-xs font-bold text-white truncate">${escapeHtml(shop.shopName)}</span>
+                                <span class="text-[10px] text-dbz-cyan">(${shopCards.length})</span>
+                            </button>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="adminToggleShopVerified('${shop.id}')" title="Badge Fiable" class="px-2 py-1 rounded text-[10px] font-bold border ${shop.verifiedSeller ? 'bg-sky-500/20 border-sky-400 text-sky-300' : 'bg-dbz-dark border-dbz-border text-gray-400'}"><i class="fa-solid fa-circle-check"></i></button>
+                                <button type="button" onclick="adminToggleShopHidden('${shop.id}')" title="Masquer/Afficher" class="px-2 py-1 rounded text-[10px] font-bold border ${shop.hiddenShop ? 'bg-amber-500/20 border-amber-400 text-amber-300' : 'bg-dbz-dark border-dbz-border text-gray-400'}"><i class="fa-solid fa-eye${shop.hiddenShop ? '-slash' : ''}"></i></button>
+                                <button type="button" onclick="adminDeleteShop('${shop.id}')" title="Supprimer" class="px-2 py-1 rounded text-[10px] font-bold bg-red-950/60 border border-red-500/40 text-red-200"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                        ${expanded ? `
+                            <div class="pl-3 space-y-1.5 border-l border-dbz-cyan/30">
+                                ${shopCards.length === 0 ? '<p class="text-[10px] text-gray-500">Aucune carte.</p>' : shopCards.map(c => `
+                                    <div class="flex items-center justify-between gap-2 text-[11px] bg-dbz-dark px-2 py-1 rounded-lg">
+                                        <span class="truncate text-gray-200">${escapeHtml(c.name)} <span class="text-dbz-gold">(${escapeHtml(c.rarity)})</span></span>
+                                        <button type="button" onclick="adminDeleteCard('${c.id}')" class="text-red-300 hover:text-red-200 shrink-0"><i class="fa-solid fa-trash"></i></button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+        function showVerifiedSellerInfo(event) {
+            if (event) event.stopPropagation();
+            showToast("Vendeur fiable : identité et historique vérifiés par l'administration.", "success");
         }
         function lockAdminSession() { isAdminUnlocked = false; closeModal('admin-panel-modal'); renderShopsList(); showToast("Session Admin verrouillée.", "info"); }
         function setAdminSaveButtonState(isSaved) {
@@ -2422,6 +2183,199 @@
         }
         function openCreateTradeFromSelectedCard() { closeModal('card-detail-modal'); openCreateTradeModal(appState.selectedCardId); }
         function updateOfferedCardsCount() { document.getElementById('trade-offered-count').textContent = `${document.querySelectorAll('.trade-offer-checkbox:checked').length} sélectionnée(s)`; }
+
+        function openTradeHubModal() {
+            if (!appState.currentUser) {
+                openModal('discord-login-modal');
+                showToast("Connecte-toi avec Discord pour accéder au centre d'échanges (TRADES).", "info");
+                return;
+            }
+            renderTradeHubList();
+            openModal('trade-hub-modal');
+        }
+
+        function renderTradeHubList() {
+            const list = document.getElementById('trade-hub-list');
+            if (!list) return;
+            const actor = getCurrentActorInfo();
+            const trades = (appState.trades || []).filter(t => {
+                if (!t) return false;
+                if (isAdminUnlocked || !actor) return true;
+                const matchShop = (t.proposerShopId && t.proposerShopId === actor.shopId) || (t.targetShopId && t.targetShopId === actor.shopId);
+                const actorName = String(actor.discordName || '').toLowerCase();
+                const matchName = actorName && (
+                    String(t.proposerName || '').toLowerCase() === actorName ||
+                    String(t.targetName || '').toLowerCase() === actorName
+                );
+                return matchShop || matchName;
+            });
+
+            if (trades.length === 0) {
+                list.innerHTML = `<div class="p-6 rounded-xl bg-dbz-dark border border-dbz-border text-center text-xs text-gray-400">Aucun échange en cours pour le moment.</div>`;
+                return;
+            }
+
+            list.innerHTML = trades.map(t => {
+                const isNew = isTradeNews(t);
+                const statusMap = {
+                    pending: { label: 'EN ATTENTE', cls: 'bg-amber-500/20 border-amber-400/50 text-amber-300' },
+                    signed: { label: 'SIGNÉ', cls: 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' },
+                    cancelled: { label: 'ANNULÉ', cls: 'bg-red-500/20 border-red-400/50 text-red-300' }
+                };
+                const st = statusMap[t.status] || statusMap.pending;
+                const offeredCount = Array.isArray(t.offeredCards) ? t.offeredCards.length : 0;
+                const targetTitle = t.targetCard?.name || 'Carte';
+                return `
+                    <div onclick="openTradeRoom('${t.id}')" class="p-3.5 rounded-xl bg-dbz-dark border ${isNew ? 'border-dbz-gold' : 'border-dbz-border hover:border-dbz-cyan'} cursor-pointer transition-all flex items-center justify-between gap-3">
+                        <div class="min-w-0 space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-2 py-0.5 rounded border text-[9px] font-phantom font-black ${st.cls}">${st.label}</span>
+                                ${isNew ? '<span class="dbz-news-badge">NEWS</span>' : ''}
+                                <span class="text-xs font-bold text-white truncate">Deal #${escapeHtml(String(t.id).slice(-6))}</span>
+                            </div>
+                            <p class="text-[11px] text-gray-300 truncate">@${escapeHtml(t.proposerName)} (${offeredCount} carte(s)) ⇄ @${escapeHtml(t.targetName)} (${escapeHtml(targetTitle)})</p>
+                            <p class="text-[10px] text-dbz-cyan">${escapeHtml(formatRemainingTime(t.deadlineAt))}</p>
+                        </div>
+                        <button type="button" class="px-3 py-1.5 rounded-lg bg-dbz-card border border-dbz-cyan/50 text-dbz-cyan text-xs font-bold shrink-0">Ouvrir</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateTradeCreatePreview() {
+            const select = document.getElementById('trade-target-card-select');
+            const preview = document.getElementById('trade-target-preview');
+            if (!select || !preview) return;
+            const card = appState.cards.find(c => c.id === select.value);
+            if (!card) {
+                preview.innerHTML = '';
+                return;
+            }
+            const shop = appState.shops.find(s => s.id === card.shopId);
+            preview.innerHTML = `
+                <div class="flex items-center gap-2.5 p-2 rounded-lg bg-dbz-card border border-white/10">
+                    <img src="${card.frontImg}" alt="" class="w-10 h-14 object-cover rounded border border-dbz-gold/40">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-white truncate">${escapeHtml(card.name)}</div>
+                        <div class="text-[10px] text-dbz-gold">${escapeHtml(card.rarity)} • ${Number(card.price).toFixed(2)} €</div>
+                        <div class="text-[10px] text-dbz-cyan truncate">Chez @${escapeHtml(shop ? shop.sellerDiscord : 'Vendeur')}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openTradeRoom(tradeId) {
+            const trade = (appState.trades || []).find(t => t.id === tradeId);
+            if (!trade) return;
+            appState.activeTradeId = tradeId;
+            markTradeAsSeen(trade);
+            renderTradeRoom();
+            openModal('trade-room-modal');
+        }
+
+        function renderTradeRoom() {
+            const trade = (appState.trades || []).find(t => t.id === appState.activeTradeId);
+            if (!trade) return;
+            const statusEl = document.getElementById('trade-room-status-badge');
+            const titleEl = document.getElementById('trade-room-title');
+            const deadlineEl = document.getElementById('trade-room-deadline');
+            if (titleEl) titleEl.textContent = `Deal #${String(trade.id).slice(-6)}`;
+            if (deadlineEl) deadlineEl.textContent = `Délai : ${formatRemainingTime(trade.deadlineAt)}`;
+            if (statusEl) {
+                const statusMap = {
+                    pending: { label: 'EN ATTENTE', cls: 'px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-phantom font-black' },
+                    signed: { label: 'SIGNÉ & VALIDÉ', cls: 'px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-phantom font-black' },
+                    cancelled: { label: 'ANNULÉ', cls: 'px-2 py-0.5 rounded bg-red-500/20 border border-red-400/50 text-red-300 text-[10px] font-phantom font-black' }
+                };
+                const st = statusMap[trade.status] || statusMap.pending;
+                statusEl.textContent = st.label;
+                statusEl.className = st.cls;
+            }
+
+            const summaryEl = document.getElementById('trade-room-cards-summary');
+            if (summaryEl) {
+                const offeredHtml = (trade.offeredCards || []).map(c => `
+                    <div class="flex items-center gap-2">
+                        <img src="${c.frontImg}" onclick="openLightboxSrc('${c.frontImg}')" class="w-10 h-14 object-cover rounded border border-white/40 cursor-zoom-in" alt="">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-white truncate">${escapeHtml(c.name)}</div>
+                            <div class="text-[10px] text-dbz-gold">${escapeHtml(c.rarity)}</div>
+                        </div>
+                    </div>
+                `).join('') || '<span class="text-xs text-gray-400">Aucune carte</span>';
+                const targetCard = trade.targetCard;
+                const targetHtml = targetCard ? `
+                    <div class="flex items-center gap-2">
+                        <img src="${targetCard.frontImg}" onclick="openLightboxSrc('${targetCard.frontImg}')" class="w-10 h-14 object-cover rounded border border-dbz-cyan/60 cursor-zoom-in" alt="">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-white truncate">${escapeHtml(targetCard.name)}</div>
+                            <div class="text-[10px] text-dbz-cyan">${escapeHtml(targetCard.rarity)}</div>
+                        </div>
+                    </div>
+                ` : '<span class="text-xs text-gray-400">Carte indisponible</span>';
+
+                summaryEl.innerHTML = `
+                    <div class="p-3 rounded-xl bg-dbz-dark border border-dbz-gold/40 space-y-2">
+                        <div class="text-[11px] font-bold text-dbz-gold">@${escapeHtml(trade.proposerName)} propose :</div>
+                        <div class="space-y-1.5">${offeredHtml}</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-dbz-dark border border-dbz-cyan/40 space-y-2">
+                        <div class="text-[11px] font-bold text-dbz-cyan">@${escapeHtml(trade.targetName)} échange :</div>
+                        <div class="space-y-1.5">${targetHtml}</div>
+                    </div>
+                `;
+            }
+
+            const sigEl = document.getElementById('trade-room-signatures');
+            if (sigEl) {
+                sigEl.innerHTML = `
+                    <div class="p-2.5 rounded-xl bg-dbz-dark border ${trade.proposerSignedAt ? 'border-emerald-400/60 text-emerald-300' : 'border-dbz-border text-gray-400'} text-xs">
+                        <strong>@${escapeHtml(trade.proposerName)} :</strong> ${trade.proposerSignedAt ? `Signé le ${escapeHtml(trade.proposerSignedAt)}` : 'En attente de signature'}
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-dbz-dark border ${trade.targetSignedAt ? 'border-emerald-400/60 text-emerald-300' : 'border-dbz-border text-gray-400'} text-xs">
+                        <strong>@${escapeHtml(trade.targetName)} :</strong> ${trade.targetSignedAt ? `Signé le ${escapeHtml(trade.targetSignedAt)}` : 'En attente de signature'}
+                    </div>
+                `;
+            }
+
+            const msgEl = document.getElementById('trade-room-messages');
+            if (msgEl) {
+                const msgs = Array.isArray(trade.messages) ? trade.messages : [];
+                msgEl.innerHTML = msgs.length === 0
+                    ? `<p class="text-[11px] text-gray-500 text-center py-2">Aucun message pour le moment.</p>`
+                    : msgs.map(m => `
+                        <div class="p-2 rounded-lg bg-dbz-card border border-white/10 text-xs space-y-1">
+                            <div class="flex items-center justify-between gap-2 text-[10px]">
+                                <span class="font-bold text-dbz-cyan">@${escapeHtml(m.sender)}</span>
+                                <span class="text-gray-500">${escapeHtml(m.time || '')}</span>
+                            </div>
+                            <p class="text-gray-200 break-words">${escapeHtml(m.text || '')}</p>
+                            ${m.image ? `<img src="${m.image}" onclick="openLightboxSrc('${m.image}')" class="mt-1 max-h-40 rounded-lg border border-white/20 cursor-zoom-in" alt="Photo deal">` : ''}
+                        </div>
+                    `).join('');
+                msgEl.scrollTop = msgEl.scrollHeight;
+            }
+        }
+
+        async function purgeFinishedTrades() {
+            const now = Date.now();
+            const toKeep = (appState.trades || []).filter(t => t && t.status === 'pending' && (Number(t.deadlineAt) || 0) > now);
+            const removed = (appState.trades || []).filter(t => !toKeep.includes(t));
+            if (removed.length === 0) {
+                showToast("Aucun échange expiré ou terminé à nettoyer.", "info");
+                return;
+            }
+            if (supabaseClient) {
+                for (const t of removed) {
+                    try { await supabaseClient.from('trades').delete().eq('id', t.id); } catch (_) {}
+                }
+            }
+            appState.trades = toKeep;
+            savePersistentState();
+            renderTradeHubList();
+            updateTradeHeaderBadge();
+            showToast(`${removed.length} échange(s) nettoyé(s).`, "success");
+        }
 
         async function handleCreateTradeSubmit(e) {
             e.preventDefault();
