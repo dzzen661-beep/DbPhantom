@@ -757,6 +757,17 @@
         <img id="lightbox-full-image" src="" alt="Photo agrandie" class="max-w-[95vw] max-h-[90vh] object-contain rounded-xl border-2 border-dbz-cyan/50 shadow-2xl">
     </div>
 
+    <!-- LIVRE 3D : ouvert en cliquant sur une carte SUR (livre.html à la racine du site) -->
+    <div id="livre-modal" class="hidden fixed inset-0 z-[66] bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="relative w-full max-w-lg bg-dbz-card border-2 border-dbz-gold/60 rounded-2xl p-3 shadow-2xl">
+            <div class="flex items-center justify-between mb-2">
+                <span id="livre-modal-titre" class="font-display text-white text-sm">Livre du Tournoi du Pouvoir</span>
+                <button type="button" onclick="closeModal('livre-modal')" aria-label="Fermer" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <iframe id="livre-iframe" src="about:blank" title="Livre du Tournoi du Pouvoir (3D)" class="w-full border-0 rounded-xl" style="height:70vh;background:transparent"></iframe>
+        </div>
+    </div>
+
     <!-- CHECKLIST -->
     <div id="checklist-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-dbz-card border-2 border-dbz-cyan rounded-2xl max-w-4xl w-full p-5 sm:p-6 space-y-4 shadow-2xl my-auto max-h-[92vh] flex flex-col">
@@ -2054,6 +2065,15 @@
         function setChecklistFilter(filter) { appState.checklistFilter = filter || 'all'; renderChecklistModal(); }
         function setChecklistCategoryFilter(category) { setChecklistTab(category || 'all'); }
         function setChecklistRarityFilter(rarity) { appState.checklistRarityFilter = rarity || ''; renderChecklistModal(); }
+        /* Clic sur une carte SUR (ex. SUR001) : ouvre le livre du tome correspondant */
+        function openLivreSur(code) {
+            const numero = parseInt(String(code).replace(/\D/g, ''), 10) || 1;
+            const iframe = document.getElementById('livre-iframe');
+            const titre = document.getElementById('livre-modal-titre');
+            if (iframe) iframe.src = `livre.html?livre=${numero}`;
+            if (titre) titre.textContent = `Livre du Tournoi du Pouvoir : tome ${numero}`;
+            document.getElementById('livre-modal')?.classList.remove('hidden');
+        }
         function renderChecklistModal() {
             const tabsBar = document.getElementById('checklist-tabs-bar'), content = document.getElementById('checklist-content');
             if (!tabsBar || !content) return;
@@ -2119,7 +2139,7 @@
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5">${cards.length ? cards.map(c => {
                     const isOwned = ownedSet.has(c.code), isLandscape = c.formatClass === 'cl-ratio-ticket-landscape' || c.formatClass === 'cl-ratio-landscape';
-                    return `<div data-cl-card-code="${escapeHtml(c.code)}" class="${isLandscape ? 'col-span-2 sm:col-span-2 md:col-span-2' : ''} rounded-xl bg-dbz-dark border ${isOwned ? 'border-emerald-400 shadow-emerald-500/20 shadow-md' : 'border-dbz-border'} overflow-hidden flex flex-col justify-between"><div onclick="openChecklistCardFlipModal('${escapeHtml(c.code)}')" class="relative ${c.formatClass || 'cl-ratio-standard'} w-full cursor-pointer overflow-hidden cl-thumb-placeholder"><span class="pointer-events-none absolute inset-0 flex items-center justify-center font-phantom font-black text-xs text-dbz-gold/45 tracking-wider">${escapeHtml(c.code)}</span><img src="${c.frontImg}" alt="${escapeHtml(c.code)}" data-cl-code="${escapeHtml(c.code)}" data-cl-idx="0" data-cl-state="loading" data-cl-fallback="${escapeHtml(c.placeholderFrontImg)}" onload="handleChecklistImgLoad(this)" onerror="handleChecklistImgError(this, 'front')" loading="eager" decoding="async" class="relative z-[1] w-full h-full object-cover"><span class="z-[2] absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/85 text-dbz-gold text-[9px] font-phantom font-black">${escapeHtml(c.rarity)}</span></div><div class="p-2 space-y-1.5"><div class="text-[11px] font-bold text-white truncate">${escapeHtml(c.code)}</div><button type="button" data-cl-toggle-btn="${escapeHtml(c.code)}" onclick="toggleOwnedCardCode('${escapeHtml(c.code)}')" class="w-full py-1 rounded-lg text-[10px] font-bold border ${isOwned ? 'bg-emerald-600 text-white border-emerald-300' : 'bg-dbz-card text-gray-300 border-dbz-border'}">${isOwned ? 'Possédée' : 'Marquer'}</button></div></div>`;
+                    return `<div data-cl-card-code="${escapeHtml(c.code)}" class="${isLandscape ? 'col-span-2 sm:col-span-2 md:col-span-2' : ''} rounded-xl bg-dbz-dark border ${isOwned ? 'border-emerald-400 shadow-emerald-500/20 shadow-md' : 'border-dbz-border'} overflow-hidden flex flex-col justify-between"><div onclick="${folder.code === 'SUR' ? `openLivreSur('${escapeHtml(c.code)}')` : `openChecklistCardFlipModal('${escapeHtml(c.code)}')`}" class="relative ${c.formatClass || 'cl-ratio-standard'} w-full cursor-pointer overflow-hidden cl-thumb-placeholder"><span class="pointer-events-none absolute inset-0 flex items-center justify-center font-phantom font-black text-xs text-dbz-gold/45 tracking-wider">${escapeHtml(c.code)}</span><img src="${c.frontImg}" alt="${escapeHtml(c.code)}" data-cl-code="${escapeHtml(c.code)}" data-cl-idx="0" data-cl-state="loading" data-cl-fallback="${escapeHtml(c.placeholderFrontImg)}" onload="handleChecklistImgLoad(this)" onerror="handleChecklistImgError(this, 'front')" loading="eager" decoding="async" class="relative z-[1] w-full h-full object-cover"><span class="z-[2] absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/85 text-dbz-gold text-[9px] font-phantom font-black">${escapeHtml(c.rarity)}</span></div><div class="p-2 space-y-1.5"><div class="text-[11px] font-bold text-white truncate">${escapeHtml(c.code)}</div><button type="button" data-cl-toggle-btn="${escapeHtml(c.code)}" onclick="toggleOwnedCardCode('${escapeHtml(c.code)}')" class="w-full py-1 rounded-lg text-[10px] font-bold border ${isOwned ? 'bg-emerald-600 text-white border-emerald-300' : 'bg-dbz-card text-gray-300 border-dbz-border'}">${isOwned ? 'Possédée' : 'Marquer'}</button></div></div>`;
                 }).join('') : `<div class="col-span-full p-6 text-center text-xs text-gray-400">${emptyCardsMsg}</div>`}</div>
             `;
         }
