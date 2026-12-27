@@ -1813,21 +1813,21 @@
                     : [`checklist/${folder.prefix}/${code}_2`, `checklist/${code}_2`, `checklist/${folder.prefix}/${shortCode}_2`, `checklist/${shortCode}_2`];
                 const frontCandidates = buildCandidates(frontBases);
                 const backCandidates = buildCandidates(backBases);
+                const dryCandidates = isSg ? buildCandidates([
+                    `checklist/SG/SG${sgNum}`,
+                    `checklist/SG${sgNum}`,
+                    `checklist/SG/${code}`,
+                    `checklist/${code}`
+                ]) : [];
                 const wetCandidates = isSg ? buildCandidates([
                     `checklist/SG/SG${sgNum}N`,
                     `checklist/SG${sgNum}N`,
                     `checklist/SG/${code}_2`,
                     `checklist/${code}_2`
                 ]) : [];
-                const dryOverlayCandidates = isSg ? buildCandidates([
-                    `checklist/SG/SG${sgNum}`,
-                    `checklist/SG${sgNum}`,
-                    `checklist/SG/${code}`,
-                    `checklist/${code}`
-                ]) : [];
                 const placeholderFront = `https://placehold.co/300x420/0C1E24/FFD43B?text=${encodeURIComponent(displayCode)}`;
                 const placeholderBack = `https://placehold.co/300x420/061114/18F2B2?text=${encodeURIComponent(displayCode)}`;
-                const initialFrontCandidates = isSg && wetCandidates.length ? wetCandidates : frontCandidates;
+                const initialFrontCandidates = isSg && dryCandidates.length ? dryCandidates : frontCandidates;
                 list.push({
                     code: displayCode,
                     name: `${folder.name} #${isAr ? String(i).padStart(2, '0') : num}`,
@@ -1837,9 +1837,9 @@
                     fallbackFrontImg: initialFrontCandidates[1] || placeholderFront,
                     frontCandidates: initialFrontCandidates,
                     placeholderFrontImg: placeholderFront,
-                    wetRevealImg: dryOverlayCandidates[0] || null,
-                    fallbackWetRevealImg: dryOverlayCandidates[1] || null,
-                    wetCandidates: dryOverlayCandidates,
+                    wetRevealImg: wetCandidates[0] || null,
+                    fallbackWetRevealImg: wetCandidates[1] || null,
+                    wetCandidates,
                     backImg: backCandidates[0],
                     fallbackBackImg: backCandidates[1] || placeholderBack,
                     backCandidates,
