@@ -1787,20 +1787,35 @@
                 const num = String(i).padStart(3, '0'), code = `${folder.prefix}${num}`;
                 const isSg = folder.code === 'SG';
                 const sgNum = String(i).padStart(2, '0');
+                const isAr = folder.code === 'AR';
+                const shortCode = `${folder.prefix}${String(i).padStart(2, '0')}`;
+                const displayCode = isAr ? shortCode : code;
+                const primaryFront = isAr
+                    ? `checklist/AR/${shortCode}.png`
+                    : `checklist/${code}.png`;
+                const fallbackFront = isAr
+                    ? `checklist/${shortCode}.png`
+                    : `checklist/${prefix}.jpg`;
+                const primaryBack = isAr
+                    ? `checklist/AR/${shortCode}_2.png`
+                    : `checklist/${code}_2.png`;
+                const fallbackBack = isAr
+                    ? `checklist/${shortCode}_2.png`
+                    : `checklist/${prefix}_back.jpg`;
                 list.push({
-                    code,
-                    name: `${folder.name} #${num}`,
+                    code: displayCode,
+                    name: `${folder.name} #${isAr ? String(i).padStart(2, '0') : num}`,
                     rarity: folder.code,
                     formatClass,
-                    frontImg: `checklist/${code}.png`,
-                    fallbackFrontImg: `checklist/${prefix}.jpg`,
-                    placeholderFrontImg: `https://placehold.co/300x420/0C1E24/FFD43B?text=${encodeURIComponent(code)}`,
+                    frontImg: primaryFront,
+                    fallbackFrontImg: fallbackFront,
+                    placeholderFrontImg: `https://placehold.co/300x420/0C1E24/FFD43B?text=${encodeURIComponent(displayCode)}`,
                     // Pour les cartes SG, le 2e visuel (après eau) est prioritaire sur le canvas interactif
                     wetRevealImg: isSg ? `checklist/SG${sgNum}N.png` : null,
                     fallbackWetRevealImg: isSg ? `checklist/${code}_2.png` : null,
-                    backImg: `checklist/${code}_2.png`,
-                    fallbackBackImg: `checklist/${prefix}_back.jpg`,
-                    placeholderBackImg: `https://placehold.co/300x420/061114/18F2B2?text=${encodeURIComponent(code)}`
+                    backImg: primaryBack,
+                    fallbackBackImg: fallbackBack,
+                    placeholderBackImg: `https://placehold.co/300x420/061114/18F2B2?text=${encodeURIComponent(displayCode)}`
                 });
             }
             return list;
