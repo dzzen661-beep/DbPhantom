@@ -232,6 +232,9 @@
         .cl-ratio-landscape { aspect-ratio: 89 / 64; }
         .cl-ratio-ticket-landscape { aspect-ratio: 140 / 70; }
         .cl-ratio-ticket-portrait { aspect-ratio: 70 / 140; }
+        .cl-thumb-placeholder {
+            background: linear-gradient(160deg, rgba(12, 30, 36, 0.96), rgba(6, 17, 20, 0.98));
+        }
         .dbz-news-badge {
             display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.14rem 0.42rem; border-radius: 0.375rem;
             font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 9px; letter-spacing: 0.06em; line-height: 1;
@@ -273,24 +276,24 @@
 
     <!-- HEADER -->
     <header class="sticky top-0 z-40 bg-gradient-to-b from-dbz-card/95 to-dbz-dark/95 backdrop-blur-md border-b border-dbz-cyan/50 shadow-lg shadow-black/80">
-        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-            <button onclick="navigateTo('home')" class="flex items-center gap-3 text-left group focus:outline-none">
-                <div class="px-2 py-1 rounded-lg bg-dbz-dark/90 border border-dbz-cyan/60 text-dbz-gold font-phantom font-black text-xs leading-none">
+        <div class="max-w-6xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-3">
+            <button onclick="navigateTo('home')" class="flex items-center gap-2 sm:gap-3 text-left group focus:outline-none min-w-0">
+                <div class="px-2 py-1 rounded-lg bg-dbz-dark/90 border border-dbz-cyan/60 text-dbz-gold font-phantom font-black text-xs leading-none shrink-0">
                     <span class="block text-[13px] tracking-tighter">幻卡</span>
-                    <span class="block text-[8px] tracking-widest text-dbz-cyan">PHANTOM</span>
+                    <span class="block text-[8px] tracking-widest text-dbz-cyan hidden min-[380px]:block">PHANTOM</span>
                 </div>
                 <div class="h-7 w-[1px] bg-dbz-cyan/35 hidden sm:block"></div>
-                <span class="font-display text-base sm:text-xl tracking-wide phantom-title-text uppercase">DRAGON BALL MARKET</span>
+                <span class="font-display text-xs sm:text-xl leading-tight tracking-wide phantom-title-text uppercase truncate">DRAGON BALL MARKET</span>
             </button>
 
             <div class="hidden md:flex items-center gap-3">
                 <div class="w-9 h-9 rounded-full dragon-ball-orb flex items-center justify-center text-[8px] font-black text-red-700 border border-yellow-200 leading-none">★★<br>★★</div>
             </div>
 
-            <div class="flex items-center gap-2 flex-wrap justify-end">
-                <div class="flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-gradient-to-b from-dbz-card to-dbz-dark border border-dbz-cyan/50 text-xs font-phantom font-bold text-dbz-cyan shadow-md">
+            <div class="flex items-center gap-1.5 sm:gap-2 flex-nowrap justify-end shrink-0">
+                <div class="flex items-center gap-1 px-2 py-2 rounded-lg bg-gradient-to-b from-dbz-card to-dbz-dark border border-dbz-cyan/50 text-xs font-phantom font-bold text-dbz-cyan shadow-md">
                     <i class="fa-solid fa-palette text-dbz-gold"></i>
-                    <select id="theme-color-select" onchange="applyColorTheme(this.value)" class="bg-transparent text-xs font-phantom font-bold text-white focus:outline-none cursor-pointer pr-1 max-w-[125px] sm:max-w-[165px]">
+                    <select id="theme-color-select" onchange="applyColorTheme(this.value)" class="bg-transparent text-xs font-phantom font-bold text-white focus:outline-none cursor-pointer pr-0.5 max-w-[78px] sm:max-w-[165px]">
                         <option value="radar" class="bg-dbz-dark text-white">01. Radar Vert</option>
                         <option value="ssj" class="bg-dbz-dark text-white">02. Super Saiyan</option>
                         <option value="ui" class="bg-dbz-dark text-white">03. Ultra Instinct</option>
@@ -791,7 +794,10 @@
                         <canvas id="cl-sg-water-canvas" class="hidden absolute inset-0 w-full h-full touch-none cursor-crosshair"></canvas>
                         <div id="cl-sg-shine-overlay" class="hidden pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-150 mix-blend-screen" style="background: radial-gradient(circle 72px at var(--sg-x, 50%) var(--sg-y, 50%), rgba(255,255,255,0.85) 0%, rgba(125,211,252,0.42) 38%, rgba(24,242,178,0.14) 62%, transparent 78%); box-shadow: inset 0 0 24px rgba(125,211,252,0.35);"></div>
                     </div>
-                    <div class="card-face card-back absolute inset-0 rounded-2xl overflow-hidden border-2 border-dbz-cyan bg-dbz-dark"><img id="cl-flip-img-back" src="" alt="Verso" class="w-full h-full object-cover"></div>
+                    <div class="card-face card-back absolute inset-0 rounded-2xl overflow-hidden border-2 border-dbz-cyan bg-dbz-dark">
+                        <div class="pointer-events-none absolute inset-0 flex items-center justify-center font-phantom font-black text-xl text-dbz-cyan/35 tracking-widest">VERSO</div>
+                        <img id="cl-flip-img-back" src="" alt="Verso" class="relative z-[1] w-full h-full object-cover">
+                    </div>
                 </div>
             </div>
             <div id="cl-sg-water-controls" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-sky-950/60 border border-sky-400/50 text-xs">
@@ -1036,7 +1042,7 @@
         function startTradePolling() {
             if (tradePollTimer) clearInterval(tradePollTimer);
             tradePollTimer = setInterval(async () => {
-                if (!supabaseClient) return;
+                if (!supabaseClient || document.hidden) return;
                 const hubOpen = !document.getElementById('trade-hub-modal')?.classList.contains('hidden');
                 const roomOpen = !document.getElementById('trade-room-modal')?.classList.contains('hidden');
                 const dmOpen = !document.getElementById('dm-modal')?.classList.contains('hidden');
@@ -1045,7 +1051,7 @@
                 if (hubOpen) renderTradeHubList();
                 if (roomOpen && appState.activeTradeId) renderTradeRoom();
                 if (dmOpen) { renderDmThreadsList(); if (appState.activeDmId) renderDmMessages(); }
-            }, 3000);
+            }, 6000);
         }
 
         // === DISCORD AUTH ===
@@ -1776,12 +1782,21 @@
         ];
         const CHECKLIST_RARITIES = CHECKLIST_FOLDERS.map(f => f.code);
         const LANDSCAPE_CARD_CODES = new Set(['DR', 'LR', 'SAR', 'SS', 'TR']);
+        const checklistCardsCacheByFolder = new Map();
+        let allChecklistCardsCache = null;
+
         function getChecklistFolderCards(folder) {
+            if (!folder) return [];
+            const cacheKey = `${folder.code}|${folder.count}|${folder.prefix}`;
+            if (checklistCardsCacheByFolder.has(cacheKey)) {
+                return checklistCardsCacheByFolder.get(cacheKey);
+            }
+
             const list = [], total = Number(folder?.count) || 0, prefix = encodeURIComponent(folder.prefix);
             const formatClass = folder?.tab === 'tickets'
                 ? (folder.code === 'YP' ? 'cl-ratio-ticket-portrait' : 'cl-ratio-ticket-landscape')
                 : (LANDSCAPE_CARD_CODES.has(folder?.code) ? 'cl-ratio-landscape' : 'cl-ratio-standard');
-            const exts = ['png', 'jpg', 'jpeg', 'webp', 'gif'];
+            const exts = ['png', 'jpg', 'webp'];
             const buildCandidates = (bases) => {
                 const urls = [];
                 bases.forEach(base => exts.forEach(ext => urls.push(`${base}.${ext}`)));
@@ -1791,13 +1806,15 @@
                 const bonusFronts = buildCandidates([`checklist/${prefix}`, `checklist/${prefix}/${prefix}`]);
                 const bonusBacks = buildCandidates([`checklist/${prefix}_back`, `checklist/${prefix}/${prefix}_back`]);
                 const placeholder = `https://placehold.co/300x420/0C1E24/FFD43B?text=${encodeURIComponent(folder.code)}`;
-                return [{
+                const bonusList = [{
                     code: folder.code, name: folder.name, rarity: folder.code, formatClass,
                     frontImg: bonusFronts[0], fallbackFrontImg: bonusFronts[1] || placeholder,
                     frontCandidates: bonusFronts, placeholderFrontImg: placeholder,
                     backImg: bonusBacks[0], fallbackBackImg: bonusBacks[1] || placeholder,
                     backCandidates: bonusBacks, placeholderBackImg: placeholder
                 }];
+                checklistCardsCacheByFolder.set(cacheKey, bonusList);
+                return bonusList;
             }
             for (let i = 1; i <= total; i++) {
                 const num = String(i).padStart(3, '0'), code = `${folder.prefix}${num}`;
@@ -1850,9 +1867,37 @@
                     placeholderBackImg: placeholderBack
                 });
             }
+            checklistCardsCacheByFolder.set(cacheKey, list);
             return list;
         }
-        function getAllChecklistCards() { return CHECKLIST_FOLDERS.flatMap(getChecklistFolderCards); }
+        function getAllChecklistCards() {
+            if (!allChecklistCardsCache) {
+                allChecklistCardsCache = CHECKLIST_FOLDERS.flatMap(getChecklistFolderCards);
+            }
+            return allChecklistCardsCache;
+        }
+        function handleChecklistImgError(imgEl, kind = 'front') {
+            if (!imgEl || imgEl.dataset.clDone === '1') return;
+            const code = imgEl.dataset.clCode || '';
+            const idx = (Number(imgEl.dataset.clIdx) || 0) + 1;
+            const card = code ? getAllChecklistCards().find(c => c.code === code) : null;
+            const candidates = card
+                ? (kind === 'back' ? card.backCandidates : card.frontCandidates) || []
+                : [];
+            if (idx < candidates.length) {
+                imgEl.dataset.clIdx = String(idx);
+                imgEl.src = candidates[idx];
+                return;
+            }
+            imgEl.dataset.clDone = '1';
+            imgEl.onerror = null;
+            const fb = imgEl.dataset.clFallback || (card ? (kind === 'back' ? card.placeholderBackImg : card.placeholderFrontImg) : '');
+            if (fb && imgEl.src !== fb) {
+                imgEl.src = fb;
+            } else {
+                imgEl.classList.add('opacity-0');
+            }
+        }
         function updateChecklistGlobalProgress() {
             const officialCards = CHECKLIST_FOLDERS.filter(f => !f.isBonus).flatMap(getChecklistFolderCards);
             const total = officialCards.length || 342, validCodes = new Set(officialCards.map(c => c.code));
@@ -1874,8 +1919,13 @@
         }
         function openChecklistModal() {
             appState.newsSeen.checklistSeenVersion = CHECKLIST_NEWS_VERSION; saveNewsSeen(); updateAllNewsBadges(); updateChecklistGlobalProgress();
-            if (supabaseClient && appState.currentUser?.discordId) syncChecklistFromSupabase().then(renderChecklistModal);
-            renderChecklistModal(); openModal('checklist-modal');
+            openModal('checklist-modal');
+            renderChecklistModal();
+            if (supabaseClient && appState.currentUser?.discordId) {
+                syncChecklistFromSupabase().then(() => {
+                    if (!document.getElementById('checklist-modal')?.classList.contains('hidden')) renderChecklistModal();
+                });
+            }
         }
         function setChecklistTab(tab) { appState.checklistCurrentTab = tab; appState.checklistActiveFolder = null; renderChecklistModal(); }
         function setChecklistFolder(code) { appState.checklistActiveFolder = code || null; renderChecklistModal(); }
@@ -1883,12 +1933,6 @@
         function setChecklistCategoryFilter(category) {
             const nextCat = category || 'all';
             appState.checklistCategoryFilter = nextCat;
-        function setChecklistTab(tab) {
-            appState.checklistCurrentTab = tab || 'all';
-            appState.checklistCategoryFilter = tab === 'all' ? 'all' : (tab || 'all');
-            appState.checklistActiveFolder = null;
-            renderChecklistModal();
-        }
             appState.checklistCurrentTab = nextCat;
             appState.checklistActiveFolder = null;
             renderChecklistModal();
@@ -1934,10 +1978,7 @@
                     const allCards = getChecklistFolderCards(f);
                     const ownedInFolder = allCards.filter(c => ownedSet.has(c.code)).length;
                     const missingInFolder = allCards.length - ownedInFolder;
-                    const matchingCards = currentFilter === 'owned'
-                        ? allCards.filter(c => ownedSet.has(c.code))
-                        : (currentFilter === 'missing' ? allCards.filter(c => !ownedSet.has(c.code)) : allCards);
-                    return { folder: f, allCards, ownedInFolder, missingInFolder, matchingCards };
+                    return { folder: f, allCards, ownedInFolder, missingInFolder };
                 }).filter(entry => {
                     if (currentFilter === 'owned') return entry.ownedInFolder > 0;
                     if (currentFilter === 'missing') return entry.missingInFolder > 0;
@@ -1948,7 +1989,7 @@
                     ? 'Aucune carte possédée dans cet onglet.'
                     : (currentFilter === 'missing' ? 'Aucune carte manquante dans cet onglet (100% complet) !' : 'Aucune rareté correspondante.');
 
-                content.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${folderEntries.length ? folderEntries.map(({ folder: f, allCards, ownedInFolder, missingInFolder, matchingCards }) => {
+                content.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${folderEntries.length ? folderEntries.map(({ folder: f, allCards, ownedInFolder, missingInFolder }) => {
                     const imgSrc = `checklist/${encodeURIComponent(f.prefix)}.jpg`, fallbackSrc = `https://placehold.co/120x150/0C1E24/FFD43B?text=${encodeURIComponent(f.code)}`;
                     const metaText = f.ex ? `${f.count} ${f.count > 1 ? 'cartes' : 'carte'} • ${f.ex}` : `${f.count} cartes`;
                     const filterCounterText = currentFilter === 'owned'
@@ -1992,9 +2033,10 @@
                     const isLandscape = c.formatClass === 'cl-ratio-ticket-landscape' || c.formatClass === 'cl-ratio-landscape';
                     const cardColClass = isLandscape ? 'col-span-2 sm:col-span-2 md:col-span-2' : '';
                     return `<div class="${cardColClass} rounded-xl bg-dbz-dark border ${isOwned ? 'border-emerald-400 shadow-emerald-500/20 shadow-md' : 'border-dbz-border'} overflow-hidden flex flex-col justify-between">
-                        <div onclick="openChecklistCardFlipModal('${escapeHtml(c.code)}')" class="relative ${c.formatClass || 'cl-ratio-standard'} w-full cursor-pointer overflow-hidden bg-black/40">
-                            <img src="${c.frontImg}" alt="${escapeHtml(c.code)}" data-candidates="${escapeHtml(JSON.stringify(c.frontCandidates || []))}" data-idx="0" data-fb2="${c.placeholderFrontImg}" onerror="const list=JSON.parse(this.dataset.candidates||'[]');const next=(Number(this.dataset.idx)||0)+1;if(next<list.length){this.dataset.idx=String(next);this.src=list[next];}else if(this.src!==this.dataset.fb2){this.src=this.dataset.fb2;}" loading="lazy" class="w-full h-full object-cover">
-                            <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/85 text-dbz-gold text-[9px] font-phantom font-black">${escapeHtml(c.rarity)}</span>
+                        <div onclick="openChecklistCardFlipModal('${escapeHtml(c.code)}')" class="relative ${c.formatClass || 'cl-ratio-standard'} w-full cursor-pointer overflow-hidden cl-thumb-placeholder">
+                            <span class="pointer-events-none absolute inset-0 flex items-center justify-center font-phantom font-black text-xs text-dbz-gold/45 tracking-wider">${escapeHtml(c.code)}</span>
+                            <img src="${c.frontImg}" alt="${escapeHtml(c.code)}" data-cl-code="${escapeHtml(c.code)}" data-cl-idx="0" data-cl-fallback="${escapeHtml(c.placeholderFrontImg)}" onerror="handleChecklistImgError(this, 'front')" loading="eager" decoding="async" class="relative z-[1] w-full h-full object-cover">
+                            <span class="z-[2] absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/85 text-dbz-gold text-[9px] font-phantom font-black">${escapeHtml(c.rarity)}</span>
                         </div>
                         <div class="p-2 space-y-1.5"><div class="text-[11px] font-bold text-white truncate">${escapeHtml(c.code)}</div><button type="button" onclick="toggleOwnedCardCode('${escapeHtml(c.code)}')" class="w-full py-1 rounded-lg text-[10px] font-bold border ${isOwned ? 'bg-emerald-600 text-white border-emerald-300' : 'bg-dbz-card text-gray-300 border-dbz-border'}">${isOwned ? 'Possédée' : 'Marquer'}</button></div>
                     </div>`;
@@ -2046,7 +2088,8 @@
             ctx: null,
             revealImg: null,
             lastSampleTime: 0,
-            lastSoundTime: 0
+            lastSoundTime: 0,
+            lastPctValue: 0
         };
 
         function playSgWaterScratchSound(intensity = 1) {
@@ -2091,7 +2134,6 @@
                 noise.start(now);
                 noise.stop(now + duration);
 
-                // Petit tintement brillant (shimmer) pour la surbrillance
                 const osc = audioCtx.createOscillator();
                 const oscGain = audioCtx.createGain();
                 osc.type = 'sine';
@@ -2157,19 +2199,23 @@
             sgWaterState.card = isSg ? card : null;
             sgWaterState.isDrawing = false;
             sgWaterState.revealImg = null;
+            sgWaterState.lastPctValue = 0;
 
             controls.classList.toggle('hidden', !isSg);
-            canvas.classList.toggle('hidden', !isSg);
+            canvas.classList.add('hidden');
             if (pctEl) pctEl.textContent = '0%';
             updateSgShineOverlay(null, null, false);
 
-            if (!isSg) return;
+            if (!isSg) {
+                const ctx = canvas.getContext('2d');
+                if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+                return;
+            }
 
             const ctx = canvas.getContext('2d', { willReadFrequently: true });
             sgWaterState.ctx = ctx;
+            if (ctx && canvas.width && canvas.height) ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // Boulette corrigée : on place SGxx.png (sec) sur le canvas au-dessus de SGxxN.png (mouillé)
-            // afin que la carte apparaisse sèche à l'ouverture et se mouille quand on frotte.
             const revealSources = [
                 ...(card.frontCandidates || []),
                 card.frontImg,
@@ -2177,10 +2223,12 @@
                 `https://placehold.co/360x500/0C1E24/FFD43B?text=${encodeURIComponent(card.code + '+DRY')}`
             ].filter(Boolean);
 
+            const targetCode = card.code;
             loadSgImageWithFallback(revealSources, (img) => {
-                if (!sgWaterState.active || sgWaterState.card?.code !== card.code) return;
+                if (!sgWaterState.active || sgWaterState.card?.code !== targetCode) return;
                 sgWaterState.revealImg = img;
                 resetSgWaterReveal();
+                if (!appState.checklistFlipped) canvas.classList.remove('hidden');
             });
         }
 
@@ -2210,6 +2258,7 @@
                 ctx.fillRect(0, 0, w, h);
             }
 
+            sgWaterState.lastPctValue = 0;
             if (pctEl) pctEl.textContent = '0%';
         }
 
@@ -2223,13 +2272,14 @@
                 const data = sgWaterState.ctx.getImageData(0, 0, width, height).data;
                 let transparentPixels = 0;
                 let sampled = 0;
-                // Échantillonnage rapide (1 pixel sur 16) pour garder une fluidité tactile
                 for (let i = 3; i < data.length; i += 64) {
                     sampled++;
                     if (data[i] < 40) transparentPixels++;
                 }
-                const pct = sampled ? Math.min(100, Math.round((transparentPixels / sampled) * 100)) : 0;
-                pctEl.textContent = `${pct}%`;
+                const rawPct = sampled ? Math.min(100, Math.round((transparentPixels / sampled) * 100)) : 0;
+                const stablePct = Math.max(sgWaterState.lastPctValue, rawPct);
+                sgWaterState.lastPctValue = stablePct;
+                pctEl.textContent = `${stablePct}%`;
             } catch (_) {}
         }
 
@@ -2261,7 +2311,7 @@
             playSgWaterScratchSound(1.05);
 
             const now = Date.now();
-            if (now - sgWaterState.lastSampleTime > 120) {
+            if (now - sgWaterState.lastSampleTime > 200) {
                 sgWaterState.lastSampleTime = now;
                 computeSgRevealedPercentage();
             }
@@ -2298,6 +2348,16 @@
             canvas.addEventListener('pointercancel', endScratch);
         }
 
+        function preloadChecklistNeighbor(code, delta) {
+            const { pool, idx } = getChecklistFlipNeighbors(code);
+            if (!pool.length || idx < 0) return;
+            const neighbor = pool[(idx + delta + pool.length) % pool.length];
+            if (!neighbor?.frontImg) return;
+            const img = new Image();
+            img.decoding = 'async';
+            img.src = neighbor.rarity === 'SG' && neighbor.wetRevealImg ? neighbor.wetRevealImg : neighbor.frontImg;
+        }
+
         function openChecklistCardFlipModal(code) {
             const card = getAllChecklistCards().find(c => c.code === code); if (!card) return;
             appState.checklistActiveCardCode = code; appState.checklistFlipped = false;
@@ -2309,31 +2369,57 @@
                 else if (card.formatClass === 'cl-ratio-ticket-portrait') flipContainer.classList.add('max-w-[200px]');
                 else flipContainer.classList.add('max-w-[280px]');
             }
-            document.getElementById('cl-flip-inner')?.classList.remove('card-flipped'); document.getElementById('cl-flip-btn-text').textContent = 'Retourner (Verso)';
+            const flipInner = document.getElementById('cl-flip-inner');
+            if (flipInner) { flipInner.style.transition = ''; flipInner.style.transform = ''; flipInner.classList.remove('card-flipped'); }
+            document.getElementById('cl-flip-btn-text').textContent = 'Retourner (Verso)';
             document.getElementById('cl-flip-badge').textContent = card.rarity; document.getElementById('cl-flip-title').textContent = card.code; document.getElementById('cl-flip-subtitle').textContent = card.name;
             const frontEl = document.getElementById('cl-flip-img-front'), backEl = document.getElementById('cl-flip-img-back');
-            const bindMultiFormat = (el, candidates, placeholder) => {
+            const bindMultiFormat = (el, cardObj, kind) => {
                 if (!el) return;
-                const list = Array.isArray(candidates) && candidates.length ? candidates : [placeholder];
-                let idx = 0;
-                el.onerror = () => {
-                    idx++;
-                    if (idx < list.length) el.src = list[idx];
-                    else if (el.src !== placeholder) el.src = placeholder;
-                };
-                el.src = list[0];
+                const list = (kind === 'back' ? cardObj.backCandidates : cardObj.frontCandidates) || [];
+                const placeholder = kind === 'back' ? cardObj.placeholderBackImg : cardObj.placeholderFrontImg;
+                el.dataset.clCode = cardObj.code;
+                el.dataset.clIdx = '0';
+                el.dataset.clFallback = placeholder;
+                delete el.dataset.clDone;
+                el.classList.remove('opacity-0');
+                el.onerror = () => handleChecklistImgError(el, kind);
+                el.src = list[0] || placeholder;
             };
             const isSg = card.rarity === 'SG';
-            const sgFrontCandidates = isSg && card.wetCandidates?.length ? card.wetCandidates : card.frontCandidates;
-            bindMultiFormat(frontEl, sgFrontCandidates, card.placeholderFrontImg);
-            bindMultiFormat(backEl, card.backCandidates, card.placeholderBackImg);
+            const sgFrontCard = isSg && card.wetCandidates?.length
+                ? { ...card, frontCandidates: card.wetCandidates }
+                : card;
+            bindMultiFormat(frontEl, sgFrontCard, 'front');
+            bindMultiFormat(backEl, card, 'back');
             bindSgWaterEvents();
+            bindChecklistFlipSwipe();
             updateChecklistFlipModalButton();
             openModal('checklist-card-flip-modal');
             requestAnimationFrame(() => initSgWaterReveal(card));
+            preloadChecklistNeighbor(code, 1);
+            preloadChecklistNeighbor(code, -1);
         }
+        let clFlipTransitionTimer = null;
         function toggleChecklistCardFlip() {
-            appState.checklistFlipped = !appState.checklistFlipped; document.getElementById('cl-flip-inner')?.classList.toggle('card-flipped', appState.checklistFlipped);
+            appState.checklistFlipped = !appState.checklistFlipped;
+            const inner = document.getElementById('cl-flip-inner');
+            inner?.classList.toggle('card-flipped', appState.checklistFlipped);
+            const canvas = document.getElementById('cl-sg-water-canvas');
+            const shine = document.getElementById('cl-sg-shine-overlay');
+            if (clFlipTransitionTimer) clearTimeout(clFlipTransitionTimer);
+            if (sgWaterState.active && canvas) {
+                if (appState.checklistFlipped) {
+                    canvas.classList.add('hidden');
+                    if (shine) shine.style.opacity = '0';
+                } else {
+                    clFlipTransitionTimer = setTimeout(() => {
+                        if (!appState.checklistFlipped && sgWaterState.active && sgWaterState.revealImg) {
+                            canvas.classList.remove('hidden');
+                        }
+                    }, 340);
+                }
+            }
             const lbl = document.getElementById('cl-flip-btn-text'); if (lbl) lbl.textContent = appState.checklistFlipped ? 'Retourner (Recto)' : 'Retourner (Verso)';
         }
         function toggleOwnedFromFlipModal() { const code = appState.checklistActiveCardCode; if (code) toggleOwnedCardCode(code); }
@@ -2412,12 +2498,6 @@
             container.addEventListener('pointerup', finishSwipe);
             container.addEventListener('pointercancel', finishSwipe);
         }
-
-        const _origOpenChecklistCardFlipModal = openChecklistCardFlipModal;
-        openChecklistCardFlipModal = function(code) {
-            _origOpenChecklistCardFlipModal(code);
-            bindChecklistFlipSwipe();
-        };
 
         function handleSmartBack() {
             const modals = ['image-lightbox-modal','trade-proof-modal','confirm-delete-modal','checklist-card-flip-modal','rename-shop-modal','dm-modal','trade-create-modal','trade-room-modal','trade-hub-modal','card-detail-modal','add-card-modal','settings-modal','admin-panel-modal','checklist-modal','discord-login-modal'];
