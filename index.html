@@ -1138,43 +1138,35 @@
 
         // === DISCORD AUTH ===
         function startDiscordOAuth() {
-            const clientId = String(appState.discordClientId || '').trim();
-            if (!/^\d{15,22}$/.test(clientId)) return showToast("Client ID Discord OAuth2 invalide.", "error");
-            const oauthState = `${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
-            try { sessionStorage.setItem('dbz_discord_oauth_state', oauthState); } catch (_) {}
-            const targetRedirectUri = (appState.discordRedirectUri || '').trim() || (window.location.origin + window.location.pathname);
-            window.location.href = `https://discord.com/api/oauth2/authorize?client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(targetRedirectUri)}&response_type=token&scope=identify&state=${encodeURIComponent(oauthState)}&prompt=none`;
+            if (!supabaseClient) return showToast("Supabase n'est pas configuré.", "error");
+            supabaseClient.auth.signInWithOAuth({
+                provider: 'discord',
+                options: { redirectTo: window.location.origin + window.location.pathname, scopes: 'identify' }
+            }).then(({ error }) => { if (error) showToast("Connexion Discord impossible.", "error"); });
         }
+        // Lit la session Supabase (connexion Discord) et met à jour l'utilisateur local
         async function handleDiscordOAuthCallback() {
-            const hash = window.location.hash;
-            if (!hash || !hash.includes('access_token=')) return;
-            const params = new URLSearchParams(hash.substring(1));
-            const accessToken = params.get('access_token');
-            const returnedState = params.get('state');
-            let expectedState = '';
-            try { expectedState = sessionStorage.getItem('dbz_discord_oauth_state') || ''; sessionStorage.removeItem('dbz_discord_oauth_state'); } catch (_) {}
-            if (!accessToken) return;
-            if (expectedState && returnedState !== expectedState) {
-                history.replaceState(null, null, window.location.pathname + window.location.search);
-                return showToast("Session OAuth2 expirée ou invalide (state).", "error");
-            }
-            history.replaceState(null, null, window.location.pathname + window.location.search);
-            try {
-                const res = await fetch('https://discord.com/api/users/@me', { headers: { Authorization: `Bearer ${accessToken}` } });
-                if (!res.ok) throw new Error();
-                const user = await res.json();
-                const username = user.global_name || user.username;
-                const avatarUrl = user.avatar ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${String(user.avatar).startsWith('a_') ? 'gif' : 'png'}?size=128` : null;
-                let existingShop = appState.shops.find(s => String(s.sellerDiscordId) === String(user.id));
-                if (!existingShop) {
-                    existingShop = { id: 'shop_dc_' + user.id, sellerDiscord: username, sellerDiscordId: String(user.id), avatarUrl, shopName: `Boutique de ${username}`, avatarColor: 'from-orange-500 to-amber-500', totalSales: 0, joinedAt: Date.now() };
-                    appState.shops.unshift(existingShop);
-                } else { existingShop.sellerDiscord = username; existingShop.avatarUrl = avatarUrl || existingShop.avatarUrl; }
-                appState.currentUser = { shopId: existingShop.id, discordName: existingShop.sellerDiscord, discordId: existingShop.sellerDiscordId, avatarUrl: existingShop.avatarUrl, shopName: existingShop.shopName };
-                savePersistentState(); await upsertShopInSupabase(existingShop); updateAuthUI(); navigateTo('shop', existingShop.id);
-            } catch (_) { showToast("Erreur récupération profil Discord.", "error"); }
+            if (!supabaseClient) return;
+            let user = null;
+            try { const { data } = await supabaseClient.auth.getSession(); user = data?.session?.user || null; } catch (_) { return; }
+            if (!user) return;
+            const meta = user.user_metadata || {};
+            const discordId = String(meta.provider_id || meta.sub || '');
+            if (!discordId) return;
+            // Déjà connecté avec ce compte dans ce navigateur : rien à refaire
+            if (appState.currentUser && String(appState.currentUser.discordId) === discordId) return;
+            const username = meta.full_name || meta.name || meta.custom_claims?.global_name || meta.preferred_username || 'Discord';
+            const avatarUrl = meta.avatar_url || null;
+            let existingShop = appState.shops.find(s => String(s.sellerDiscordId) === discordId);
+            if (!existingShop) {
+                existingShop = { id: 'shop_dc_' + discordId, sellerDiscord: username, sellerDiscordId: discordId, avatarUrl, shopName: `Boutique de ${username}`, avatarColor: 'from-orange-500 to-amber-500', totalSales: 0, joinedAt: Date.now() };
+                appState.shops.unshift(existingShop);
+            } else { existingShop.sellerDiscord = username; existingShop.avatarUrl = avatarUrl || existingShop.avatarUrl; }
+            appState.currentUser = { shopId: existingShop.id, discordName: existingShop.sellerDiscord, discordId: existingShop.sellerDiscordId, avatarUrl: existingShop.avatarUrl, shopName: existingShop.shopName };
+            savePersistentState(); await upsertShopInSupabase(existingShop); updateAuthUI(); navigateTo('shop', existingShop.id);
         }
         function logoutDiscord() {
+            try { supabaseClient?.auth.signOut(); } catch (_) {}
             appState.currentUser = null; isAdminUnlocked = false; savePersistentState(); updateAuthUI();
             if (appState.selectedShopId) renderShopDetail(appState.selectedShopId);
             showToast('Déconnecté de Discord.', 'info');
