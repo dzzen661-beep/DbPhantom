@@ -1827,19 +1827,20 @@
                 ]) : [];
                 const placeholderFront = `https://placehold.co/300x420/0C1E24/FFD43B?text=${encodeURIComponent(displayCode)}`;
                 const placeholderBack = `https://placehold.co/300x420/061114/18F2B2?text=${encodeURIComponent(displayCode)}`;
-                const initialFrontCandidates = isSg && dryCandidates.length ? dryCandidates : frontCandidates;
+                const sgFrontCandidates = isSg && dryCandidates.length ? dryCandidates : frontCandidates;
+                const sgWetCandidates = isSg ? wetCandidates : [];
                 list.push({
                     code: displayCode,
                     name: `${folder.name} #${isAr ? String(i).padStart(2, '0') : num}`,
                     rarity: folder.code,
                     formatClass,
-                    frontImg: initialFrontCandidates[0],
-                    fallbackFrontImg: initialFrontCandidates[1] || placeholderFront,
-                    frontCandidates: initialFrontCandidates,
+                    frontImg: sgFrontCandidates[0],
+                    fallbackFrontImg: sgFrontCandidates[1] || placeholderFront,
+                    frontCandidates: sgFrontCandidates,
                     placeholderFrontImg: placeholderFront,
-                    wetRevealImg: wetCandidates[0] || null,
-                    fallbackWetRevealImg: wetCandidates[1] || null,
-                    wetCandidates,
+                    wetRevealImg: sgWetCandidates[0] || null,
+                    fallbackWetRevealImg: sgWetCandidates[1] || null,
+                    wetCandidates: sgWetCandidates,
                     backImg: backCandidates[0],
                     fallbackBackImg: backCandidates[1] || placeholderBack,
                     backCandidates,
@@ -2053,12 +2054,12 @@
             const ctx = canvas.getContext('2d', { willReadFrequently: true });
             sgWaterState.ctx = ctx;
 
-            // Charge le visuel "sec" (SGxx.png) sur le canvas au-dessus de "mouillé" (SGxxN.png)
+            // Charge le visuel "mouillé" (SGxxN.png) sur le canvas au-dessus de "sec" (SGxx.png)
             const revealSources = [
                 ...(card.wetCandidates || []),
                 card.wetRevealImg,
                 card.fallbackWetRevealImg,
-                `https://placehold.co/360x500/E2E8F0/0F172A?text=${encodeURIComponent(card.code + '+SEC')}`
+                `https://placehold.co/360x500/0EA5E9/FFFFFF?text=${encodeURIComponent(card.code + '+WET')}`
             ].filter(Boolean);
 
             loadSgImageWithFallback(revealSources, (img) => {
