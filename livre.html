@@ -8,25 +8,10 @@
     html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
     #livre { position: relative; width: 100%; height: 100%; min-height: 320px; cursor: pointer; touch-action: none; }
     #livre canvas { display: block; width: 100%; height: 100%; }
-    #panneau-upload { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px max(16px, env(safe-area-inset-left, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(255,255,255,0.94); color: #000; font: 13px -apple-system, BlinkMacSystemFont, sans-serif; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; z-index: 5; }
-    #panneau-upload label { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    #panneau-upload input { max-width: 100%; }
-    #panneau-upload p { grid-column: 1 / -1; margin: 2px 0 0; color: #555; font-size: 12px; }
-    @media (prefers-color-scheme: dark) { #panneau-upload { background: rgba(20,20,20,0.94); color: #fff; } #panneau-upload p { color: #aaa; } }
   </style>
 </head>
 <body>
   <div id="livre"></div>
-
-  <!-- Panneau d'envoi d'images : visible seulement avec #upload dans l'adresse -->
-  <div id="panneau-upload" hidden>
-    <label>Face <input type="file" accept="image/*" data-cle="front"></label>
-    <label>Dos <input type="file" accept="image/*" data-cle="back"></label>
-    <label>Gauche <input type="file" accept="image/*" data-cle="left"></label>
-    <label>Droite <input type="file" accept="image/*" data-cle="right"></label>
-    <label>Texture noire (face et dos) <input type="file" accept="image/*" data-cle="texture"></label>
-    <p>Images non sauvegardées : à renvoyer après un rechargement.</p>
-  </div>
 
   <script type="importmap">
     {
@@ -220,8 +205,6 @@
 
     /* Grain papier/carton noir et blanc, mélangé à 50 % sur l'image (face et dos seulement). */
     const INTENSITE_GRAIN = 0.5;
-    let motifTexture = null;   // texture envoyée : remplace les zones noires de la face et du dos
-    const originaux = {};      // images d'origine de la face et du dos (avant finition)
     function ajouterGrain(tex) {
       if (!tex || !tex.image) return tex;
       const img = tex.image;
@@ -239,17 +222,13 @@
         for (let x = 0; x < w; x++) {
           const i4 = (y * w + x) * 4;
           let r = p[i4], g = p[i4 + 1], b = p[i4 + 2];
-          if (!motifTexture && (r + g + b) / 3 < 70) {
+          if ((r + g + b) / 3 < 70) {
             // Tissu croisé (sergé) : fils diagonaux croisés, très léger relief et grain
             const P = 6;
             const fil = (x + y) % P < P / 2 ? 1.0 : 0.72;
             const trame = ((x - y + 4 * P) % P) < P / 2 ? 1.0 : 0.9;
             const f = fil * trame * (1 + (Math.random() - 0.5) * 0.08);
             r = 24 * f; g = 24 * f; b = 24 * f;
-          }
-          if (motifTexture && (r + g + b) / 3 < 70) {
-            const k = ((y % motifTexture.h) * motifTexture.w + (x % motifTexture.w)) * 4;
-            r = motifTexture.d[k]; g = motifTexture.d[k + 1]; b = motifTexture.d[k + 2];
           }
           const diag = (x / w) * 0.6 + (y / h) * 0.4;
           const reflet = 1 + 0.2 * Math.exp(-Math.pow((diag - 0.35) * 6, 2));
@@ -274,8 +253,6 @@
         chargerPremiere(livre.gauche),
         chargerPremiere(livre.droite)
       ]);
-      originaux.front = front;
-      originaux.back = back;
       textures.front = ajouterGrain(front);
       textures.back = ajouterGrain(back);
       textures.left = left;
@@ -680,45 +657,6 @@
       controls.update();
       renderer.render(scene, camera);
     })();
-
-    /* ----- Envoi d'images depuis le téléphone (adresse avec #upload) ----- */
-    function appliquerImageLocale(cle, fichier) {
-      const url = URL.createObjectURL(fichier);
-      texLoader.load(url, (tex) => {
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-        if (cle === "texture") {
-          const c = document.createElement("canvas");
-          c.width = tex.image.width;
-          c.height = tex.image.height;
-          const cx = c.getContext("2d");
-          cx.drawImage(tex.image, 0, 0);
-          const dd = cx.getImageData(0, 0, c.width, c.height);
-          motifTexture = { d: dd.data, w: c.width, h: c.height };
-          if (originaux.front) textures.front = ajouterGrain(originaux.front);
-          if (originaux.back) textures.back = ajouterGrain(originaux.back);
-        } else if (cle === "front" || cle === "back") {
-          originaux[cle] = tex;
-          textures[cle] = ajouterGrain(tex);
-        } else {
-          textures[cle] = tex;
-        }
-        rebuildBook();
-      });
-    }
-
-    const panneauUpload = document.getElementById("panneau-upload");
-    function majPanneau() {
-      panneauUpload.hidden = location.hash !== "#upload";
-    }
-    window.addEventListener("hashchange", majPanneau);
-    majPanneau();
-    panneauUpload.querySelectorAll("input[type=file]").forEach((input) => {
-      input.addEventListener("change", () => {
-        const fichier = input.files && input.files[0];
-        if (fichier) appliquerImageLocale(input.dataset.cle, fichier);
-      });
-    });
 
     rebuildBook();
     chargerLivre(indexLivre);
