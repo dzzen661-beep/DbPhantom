@@ -1819,20 +1819,27 @@
                     `checklist/SG/${code}_2`,
                     `checklist/${code}_2`
                 ]) : [];
+                const dryOverlayCandidates = isSg ? buildCandidates([
+                    `checklist/SG/SG${sgNum}`,
+                    `checklist/SG${sgNum}`,
+                    `checklist/SG/${code}`,
+                    `checklist/${code}`
+                ]) : [];
                 const placeholderFront = `https://placehold.co/300x420/0C1E24/FFD43B?text=${encodeURIComponent(displayCode)}`;
                 const placeholderBack = `https://placehold.co/300x420/061114/18F2B2?text=${encodeURIComponent(displayCode)}`;
+                const initialFrontCandidates = isSg && wetCandidates.length ? wetCandidates : frontCandidates;
                 list.push({
                     code: displayCode,
                     name: `${folder.name} #${isAr ? String(i).padStart(2, '0') : num}`,
                     rarity: folder.code,
                     formatClass,
-                    frontImg: frontCandidates[0],
-                    fallbackFrontImg: frontCandidates[1] || placeholderFront,
-                    frontCandidates,
+                    frontImg: initialFrontCandidates[0],
+                    fallbackFrontImg: initialFrontCandidates[1] || placeholderFront,
+                    frontCandidates: initialFrontCandidates,
                     placeholderFrontImg: placeholderFront,
-                    wetRevealImg: wetCandidates[0] || null,
-                    fallbackWetRevealImg: wetCandidates[1] || null,
-                    wetCandidates,
+                    wetRevealImg: dryOverlayCandidates[0] || null,
+                    fallbackWetRevealImg: dryOverlayCandidates[1] || null,
+                    wetCandidates: dryOverlayCandidates,
                     backImg: backCandidates[0],
                     fallbackBackImg: backCandidates[1] || placeholderBack,
                     backCandidates,
@@ -2046,12 +2053,12 @@
             const ctx = canvas.getContext('2d', { willReadFrequently: true });
             sgWaterState.ctx = ctx;
 
-            // Charge le visuel "après eau" (ex: SG01N.png -> SG001_2.png -> placeholder)
+            // Charge le visuel "sec" (SGxx.png) sur le canvas au-dessus de "mouillé" (SGxxN.png)
             const revealSources = [
                 ...(card.wetCandidates || []),
                 card.wetRevealImg,
                 card.fallbackWetRevealImg,
-                `https://placehold.co/360x500/072936/38BDF8?text=${encodeURIComponent(card.code + '+EAU')}`
+                `https://placehold.co/360x500/E2E8F0/0F172A?text=${encodeURIComponent(card.code + '+SEC')}`
             ].filter(Boolean);
 
             loadSgImageWithFallback(revealSources, (img) => {
