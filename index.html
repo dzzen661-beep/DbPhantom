@@ -1811,7 +1811,9 @@
                     : [`checklist/${folder.prefix}/${code}`, `checklist/${code}`, `checklist/${folder.prefix}/${shortCode}`, `checklist/${shortCode}`];
                 const backBases = isAr
                     ? [`checklist/AR/${shortCode}_2`, `checklist/${shortCode}_2`, `checklist/AR/${code}_2`, `checklist/${code}_2`]
-                    : [`checklist/${folder.prefix}/${code}_2`, `checklist/${code}_2`, `checklist/${folder.prefix}/${shortCode}_2`, `checklist/${shortCode}_2`];
+                    : (folder.code === 'FR'
+                        ? [`checklist/FR/BACK`, `checklist/BACK`, `checklist/FR/${code}_2`, `checklist/${code}_2`, `checklist/FR/${shortCode}_2`, `checklist/${shortCode}_2`]
+                        : [`checklist/${folder.prefix}/${code}_2`, `checklist/${code}_2`, `checklist/${folder.prefix}/${shortCode}_2`, `checklist/${shortCode}_2`]);
                 const frontCandidates = buildCandidates(frontBases);
                 const backCandidates = buildCandidates(backBases);
                 const dryCandidates = isSg ? buildCandidates([
