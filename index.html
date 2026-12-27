@@ -1296,7 +1296,7 @@
             ctx.strokeStyle = '#1B5E5A'; ctx.lineWidth = 2; ctx.strokeRect(36, 138, 430, 66); ctx.strokeRect(494, 138, 430, 66);
             ctx.fillStyle = '#18F2B2'; ctx.font = 'bold 13px sans-serif'; ctx.fillText(`SIGNATURE @${t.proposerName || 'Proposeur'}`, 52, 162);
             ctx.fillStyle = t.proposerSignedAt ? '#34D399' : '#FBBF24'; ctx.fillText(t.proposerSignedAt ? `Signé le ${t.proposerSignedAt}` : 'En attente de signature', 52, 188);
-            ctx.fillStyle = '#FFD43B'; ctx.fillText(`SIGNATURE @${t.targetName || 'Destinataire'}`, 510, 162);
+            ctx.fillStyle = '#FFD43B'; ctx.font = 'bold 13px sans-serif'; ctx.fillText(`SIGNATURE @${t.targetName || 'Destinataire'}`, 510, 162);
             ctx.fillStyle = t.targetSignedAt ? '#34D399' : '#FBBF24'; ctx.fillText(t.targetSignedAt ? `Signé le ${t.targetSignedAt}` : 'En attente de signature', 510, 188);
             ctx.fillStyle = '#09171B'; ctx.fillRect(36, 224, 430, 270); ctx.fillRect(494, 224, 430, 270);
             ctx.strokeStyle = '#18F2B2'; ctx.strokeRect(36, 224, 430, 270); ctx.strokeStyle = '#FFD43B'; ctx.strokeRect(494, 224, 430, 270);
@@ -2054,12 +2054,13 @@
             const ctx = canvas.getContext('2d', { willReadFrequently: true });
             sgWaterState.ctx = ctx;
 
-            // Charge le visuel "mouillé" (SGxxN.png) sur le canvas au-dessus de "sec" (SGxx.png)
+            // Boulette corrigée : on place SGxx.png (sec) sur le canvas au-dessus de SGxxN.png (mouillé)
+            // afin que la carte apparaisse sèche à l'ouverture et se mouille quand on frotte.
             const revealSources = [
-                ...(card.wetCandidates || []),
-                card.wetRevealImg,
-                card.fallbackWetRevealImg,
-                `https://placehold.co/360x500/0EA5E9/FFFFFF?text=${encodeURIComponent(card.code + '+WET')}`
+                ...(card.frontCandidates || []),
+                card.frontImg,
+                card.fallbackFrontImg,
+                `https://placehold.co/360x500/0C1E24/FFD43B?text=${encodeURIComponent(card.code + '+DRY')}`
             ].filter(Boolean);
 
             loadSgImageWithFallback(revealSources, (img) => {
@@ -2086,7 +2087,6 @@
             ctx.clearRect(0, 0, w, h);
 
             if (sgWaterState.revealImg) {
-                // Dessine le visuel "après eau" sur le canvas, puis on le gomme pour révéler l'image "avant" dessous
                 ctx.drawImage(sgWaterState.revealImg, 0, 0, w, h);
             } else {
                 const grad = ctx.createLinearGradient(0, 0, w, h);
@@ -2205,7 +2205,9 @@
                 };
                 el.src = list[0];
             };
-            bindMultiFormat(frontEl, card.frontCandidates, card.placeholderFrontImg);
+            const isSg = card.rarity === 'SG';
+            const sgFrontCandidates = isSg && card.wetCandidates?.length ? card.wetCandidates : card.frontCandidates;
+            bindMultiFormat(frontEl, sgFrontCandidates, card.placeholderFrontImg);
             bindMultiFormat(backEl, card.backCandidates, card.placeholderBackImg);
             bindSgWaterEvents();
             updateChecklistFlipModalButton();
