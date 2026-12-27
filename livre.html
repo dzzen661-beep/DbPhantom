@@ -176,34 +176,6 @@
       });
     }
 
-    /**
-     * Crée la texture du dos : l'image commune, avec le numéro de série du tome.
-     * L'ancien numéro (zone du bas, fond noir) est effacé puis le nouveau est écrit en doré.
-     */
-    function creerDosAvecNumero(image, numero) {
-      const canvas = document.createElement("canvas");
-      canvas.width = image.width;
-      canvas.height = image.height;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(image, 0, 0);
-
-      const y = canvas.height * 0.87;
-      const h = canvas.height * 0.1;
-      ctx.fillStyle = "#0b0b0b";
-      ctx.fillRect(canvas.width * 0.3, y, canvas.width * 0.4, h);
-
-      ctx.fillStyle = "#d4a52b";
-      ctx.font = `${Math.round(canvas.height * 0.04)}px Georgia, serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(numero, canvas.width / 2, y + h / 2);
-
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-      return tex;
-    }
-
     /* Grain papier/carton noir et blanc, mélangé à 50 % sur l'image (face et dos seulement). */
     const INTENSITE_GRAIN = 0.5;
     function ajouterGrain(tex) {
