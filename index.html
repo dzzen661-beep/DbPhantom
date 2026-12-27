@@ -1012,24 +1012,26 @@
             if (!supabaseClient || !shop?.id) return;
             broadcastFastEvent('shop_upsert', shop);
             try {
-                await supabaseClient.from('shops').upsert({
+                const { error: errShop } = await supabaseClient.from('shops').upsert({
                     id: shop.id, seller_discord: shop.sellerDiscord, seller_discord_id: shop.sellerDiscordId || '',
                     avatar_url: shop.avatarUrl || null, shop_name: shop.shopName, avatar_color: shop.avatarColor || 'from-orange-500 to-amber-500',
                     total_sales: Number(shop.totalSales) || 0, verified_seller: Boolean(shop.verifiedSeller),
                     hidden_shop: Boolean(shop.hiddenShop), joined_at: Number(shop.joinedAt) || Date.now()
                 });
+                if (errShop) { console.error('Supabase shops:', errShop); showToast('Boutique non enregistrée sur le serveur : ' + errShop.message, 'error'); }
             } catch (_) {}
         }
         async function upsertCardInSupabase(card) {
             if (!supabaseClient || !card?.id) return;
             broadcastFastEvent('card_upsert', card);
             try {
-                await supabaseClient.from('cards').upsert({
+                const { error: errCard } = await supabaseClient.from('cards').upsert({
                     id: card.id, shop_id: card.shopId, name: card.name, rarity: card.rarity,
                     price: Number(card.price) || 0, shipping: Number(card.shipping) || 0, stock: Number(card.stock) || 0,
                     hidden: Boolean(card.hidden), front_img: card.frontImg, back_img: card.backImg,
                     created_at: card.createdAt || new Date().toISOString()
                 });
+                if (errCard) { console.error('Supabase cards:', errCard); showToast('Carte non enregistrée sur le serveur : ' + errCard.message, 'error'); }
             } catch (_) {}
         }
         async function upsertTradeInSupabase(trade) {
