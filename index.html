@@ -277,7 +277,7 @@
     <!-- HEADER -->
     <header class="sticky top-0 z-40 bg-gradient-to-b from-dbz-card/95 to-dbz-dark/95 backdrop-blur-md border-b border-dbz-cyan/50 shadow-lg shadow-black/80">
         <div class="max-w-6xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-3">
-            <button onclick="navigateTo('home')" class="flex items-center gap-2 sm:gap-3 text-left group focus:outline-none min-w-0">
+            <button onclick="navigateTo('home')" aria-label="Accueil Dragon Ball Market" class="flex items-center gap-2 sm:gap-3 text-left group focus:outline-none min-w-0">
                 <div class="px-2 py-1 rounded-lg bg-dbz-dark/90 border border-dbz-cyan/60 text-dbz-gold font-phantom font-black text-xs leading-none shrink-0">
                     <span class="block text-[13px] tracking-tighter">幻卡</span>
                     <span class="block text-[8px] tracking-widest text-dbz-cyan hidden min-[380px]:block">PHANTOM</span>
@@ -293,7 +293,7 @@
             <div class="flex items-center gap-1.5 sm:gap-2 flex-nowrap justify-end shrink-0">
                 <div class="flex items-center gap-1 px-2 py-2 rounded-lg bg-gradient-to-b from-dbz-card to-dbz-dark border border-dbz-cyan/50 text-xs font-phantom font-bold text-dbz-cyan shadow-md">
                     <i class="fa-solid fa-palette text-dbz-gold"></i>
-                    <select id="theme-color-select" onchange="applyColorTheme(this.value)" class="bg-transparent text-xs font-phantom font-bold text-white focus:outline-none cursor-pointer pr-0.5 max-w-[78px] sm:max-w-[165px]">
+                    <select id="theme-color-select" aria-label="Choisir le thème" onchange="applyColorTheme(this.value)" class="bg-transparent text-xs font-phantom font-bold text-white focus:outline-none cursor-pointer pr-0.5 max-w-[78px] sm:max-w-[165px]">
                         <option value="radar" class="bg-dbz-dark text-white">01. Radar Vert</option>
                         <option value="ssj" class="bg-dbz-dark text-white">02. Super Saiyan</option>
                         <option value="ui" class="bg-dbz-dark text-white">03. Ultra Instinct</option>
@@ -311,11 +311,11 @@
 
                 <div id="auth-header-area"></div>
 
-                <button id="sound-toggle-btn" type="button" onclick="toggleSoundEffects()" title="Activer / Couper les bruitages" class="px-2.5 py-2 rounded-lg bg-gradient-to-b from-dbz-card to-dbz-dark border border-dbz-cyan/50 text-dbz-gold hover:border-white text-xs font-phantom font-bold flex items-center gap-1.5 transition-all shadow-md">
+                <button id="sound-toggle-btn" type="button" onclick="toggleSoundEffects()" aria-label="Activer ou couper les bruitages" title="Activer / Couper les bruitages" class="px-2.5 py-2 rounded-lg bg-gradient-to-b from-dbz-card to-dbz-dark border border-dbz-cyan/50 text-dbz-gold hover:border-white text-xs font-phantom font-bold flex items-center gap-1.5 transition-all shadow-md">
                     <i id="sound-toggle-icon" class="fa-solid fa-volume-high"></i>
                 </button>
 
-                <button id="header-admin-btn" onclick="openAdminGate()" title="Panneau Admin" class="hidden px-3 py-2 rounded-lg bg-gradient-to-b from-dbz-card to-dbz-dark border border-dbz-gold/70 text-dbz-gold hover:bg-dbz-gold hover:text-black text-xs font-phantom font-bold flex items-center gap-1.5 transition-all shadow-md">
+                <button id="header-admin-btn" onclick="openAdminGate()" aria-label="Panneau Admin" title="Panneau Admin" class="hidden px-3 py-2 rounded-lg bg-gradient-to-b from-dbz-card to-dbz-dark border border-dbz-gold/70 text-dbz-gold hover:bg-dbz-gold hover:text-black text-xs font-phantom font-bold flex items-center gap-1.5 transition-all shadow-md">
                     <i class="fa-solid fa-shield-halved"></i>
                     <span class="hidden sm:inline">ADMIN</span>
                 </button>
@@ -340,7 +340,6 @@
                         </button>
                         <button type="button" onclick="openTradeHubModal()" title="Centre d'échanges (Trading)" class="relative px-6 py-3 rounded-xl bg-gradient-to-b from-dbz-card to-dbz-dark border-2 border-dbz-orange/70 text-dbz-orange hover:border-dbz-gold hover:text-dbz-gold font-display tracking-wider uppercase text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-95 shadow-md">
                             <i class="fa-solid fa-right-left"></i><span>TRADES</span>
-                            <span id="header-trades-news-badge" class="hidden dbz-news-badge">NEWS</span>
                             <span id="trade-header-badge" class="hidden absolute -top-2 -right-2 min-w-[20px] h-[20px] px-1 rounded-full bg-dbz-orange text-white text-[10px] font-black flex items-center justify-center border border-white">0</span>
                         </button>
                         <button type="button" onclick="openChecklistModal()" title="Checklist officielle 2025 (342 cartes)" class="relative px-6 py-3 rounded-xl bg-gradient-to-b from-dbz-card to-dbz-dark border-2 border-dbz-cyan/70 text-dbz-cyan hover:border-dbz-gold hover:text-dbz-gold font-display tracking-wider uppercase text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-95 shadow-md">
@@ -435,7 +434,7 @@
         <div class="bg-dbz-card border-2 border-dbz-gold rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
             <div class="flex items-center justify-between">
                 <h3 class="font-display text-lg text-white">Renommer ma boutique</h3>
-                <button onclick="closeModal('rename-shop-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button onclick="closeModal('rename-shop-modal')" aria-label="Fermer" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <form onsubmit="handleRenameShopSubmit(event)" class="space-y-4">
                 <input id="rename-shop-input" type="text" required maxlength="50" placeholder="Nouveau nom de boutique..." class="w-full px-3.5 py-2.5 rounded-xl bg-dbz-dark border border-dbz-border text-sm text-white">
@@ -449,7 +448,7 @@
         <div class="bg-dbz-card border-2 border-dbz-border rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2.5"><i class="fa-brands fa-discord text-2xl text-dbz-discord"></i><h3 class="font-display text-lg text-white">Connexion Discord</h3></div>
-                <button onclick="closeModal('discord-login-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button onclick="closeModal('discord-login-modal')" aria-label="Fermer" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <button type="button" onclick="startDiscordOAuth()" class="w-full py-3.5 px-4 rounded-xl bg-dbz-discord hover:bg-dbz-discord/90 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg">
                 <i class="fa-brands fa-discord text-lg"></i><span>Continuer avec Discord OAuth2</span>
@@ -463,7 +462,7 @@
         <div class="bg-dbz-card border-2 border-dbz-border rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl my-auto">
             <div class="flex items-center justify-between">
                 <h3 class="font-display text-lg text-white">Ajouter une carte à vendre</h3>
-                <button onclick="closeModal('add-card-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button onclick="closeModal('add-card-modal')" aria-label="Fermer" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <form id="add-card-form" onsubmit="handleAddCardSubmit(event)" class="space-y-4">
                 <div class="grid grid-cols-2 gap-3">
@@ -524,7 +523,7 @@
         <div class="bg-dbz-card border-2 border-dbz-border rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl my-auto">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2"><span id="modal-card-rarity" class="px-2.5 py-0.5 rounded bg-dbz-gold text-black font-phantom font-black text-xs">SEC</span><h3 id="modal-card-title" class="font-display text-lg text-white">Nom</h3></div>
-                <button onclick="closeModal('card-detail-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button onclick="closeModal('card-detail-modal')" aria-label="Fermer" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
                 <div class="space-y-3">
@@ -533,7 +532,7 @@
                             <div onclick="openImageLightbox('modal-img-front')" class="card-face absolute inset-0 rounded-2xl overflow-hidden border-2 border-white shadow-xl bg-dbz-dark cursor-zoom-in"><img id="modal-img-front" src="" alt="Recto" class="w-full h-full object-cover"></div>
                             <div onclick="openImageLightbox('modal-img-back')" class="card-face card-back absolute inset-0 rounded-2xl overflow-hidden border-2 border-dbz-cyan shadow-xl bg-dbz-dark cursor-zoom-in"><img id="modal-img-back" src="" alt="Verso" class="w-full h-full object-cover"></div>
                         </div>
-                        <button type="button" onclick="openImageLightbox(appState.isCardFlipped ? 'modal-img-back' : 'modal-img-front')" class="absolute top-2.5 right-2.5 z-10 w-9 h-9 rounded-lg bg-black/75 border border-dbz-cyan/60 text-dbz-cyan flex items-center justify-center"><i class="fa-solid fa-magnifying-glass-plus text-sm"></i></button>
+                        <button type="button" onclick="openImageLightbox(appState.isCardFlipped ? 'modal-img-back' : 'modal-img-front')" aria-label="Agrandir la carte" class="absolute top-2.5 right-2.5 z-10 w-9 h-9 rounded-lg bg-black/75 border border-dbz-cyan/60 text-dbz-cyan flex items-center justify-center"><i class="fa-solid fa-magnifying-glass-plus text-sm"></i></button>
                     </div>
                     <button type="button" onclick="toggleCardFlip()" class="w-full max-w-xs mx-auto py-2 px-3 rounded-xl bg-dbz-dark border border-dbz-cyan/50 text-dbz-cyan text-xs font-semibold flex items-center justify-center gap-2"><i class="fa-solid fa-rotate"></i><span id="flip-btn-text">Voir le Verso</span></button>
                 </div>
@@ -549,6 +548,7 @@
                     </form>
                     <div id="direct-dm-action-box" class="hidden p-3.5 rounded-xl bg-dbz-dark border border-dbz-cyan/50 space-y-2.5">
                         <p id="dm-ready-preview" class="text-[11px] text-gray-200 bg-black/40 p-2.5 rounded-lg break-words"></p>
+                        <p id="dm-discord-hint" class="text-[10px] text-dbz-gold"></p>
                         <div class="flex items-center gap-2">
                             <button type="button" onclick="copyPreparedDmMessage()" class="flex-1 py-2 px-3 rounded-lg bg-dbz-card border border-dbz-border text-xs font-semibold text-dbz-gold">Copier</button>
                             <a id="direct-dm-link" href="https://discord.com/channels/@me" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 px-3 rounded-lg bg-dbz-cyan text-black text-xs font-bold flex items-center justify-center gap-1.5">Discord</a>
@@ -568,7 +568,7 @@
         <div class="bg-dbz-card border-2 border-dbz-gold rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl my-auto">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2"><i class="fa-solid fa-shield-halved text-dbz-gold text-xl"></i><h3 class="font-display text-lg text-white">Panneau Admin</h3></div>
-                <button onclick="closeModal('admin-panel-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button onclick="closeModal('admin-panel-modal')" aria-label="Fermer" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <div class="p-4 rounded-xl bg-dbz-dark border border-dbz-border flex items-center justify-between gap-3">
                 <div><div class="text-sm font-bold text-white">Mode Privé</div><p class="text-xs text-gray-400">Restreint l'accès aux boutiques à la session admin.</p></div>
@@ -601,7 +601,7 @@
     <!-- MODALE : RÉGLAGES -->
     <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-dbz-card border-2 border-dbz-border rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl my-auto">
-            <div class="flex items-center justify-between"><h3 class="font-display text-lg text-white">Réglages Discord / Supabase</h3><button onclick="closeModal('settings-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button></div>
+            <div class="flex items-center justify-between"><h3 class="font-display text-lg text-white">Réglages Discord / Supabase</h3><button onclick="closeModal('settings-modal')" aria-label="Fermer" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button></div>
             <div class="space-y-3">
                 <input id="discord-guild-id-input" type="text" placeholder="ID Serveur Discord" class="w-full px-3.5 py-2 rounded-xl bg-dbz-dark border border-dbz-border text-sm text-white">
                 <input id="webhook-url-input" type="text" placeholder="URL Webhook Discord" class="w-full px-3.5 py-2 rounded-xl bg-dbz-dark border border-dbz-border text-sm text-white">
@@ -635,7 +635,7 @@
                 <div class="flex items-center gap-2 flex-wrap">
                     <button type="button" onclick="openCreateTradeModal()" class="px-3 py-2 rounded-xl bg-dbz-orange text-white text-xs font-bold"><i class="fa-solid fa-plus"></i> Nouvel échange</button>
                     <button type="button" onclick="purgeFinishedTrades()" class="px-3 py-2 rounded-xl bg-red-950/60 border border-red-500/40 text-red-200 text-xs font-bold">Nettoyer</button>
-                    <button onclick="closeModal('trade-hub-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                    <button onclick="closeModal('trade-hub-modal')" aria-label="Fermer" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
                 </div>
             </div>
             <div id="trade-hub-list" class="space-y-3 max-h-[60vh] overflow-y-auto pr-1"></div>
@@ -645,7 +645,7 @@
     <!-- MODALE : CRÉER UN ÉCHANGE -->
     <div id="trade-create-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-dbz-card border-2 border-dbz-gold rounded-2xl max-w-3xl w-full p-6 space-y-4 shadow-2xl my-auto">
-            <div class="flex items-center justify-between"><h3 class="font-display text-lg text-white">Proposer un échange</h3><button onclick="closeModal('trade-create-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button></div>
+            <div class="flex items-center justify-between"><h3 class="font-display text-lg text-white">Proposer un échange</h3><button onclick="closeModal('trade-create-modal')" aria-label="Fermer" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button></div>
             <form onsubmit="handleCreateTradeSubmit(event)" class="space-y-4">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="p-3.5 rounded-xl bg-dbz-dark border border-dbz-cyan/40 space-y-2">
@@ -680,7 +680,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="exportActiveTradeScreenshot()" class="px-3 py-2 rounded-xl bg-dbz-dark border border-dbz-cyan/60 text-dbz-cyan text-xs font-bold"><i class="fa-solid fa-camera"></i> Screenshot</button>
-                    <button onclick="closeModal('trade-room-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                    <button onclick="closeModal('trade-room-modal')" aria-label="Fermer" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
                 </div>
             </div>
             <div id="trade-room-cards-summary" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
@@ -690,7 +690,7 @@
                 <div id="trade-room-messages" class="p-3 space-y-2 max-h-52 overflow-y-auto"></div>
                 <form onsubmit="handleSendTradeMessage(event)" class="p-2.5 border-t border-white/10 flex items-center gap-2">
                     <input id="trade-chat-image-input" type="file" accept="image/*" onchange="handleTradeChatImageUpload(this)" class="hidden">
-                    <button type="button" onclick="document.getElementById('trade-chat-image-input').click()" title="Ajouter une photo" class="px-3 py-2 rounded-xl bg-dbz-card border border-dbz-border text-dbz-gold text-xs"><i class="fa-solid fa-camera"></i></button>
+                    <button type="button" onclick="document.getElementById('trade-chat-image-input').click()" aria-label="Ajouter une photo" title="Ajouter une photo" class="px-3 py-2 rounded-xl bg-dbz-card border border-dbz-border text-dbz-gold text-xs"><i class="fa-solid fa-camera"></i></button>
                     <input id="trade-chat-input" type="text" placeholder="Écrire un message privé..." class="flex-1 px-3 py-2 rounded-xl bg-dbz-card border border-dbz-border text-xs text-white">
                     <button type="submit" class="px-4 py-2 rounded-xl bg-dbz-cyan text-black font-bold text-xs">Envoyer</button>
                 </form>
@@ -710,7 +710,7 @@
                     <i class="fa-solid fa-envelope text-dbz-cyan text-xl"></i>
                     <div><h3 class="font-display text-lg text-white">Messages Privés (MP)</h3><p class="text-[11px] text-dbz-cyan">Synchronisation instantanée en temps réel</p></div>
                 </div>
-                <button type="button" onclick="closeModal('dm-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button type="button" onclick="closeModal('dm-modal')" aria-label="Fermer" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
                 <select id="dm-recipient-select" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-dbz-dark border border-dbz-border text-xs text-white"></select>
@@ -738,7 +738,7 @@
                     <h3 class="font-display text-lg text-white">Preuve de dépôt / Deal</h3>
                     <p class="text-[11px] text-dbz-cyan">Vérifie l'aperçu complet avant d'enregistrer l'image PNG</p>
                 </div>
-                <button type="button" onclick="closeModal('trade-proof-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button type="button" onclick="closeModal('trade-proof-modal')" aria-label="Fermer" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <div class="rounded-xl bg-dbz-dark border border-dbz-border p-3 overflow-auto max-h-[65vh] flex justify-center">
                 <img id="trade-proof-preview-img" src="" alt="Aperçu preuve de deal" class="max-w-full h-auto rounded-lg border border-dbz-cyan/40 shadow-xl">
@@ -753,7 +753,7 @@
 
     <!-- LIGHTBOX -->
     <div id="image-lightbox-modal" onclick="closeModal('image-lightbox-modal')" class="hidden fixed inset-0 z-[70] bg-black/95 backdrop-blur-md flex items-center justify-center p-4 cursor-zoom-out">
-        <button type="button" onclick="closeModal('image-lightbox-modal')" class="fixed top-4 right-4 z-[71] w-10 h-10 rounded-full bg-dbz-card border border-dbz-cyan/60 text-white flex items-center justify-center"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <button type="button" onclick="closeModal('image-lightbox-modal')" aria-label="Fermer" class="fixed top-4 right-4 z-[71] w-10 h-10 rounded-full bg-dbz-card border border-dbz-cyan/60 text-white flex items-center justify-center"><i class="fa-solid fa-xmark text-lg"></i></button>
         <img id="lightbox-full-image" src="" alt="Photo agrandie" class="max-w-[95vw] max-h-[90vh] object-contain rounded-xl border-2 border-dbz-cyan/50 shadow-2xl">
     </div>
 
@@ -762,7 +762,7 @@
         <div class="bg-dbz-card border-2 border-dbz-cyan rounded-2xl max-w-4xl w-full p-5 sm:p-6 space-y-4 shadow-2xl my-auto max-h-[92vh] flex flex-col">
             <div class="flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2.5"><i class="fa-solid fa-list-check text-dbz-gold text-xl"></i><div><h3 class="font-display text-lg text-white">Checklist Phantom 2025</h3><p class="text-[11px] text-dbz-cyan">342 cartes + 4 lots bonus (箱配)</p></div></div>
-                <button onclick="closeModal('checklist-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button onclick="closeModal('checklist-modal')" aria-label="Fermer" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <div class="p-3 rounded-xl bg-dbz-dark border border-dbz-cyan/40 space-y-1.5 shrink-0">
                 <div class="flex items-center justify-between text-xs font-bold"><span class="text-gray-300">Progression</span><span id="checklist-global-progress-text" class="text-dbz-cyan font-phantom">0 / 0 (0%)</span></div>
@@ -785,7 +785,7 @@
         <div class="bg-dbz-card border-2 border-dbz-gold rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl my-auto">
             <div class="flex items-center justify-between">
                 <div><span id="cl-flip-badge" class="px-2 py-0.5 rounded bg-dbz-gold text-black font-phantom font-black text-[10px]">FR</span> <h3 id="cl-flip-title" class="font-display text-base text-white inline">FR001</h3><p id="cl-flip-subtitle" class="text-[11px] text-dbz-cyan"></p></div>
-                <button type="button" onclick="closeModal('checklist-card-flip-modal')" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button type="button" onclick="closeModal('checklist-card-flip-modal')" aria-label="Fermer" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <div class="card-flip-container aspect-[3/4] w-full max-w-[280px] mx-auto relative">
                 <div id="cl-flip-inner" class="card-flip-inner relative w-full h-full">
@@ -840,6 +840,8 @@
         let fastBroadcastChannel = null;
         let realtimeSyncTimer = null;
         let adminExpandedShops = {};
+        let clFlipTransitionTimer = null;
+        let sgWaterState = { active: false, isDrawing: false, card: null, ctx: null, revealImg: null, lastSampleTime: 0, lastSoundTime: 0, lastPctValue: 0 };
 
         let appState = {
             currentUser: null,
@@ -854,8 +856,8 @@
             maxCardsPerSeller: parseInt(localStorage.getItem('dbz_max_cards_per_seller') || '25', 10),
             themeColor: localStorage.getItem('dbz_theme_color') || 'radar',
             selectedShopId: null, selectedCardId: null, activeTradeId: null, activeDmId: null,
-            isCardFlipped: false, ownedCards: [], checklistCurrentTab: 'numbered',
-            checklistActiveFolder: null, checklistFilter: 'all', checklistCategoryFilter: 'all', checklistRarityFilter: '',
+            isCardFlipped: false, checklistFlipped: false, ownedCards: [], checklistCurrentTab: 'numbered',
+            checklistActiveFolder: null, checklistFilter: 'all', checklistRarityFilter: '',
             checklistActiveCardCode: null,
             tempImages: { front: null, back: null },
             shops: [], cards: [], trades: [],
@@ -871,8 +873,82 @@
         function escapeHtml(str) {
             return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
+        function sanitizeImageUrl(url, fallback = 'https://placehold.co/300x400/0C1E24/18F2B2?text=DBZ') {
+            const raw = String(url || '').trim();
+            if (!raw) return fallback;
+            if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(raw)) return raw;
+            if (/^(checklist\/|\.?\/?checklist\/)/i.test(raw)) return raw;
+            try {
+                const parsed = new URL(raw, window.location.origin);
+                if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href;
+            } catch (_) {}
+            return fallback;
+        }
+        function compressImageFile(file, { maxWidth = 720, quality = 0.78, mimeType = 'image/jpeg' } = {}) {
+            return new Promise((resolve, reject) => {
+                if (!file) return reject(new Error('Aucun fichier'));
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Lecture impossible'));
+                reader.onload = ev => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Image invalide'));
+                    img.onload = () => {
+                        const c = document.createElement('canvas');
+                        const scale = Math.min(1, maxWidth / Math.max(1, img.width));
+                        c.width = Math.max(1, Math.round(img.width * scale));
+                        c.height = Math.max(1, Math.round(img.height * scale));
+                        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                        resolve(c.toDataURL(mimeType, quality));
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+        function cleanupChecklistFlipModalState() {
+            if (clFlipTransitionTimer) {
+                clearTimeout(clFlipTransitionTimer);
+                clFlipTransitionTimer = null;
+            }
+            appState.checklistFlipped = false;
+            appState.checklistActiveCardCode = null;
+            sgWaterState.active = false;
+            sgWaterState.isDrawing = false;
+            sgWaterState.card = null;
+            sgWaterState.revealImg = null;
+            sgWaterState.lastPctValue = 0;
+            const canvas = document.getElementById('cl-sg-water-canvas');
+            if (canvas) {
+                canvas.classList.add('hidden');
+                const ctx = canvas.getContext('2d');
+                if (ctx && canvas.width && canvas.height) ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            const shine = document.getElementById('cl-sg-shine-overlay');
+            if (shine) {
+                shine.classList.add('hidden');
+                shine.style.opacity = '0';
+            }
+            const inner = document.getElementById('cl-flip-inner');
+            if (inner) {
+                inner.classList.remove('card-flipped');
+                inner.style.transition = '';
+                inner.style.transform = '';
+            }
+        }
         function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
-        function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+        function closeModal(id) {
+            document.getElementById(id)?.classList.add('hidden');
+            if (id === 'checklist-card-flip-modal') cleanupChecklistFlipModalState();
+        }
+        function downloadJsonWithCleanup(payload, filename) {
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
         function copyToClipboard(text) {
             const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
             document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (_) {} document.body.removeChild(t);
@@ -963,8 +1039,9 @@
         }
         async function syncTradesFromSupabase() {
             if (!supabaseClient) return;
+            if (!appState.currentUser && !isAdminUnlocked) return;
             try {
-                const { data, error } = await supabaseClient.from('trades').select('*').order('updated_at', { ascending: false });
+                const { data, error } = await supabaseClient.from('trades').select('*').order('updated_at', { ascending: false }).limit(200);
                 if (!error && Array.isArray(data)) {
                     const remoteTrades = data.map(row => row.data).filter(Boolean);
                     const remoteIds = new Set(remoteTrades.map(t => t.id));
@@ -978,8 +1055,8 @@
             if (!supabaseClient) return;
             try {
                 const [{ data: dbShops }, { data: dbCards }] = await Promise.all([
-                    supabaseClient.from('shops').select('*').order('joined_at', { ascending: false }),
-                    supabaseClient.from('cards').select('*').order('created_at', { ascending: false })
+                    supabaseClient.from('shops').select('*').order('joined_at', { ascending: false }).limit(200),
+                    supabaseClient.from('cards').select('*').order('created_at', { ascending: false }).limit(500)
                 ]);
                 if (Array.isArray(dbShops)) {
                     appState.shops = dbShops.map(s => ({
@@ -987,7 +1064,7 @@
                         avatarUrl: s.avatar_url || null, shopName: s.shop_name, avatarColor: s.avatar_color || 'from-orange-500 to-amber-500',
                         totalSales: Number(s.total_sales) || 0, verifiedSeller: Boolean(s.verified_seller),
                         hiddenShop: Boolean(s.hidden_shop), joined_at: undefined, joinedAt: Number(s.joined_at) || Date.now()
-                    }));
+                    })).map(({ joined_at, ...rest }) => rest);
                 }
                 if (Array.isArray(dbCards)) {
                     appState.cards = dbCards.map(c => ({
@@ -1056,14 +1133,26 @@
 
         // === DISCORD AUTH ===
         function startDiscordOAuth() {
+            const clientId = String(appState.discordClientId || '').trim();
+            if (!/^\d{15,22}$/.test(clientId)) return showToast("Client ID Discord OAuth2 invalide.", "error");
+            const oauthState = `${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
+            try { sessionStorage.setItem('dbz_discord_oauth_state', oauthState); } catch (_) {}
             const targetRedirectUri = (appState.discordRedirectUri || '').trim() || (window.location.origin + window.location.pathname);
-            window.location.href = `https://discord.com/api/oauth2/authorize?client_id=${appState.discordClientId}&redirect_uri=${encodeURIComponent(targetRedirectUri)}&response_type=token&scope=identify&prompt=none`;
+            window.location.href = `https://discord.com/api/oauth2/authorize?client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(targetRedirectUri)}&response_type=token&scope=identify&state=${encodeURIComponent(oauthState)}&prompt=none`;
         }
         async function handleDiscordOAuthCallback() {
             const hash = window.location.hash;
             if (!hash || !hash.includes('access_token=')) return;
-            const accessToken = new URLSearchParams(hash.substring(1)).get('access_token');
+            const params = new URLSearchParams(hash.substring(1));
+            const accessToken = params.get('access_token');
+            const returnedState = params.get('state');
+            let expectedState = '';
+            try { expectedState = sessionStorage.getItem('dbz_discord_oauth_state') || ''; sessionStorage.removeItem('dbz_discord_oauth_state'); } catch (_) {}
             if (!accessToken) return;
+            if (expectedState && returnedState !== expectedState) {
+                history.replaceState(null, null, window.location.pathname + window.location.search);
+                return showToast("Session OAuth2 expirée ou invalide (state).", "error");
+            }
             history.replaceState(null, null, window.location.pathname + window.location.search);
             try {
                 const res = await fetch('https://discord.com/api/users/@me', { headers: { Authorization: `Bearer ${accessToken}` } });
@@ -1101,7 +1190,7 @@
                 const avatarBtn = document.createElement('button'); avatarBtn.type = 'button';
                 avatarBtn.title = `Se déconnecter (${safeName})`;
                 avatarBtn.className = 'w-9 h-9 rounded-xl bg-dbz-discord text-white font-bold text-sm flex items-center justify-center overflow-hidden border border-white/40';
-                if (appState.currentUser.avatarUrl) avatarBtn.innerHTML = `<img src="${escapeHtml(appState.currentUser.avatarUrl)}" alt="${escapeHtml(safeName)}" class="w-full h-full object-cover">`;
+                if (appState.currentUser.avatarUrl) avatarBtn.innerHTML = `<img src="${escapeHtml(sanitizeImageUrl(appState.currentUser.avatarUrl, ''))}" alt="${escapeHtml(safeName)}" class="w-full h-full object-cover">`;
                 else avatarBtn.textContent = safeName.substring(0, 2).toUpperCase();
                 avatarBtn.onclick = logoutDiscord;
                 wrap.appendChild(shopBtn); wrap.appendChild(avatarBtn); headerArea.appendChild(wrap);
@@ -1122,6 +1211,10 @@
             const homeView = document.getElementById('view-home');
             const shopView = document.getElementById('view-shop');
             if (view === 'shop' && shopId) {
+                if (appState.privateMode && !isAdminUnlocked) {
+                    showToast("Mode Privé actif : accès boutiques réservé à la session Admin.", "error");
+                    return;
+                }
                 appState.selectedShopId = shopId; markShopAsSeen(shopId);
                 homeView.classList.add('hidden'); shopView.classList.remove('hidden'); renderShopDetail(shopId);
             } else {
@@ -1200,6 +1293,10 @@
         }
         function renderShopsList() {
             const grid = document.getElementById('shops-grid'); if (!grid) return;
+            if (appState.privateMode && !isAdminUnlocked) {
+                grid.innerHTML = `<div class="col-span-full bg-dbz-card border border-dbz-gold/50 rounded-2xl p-10 text-center space-y-2"><div class="font-display text-base text-dbz-gold"><i class="fa-solid fa-lock mr-2"></i>Mode Privé activé</div><p class="text-xs text-gray-300">Les boutiques sont temporairement masquées hors session Admin.</p></div>`;
+                return;
+            }
             const query = (document.getElementById('search-shops')?.value || '').toLowerCase().trim();
             const rarity = document.getElementById('filter-rarity')?.value || '';
             const stockMode = document.getElementById('filter-stock')?.value || 'all';
@@ -1218,9 +1315,13 @@
             if (list.length === 0) { grid.innerHTML = `<div class="col-span-full bg-dbz-card border border-dbz-border rounded-2xl p-10 text-center text-gray-400 text-sm">Aucune boutique trouvée.</div>`; return; }
             grid.innerHTML = list.map(shop => {
                 const st = getDiscordStatusMeta(shop);
-                const av = shop.avatarUrl ? `<img src="${escapeHtml(shop.avatarUrl)}" class="w-full h-full object-cover rounded-xl" alt="">` : escapeHtml(shop.sellerDiscord.substring(0, 2).toUpperCase());
+                const safeAvatar = sanitizeImageUrl(shop.avatarUrl, '');
+                const av = safeAvatar ? `<img src="${escapeHtml(safeAvatar)}" class="w-full h-full object-cover rounded-xl" alt="">` : escapeHtml(shop.sellerDiscord.substring(0, 2).toUpperCase());
                 const verifiedBadge = shop.verifiedSeller ? `<span class="ml-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[9px] font-bold"><i class="fa-solid fa-circle-check"></i> Fiable</span>` : '';
-                const previews = shop.availableCards.slice(0, 3).map(c => `<div class="relative aspect-[3/4] rounded-lg overflow-hidden bg-dbz-dark border border-white/70"><img src="${c.frontImg}" alt="${escapeHtml(c.name)}" onerror="this.src='https://placehold.co/240x320/0C1E24/18F2B2?text=DBZ'" class="w-full h-full object-cover"><span class="absolute top-1 left-1 bg-black/90 text-dbz-cyan text-[9px] font-phantom font-black px-1.5 rounded">${escapeHtml(c.rarity)}</span><span class="absolute bottom-1 right-1 bg-dbz-orange text-white text-[10px] font-black px-1.5 py-0.5 rounded">${Number(c.price).toFixed(0)}€</span></div>`).join('') || `<div class="col-span-3 py-6 text-center text-xs text-gray-400 bg-dbz-dark/60 rounded-xl border border-dashed border-dbz-border">Aucune carte en stock</div>`;
+                const previews = shop.availableCards.slice(0, 3).map(c => {
+                    const imgSrc = sanitizeImageUrl(c.frontImg, 'https://placehold.co/240x320/0C1E24/18F2B2?text=DBZ');
+                    return `<div class="relative aspect-[3/4] rounded-lg overflow-hidden bg-dbz-dark border border-white/70"><img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(c.name)}" onerror="this.onerror=null;this.src='https://placehold.co/240x320/0C1E24/18F2B2?text=DBZ'" class="w-full h-full object-cover"><span class="absolute top-1 left-1 bg-black/90 text-dbz-cyan text-[9px] font-phantom font-black px-1.5 rounded">${escapeHtml(c.rarity)}</span><span class="absolute bottom-1 right-1 bg-dbz-orange text-white text-[10px] font-black px-1.5 py-0.5 rounded">${Number(c.price).toFixed(0)}€</span></div>`;
+                }).join('') || `<div class="col-span-3 py-6 text-center text-xs text-gray-400 bg-dbz-dark/60 rounded-xl border border-dashed border-dbz-border">Aucune carte en stock</div>`;
                 return `<div onclick="navigateTo('shop', '${shop.id}')" class="phantom-shop-card rounded-2xl cursor-pointer flex flex-col justify-between"><div class="booster-crimp-top w-full"></div><div class="p-4 flex-1 flex flex-col justify-between gap-4"><div class="flex items-center justify-between gap-3"><div class="flex items-center gap-3 min-w-0"><div class="relative w-11 h-11 rounded-xl bg-gradient-to-br ${shop.avatarColor} border border-white flex items-center justify-center text-white font-display font-bold shrink-0 overflow-hidden">${av}<span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ${st.dotClass} border border-dbz-dark"></span></div><div class="min-w-0"><h3 class="font-display text-base text-white truncate flex items-center">${escapeHtml(shop.shopName)}${verifiedBadge}</h3><p class="text-xs text-dbz-cyan font-semibold">@${escapeHtml(shop.sellerDiscord)}</p></div></div><div class="flex items-center gap-2 shrink-0"><div class="text-center px-2 py-1 rounded-lg bg-dbz-dark border border-dbz-cyan/50"><div class="text-xs font-phantom font-black text-dbz-cyan">${shop.availableStock}</div><div class="text-[8px] text-gray-300 uppercase">Stock</div></div><div class="text-center px-2 py-1 rounded-lg bg-dbz-dark border border-dbz-orange/60"><div class="text-xs font-phantom font-black text-dbz-gold">${shop.totalSales}</div><div class="text-[8px] text-gray-300 uppercase">Ventes</div></div></div></div><div class="grid grid-cols-3 gap-2">${previews}</div><div class="flex justify-center"><button type="button" class="dbz-voir-btn px-5 py-1.5 rounded-lg text-xs font-phantom font-black uppercase">VOIR <i class="fa-solid fa-bolt ml-0.5"></i></button></div></div></div>`;
             }).join('');
         }
@@ -1230,7 +1331,8 @@
             const shopCards = appState.cards.filter(c => c.shopId === shop.id && (!c.hidden || isOwner || isAdminUnlocked));
             const totalStock = shopCards.reduce((sum, c) => sum + (Number(c.stock) || 0), 0);
             document.getElementById('owner-toolbar').classList.toggle('hidden', !isOwner);
-            const av = shop.avatarUrl ? `<img src="${escapeHtml(shop.avatarUrl)}" class="w-full h-full object-cover rounded-2xl" alt="">` : escapeHtml(shop.sellerDiscord.substring(0, 2).toUpperCase());
+            const safeAvatar = sanitizeImageUrl(shop.avatarUrl, '');
+            const av = safeAvatar ? `<img src="${escapeHtml(safeAvatar)}" class="w-full h-full object-cover rounded-2xl" alt="">` : escapeHtml(shop.sellerDiscord.substring(0, 2).toUpperCase());
             document.getElementById('shop-header-card').innerHTML = `<div class="flex items-center gap-4"><div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${shop.avatarColor} border-2 border-white flex items-center justify-center text-white font-display font-bold text-xl overflow-hidden">${av}</div><div><h2 class="font-display text-2xl text-white">${escapeHtml(shop.shopName)}</h2><p class="text-xs text-dbz-cyan font-semibold">@${escapeHtml(shop.sellerDiscord)}</p></div></div><div class="flex items-center gap-3">${!isOwner ? `<button onclick="openDirectMessageModal('${shop.id}')" class="px-3.5 py-2 rounded-xl bg-dbz-discord text-white text-xs font-bold"><i class="fa-solid fa-envelope mr-1"></i> MP</button>` : ''}<div class="px-4 py-2 rounded-xl bg-dbz-dark border border-dbz-cyan/50 text-center"><div class="font-phantom font-black text-lg text-dbz-cyan">${totalStock}</div><div class="text-[10px] text-gray-400 uppercase font-bold">Stock</div></div></div>`;
             renderCurrentShopCards();
         }
@@ -1242,7 +1344,10 @@
             if (hideOos && !isOwner) cards = cards.filter(c => c.stock > 0);
             document.getElementById('shop-cards-count').textContent = cards.length;
             const grid = document.getElementById('shop-cards-grid');
-            grid.innerHTML = cards.length ? cards.map(c => `<div class="bg-dbz-card border-2 ${c.stock <= 0 ? 'border-dbz-border/50 opacity-60' : 'border-dbz-border hover:border-dbz-cyan'} rounded-2xl overflow-hidden flex flex-col justify-between"><div onclick="openCardZoomModal('${c.id}')" class="relative aspect-[3/4] bg-dbz-dark cursor-pointer overflow-hidden"><img src="${c.frontImg}" alt="${escapeHtml(c.name)}" onerror="this.src='https://placehold.co/300x400/0C1E24/FFD43B?text=DBZ'" class="w-full h-full object-cover"><span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-phantom font-black bg-black/85 text-dbz-gold">${escapeHtml(c.rarity)}</span></div><div class="p-3 space-y-2"><h4 onclick="openCardZoomModal('${c.id}')" class="font-semibold text-sm text-white line-clamp-1 cursor-pointer">${escapeHtml(c.name)}</h4><div class="flex items-baseline justify-between"><span class="font-display text-base text-dbz-orange">${Number(c.price).toFixed(2)} €</span><span class="text-[10px] text-gray-400">+${Number(c.shipping).toFixed(2)}€</span></div>${isOwner ? `<div class="flex gap-1.5"><button onclick="markCardAsSold('${c.id}')" class="flex-1 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Vendu (-1)</button><button onclick="deleteCardBySeller('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-950/70 text-red-200 text-xs"><i class="fa-solid fa-trash"></i></button></div>` : `<button onclick="openCardZoomModal('${c.id}')" class="w-full py-2 rounded-xl bg-dbz-discord text-white font-semibold text-xs">Acheter / MP</button>`}</div></div>`).join('') : `<div class="col-span-full bg-dbz-card border border-dbz-border rounded-2xl p-10 text-center text-gray-400 text-sm">Aucune carte disponible.</div>`;
+            grid.innerHTML = cards.length ? cards.map(c => {
+                const imgSrc = sanitizeImageUrl(c.frontImg, 'https://placehold.co/300x400/0C1E24/FFD43B?text=DBZ');
+                return `<div class="bg-dbz-card border-2 ${c.stock <= 0 ? 'border-dbz-border/50 opacity-60' : 'border-dbz-border hover:border-dbz-cyan'} rounded-2xl overflow-hidden flex flex-col justify-between"><div onclick="openCardZoomModal('${c.id}')" class="relative aspect-[3/4] bg-dbz-dark cursor-pointer overflow-hidden"><img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(c.name)}" onerror="this.onerror=null;this.src='https://placehold.co/300x400/0C1E24/FFD43B?text=DBZ'" class="w-full h-full object-cover"><span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-phantom font-black bg-black/85 text-dbz-gold">${escapeHtml(c.rarity)}</span></div><div class="p-3 space-y-2"><h4 onclick="openCardZoomModal('${c.id}')" class="font-semibold text-sm text-white line-clamp-1 cursor-pointer">${escapeHtml(c.name)}</h4><div class="flex items-baseline justify-between"><span class="font-display text-base text-dbz-orange">${Number(c.price).toFixed(2)} €</span><span class="text-[10px] text-gray-400">+${Number(c.shipping).toFixed(2)}€</span></div>${isOwner ? `<div class="flex gap-1.5"><button onclick="markCardAsSold('${c.id}')" ${c.stock <= 0 ? 'disabled' : ''} class="flex-1 py-1.5 rounded-lg bg-emerald-600 disabled:opacity-40 text-white text-xs font-semibold">Vendu (-1)</button><button onclick="deleteCardBySeller('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-950/70 text-red-200 text-xs"><i class="fa-solid fa-trash"></i></button></div>` : `<button onclick="openCardZoomModal('${c.id}')" class="w-full py-2 rounded-xl bg-dbz-discord text-white font-semibold text-xs">Acheter / MP</button>`}</div></div>`;
+            }).join('') : `<div class="col-span-full bg-dbz-card border border-dbz-border rounded-2xl p-10 text-center text-gray-400 text-sm">Aucune carte disponible.</div>`;
         }
         function formatRemainingTime(deadlineAt) {
             const diff = (Number(deadlineAt) || 0) - Date.now();
@@ -1258,7 +1363,7 @@
                 img.crossOrigin = 'anonymous';
                 img.onload = () => resolve(img);
                 img.onerror = () => resolve(null);
-                img.src = src;
+                img.src = sanitizeImageUrl(src, '');
             });
         }
         function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
@@ -1450,7 +1555,8 @@
             const box = document.getElementById('trade-target-preview'); if (!box) return;
             if (!card) { box.innerHTML = ''; return; }
             const shop = (appState.shops || []).find(s => s.id === card.shopId);
-            box.innerHTML = `<div class="flex items-center gap-2.5 pt-1"><img src="${card.frontImg}" onerror="this.src='https://placehold.co/60x80/0C1E24/18F2B2?text=DBZ'" class="w-10 h-14 rounded object-cover border border-white/40"><div><div class="text-white font-bold">${escapeHtml(card.name)}</div><div class="text-dbz-cyan">Vendeur : @${escapeHtml(shop?.sellerDiscord || '?')}</div></div></div>`;
+            const imgSrc = sanitizeImageUrl(card.frontImg, 'https://placehold.co/60x80/0C1E24/18F2B2?text=DBZ');
+            box.innerHTML = `<div class="flex items-center gap-2.5 pt-1"><img src="${escapeHtml(imgSrc)}" onerror="this.onerror=null;this.src='https://placehold.co/60x80/0C1E24/18F2B2?text=DBZ'" class="w-10 h-14 rounded object-cover border border-white/40"><div><div class="text-white font-bold">${escapeHtml(card.name)}</div><div class="text-dbz-cyan">Vendeur : @${escapeHtml(shop?.sellerDiscord || '?')}</div></div></div>`;
         }
         async function handleCreateTradeSubmit(e) {
             e.preventDefault(); if (!appState.currentUser) return openModal('discord-login-modal');
@@ -1481,13 +1587,26 @@
             document.getElementById('trade-room-title').textContent = `Deal #${String(t.id).slice(-6)}`;
             document.getElementById('trade-room-status-badge').textContent = String(t.status || 'pending').toUpperCase();
             document.getElementById('trade-room-deadline').textContent = `Délai restant : ${formatRemainingTime(t.deadlineAt)}`;
-            const offeredHtml = (t.offeredCards || []).map(c => `<div class="flex items-center gap-2"><img src="${c.frontImg}" onclick="openLightboxSrc('${c.frontImg}')" class="w-10 h-14 rounded object-cover cursor-zoom-in border border-white/40"><img src="${c.backImg}" onclick="openLightboxSrc('${c.backImg}')" class="w-10 h-14 rounded object-cover cursor-zoom-in border border-dbz-cyan/40"><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeHtml(c.name)}</div><div class="text-[10px] text-dbz-cyan">${escapeHtml(c.rarity)}</div></div></div>`).join('') || `<div class="text-xs text-gray-400">Aucune carte</div>`;
+            const offeredHtml = (t.offeredCards || []).map(c => {
+                const fSrc = sanitizeImageUrl(c.frontImg, 'https://placehold.co/60x80/0C1E24/18F2B2?text=DBZ');
+                const bSrc = sanitizeImageUrl(c.backImg, fSrc);
+                return `<div class="flex items-center gap-2"><img src="${escapeHtml(fSrc)}" onclick="openLightboxSrc('${escapeHtml(fSrc)}')" class="w-10 h-14 rounded object-cover cursor-zoom-in border border-white/40"><img src="${escapeHtml(bSrc)}" onclick="openLightboxSrc('${escapeHtml(bSrc)}')" class="w-10 h-14 rounded object-cover cursor-zoom-in border border-dbz-cyan/40"><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeHtml(c.name)}</div><div class="text-[10px] text-dbz-cyan">${escapeHtml(c.rarity)}</div></div></div>`;
+            }).join('') || `<div class="text-xs text-gray-400">Aucune carte</div>`;
             const target = t.targetCard;
-            const targetHtml = target ? `<div class="flex items-center gap-2"><img src="${target.frontImg}" onclick="openLightboxSrc('${target.frontImg}')" class="w-10 h-14 rounded object-cover cursor-zoom-in border border-white/40"><img src="${target.backImg}" onclick="openLightboxSrc('${target.backImg}')" class="w-10 h-14 rounded object-cover cursor-zoom-in border border-dbz-gold/40"><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeHtml(target.name)}</div><div class="text-[10px] text-dbz-gold">${escapeHtml(target.rarity)}</div></div></div>` : `<div class="text-xs text-gray-400">-</div>`;
+            const targetHtml = target ? (() => {
+                const fSrc = sanitizeImageUrl(target.frontImg, 'https://placehold.co/60x80/0C1E24/FFD43B?text=DBZ');
+                const bSrc = sanitizeImageUrl(target.backImg, fSrc);
+                return `<div class="flex items-center gap-2"><img src="${escapeHtml(fSrc)}" onclick="openLightboxSrc('${escapeHtml(fSrc)}')" class="w-10 h-14 rounded object-cover cursor-zoom-in border border-white/40"><img src="${escapeHtml(bSrc)}" onclick="openLightboxSrc('${escapeHtml(bSrc)}')" class="w-10 h-14 rounded object-cover cursor-zoom-in border border-dbz-gold/40"><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeHtml(target.name)}</div><div class="text-[10px] text-dbz-gold">${escapeHtml(target.rarity)}</div></div></div>`;
+            })() : `<div class="text-xs text-gray-400">-</div>`;
             document.getElementById('trade-room-cards-summary').innerHTML = `<div class="p-3 rounded-xl bg-dbz-dark border border-dbz-cyan/40 space-y-2"><div class="text-xs font-bold text-dbz-cyan">@${escapeHtml(t.proposerName)} propose :</div>${offeredHtml}</div><div class="p-3 rounded-xl bg-dbz-dark border border-dbz-gold/40 space-y-2"><div class="text-xs font-bold text-dbz-gold">@${escapeHtml(t.targetName)} échange :</div>${targetHtml}</div>`;
-            document.getElementById('trade-room-signatures').innerHTML = `<div class="p-3 rounded-xl bg-dbz-dark border border-dbz-border text-xs"><span class="font-bold text-white">@${escapeHtml(t.proposerName)} :</span> <span class="${t.proposerSignedAt ? 'text-emerald-400' : 'text-amber-300'}">${t.proposerSignedAt ? `Signé (${t.proposerSignedAt})` : 'En attente'}</span></div><div class="p-3 rounded-xl bg-dbz-dark border border-dbz-border text-xs"><span class="font-bold text-white">@${escapeHtml(t.targetName)} :</span> <span class="${t.targetSignedAt ? 'text-emerald-400' : 'text-amber-300'}">${t.targetSignedAt ? `Signé (${t.targetSignedAt})` : 'En attente'}</span></div>`;
+            const propSigText = t.proposerSignedAt ? `Signé (${t.proposerSignedAt}${t.adminValidatedBy ? ` • ${t.adminValidatedBy}` : ''})` : 'En attente';
+            const targSigText = t.targetSignedAt ? `Signé (${t.targetSignedAt}${t.adminValidatedBy ? ` • ${t.adminValidatedBy}` : ''})` : 'En attente';
+            document.getElementById('trade-room-signatures').innerHTML = `<div class="p-3 rounded-xl bg-dbz-dark border border-dbz-border text-xs"><span class="font-bold text-white">@${escapeHtml(t.proposerName)} :</span> <span class="${t.proposerSignedAt ? 'text-emerald-400' : 'text-amber-300'}">${escapeHtml(propSigText)}</span></div><div class="p-3 rounded-xl bg-dbz-dark border border-dbz-border text-xs"><span class="font-bold text-white">@${escapeHtml(t.targetName)} :</span> <span class="${t.targetSignedAt ? 'text-emerald-400' : 'text-amber-300'}">${escapeHtml(targSigText)}</span></div>`;
             const msgs = t.messages || [], msgBox = document.getElementById('trade-room-messages');
-            msgBox.innerHTML = msgs.length ? msgs.map(m => `<div class="p-2.5 rounded-xl bg-dbz-card border border-white/10 text-xs space-y-1.5"><div class="flex justify-between text-[10px] text-dbz-cyan font-bold"><span>@${escapeHtml(m.sender)}</span><span>${escapeHtml(m.time || '')}</span></div>${m.text ? `<div class="text-gray-100">${escapeHtml(m.text)}</div>` : ''}${m.image ? `<img src="${m.image}" onclick="openLightboxSrc('${m.image}')" class="max-h-36 rounded-lg cursor-zoom-in border border-dbz-cyan/40">` : ''}</div>`).join('') : `<div class="text-xs text-gray-500 text-center py-4">Aucun message.</div>`;
+            msgBox.innerHTML = msgs.length ? msgs.map(m => {
+                const mImg = m.image ? sanitizeImageUrl(m.image, '') : '';
+                return `<div class="p-2.5 rounded-xl bg-dbz-card border border-white/10 text-xs space-y-1.5"><div class="flex justify-between text-[10px] text-dbz-cyan font-bold"><span>@${escapeHtml(m.sender)}</span><span>${escapeHtml(m.time || '')}</span></div>${m.text ? `<div class="text-gray-100">${escapeHtml(m.text)}</div>` : ''}${mImg ? `<img src="${escapeHtml(mImg)}" onclick="openLightboxSrc('${escapeHtml(mImg)}')" class="max-h-36 rounded-lg cursor-zoom-in border border-dbz-cyan/40">` : ''}</div>`;
+            }).join('') : `<div class="text-xs text-gray-500 text-center py-4">Aucun message.</div>`;
             msgBox.scrollTop = msgBox.scrollHeight;
         }
         async function handleSendTradeMessage(e) {
@@ -1497,29 +1616,27 @@
             t.messages = t.messages || []; t.messages.push({ sender: appState.currentUser.discordName, text, time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) });
             input.value = ''; savePersistentState(); renderTradeRoom(); await upsertTradeInSupabase(t);
         }
-        function handleTradeChatImageUpload(input) {
+        async function handleTradeChatImageUpload(input) {
             const file = input?.files?.[0]; if (!file || !appState.currentUser) return;
             const t = (appState.trades || []).find(x => x.id === appState.activeTradeId); if (!t) return;
-            const reader = new FileReader();
-            reader.onload = async (ev) => {
-                const img = new Image();
-                img.onload = async () => {
-                    const c = document.createElement('canvas'), maxW = 720, scale = Math.min(1, maxW / img.width);
-                    c.width = img.width * scale; c.height = img.height * scale; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-                    const dataUrl = c.toDataURL('image/jpeg', 0.72);
-                    t.messages = t.messages || []; t.messages.push({ sender: appState.currentUser.discordName, text: '', image: dataUrl, time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) });
-                    savePersistentState(); renderTradeRoom(); await upsertTradeInSupabase(t);
-                };
-                img.src = ev.target.result;
-            };
-            reader.readAsDataURL(file); input.value = '';
+            try {
+                const dataUrl = await compressImageFile(file, { maxWidth: 720, quality: 0.72 });
+                t.messages = t.messages || [];
+                t.messages.push({ sender: appState.currentUser.discordName, text: '', image: dataUrl, time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) });
+                savePersistentState(); renderTradeRoom(); await upsertTradeInSupabase(t);
+            } catch (_) { showToast("Impossible de compresser l'image.", "error"); }
+            input.value = '';
         }
         async function signActiveTrade() {
             const t = (appState.trades || []).find(x => x.id === appState.activeTradeId); if (!t || !appState.currentUser) return;
             const stamp = new Date().toLocaleString('fr-FR');
             if (appState.currentUser.shopId === t.proposerShopId) t.proposerSignedAt = stamp;
             else if (appState.currentUser.shopId === t.targetShopId) t.targetSignedAt = stamp;
-            else if (isAdminUnlocked) { t.proposerSignedAt = t.proposerSignedAt || stamp; t.targetSignedAt = t.targetSignedAt || stamp; }
+            else if (isAdminUnlocked) {
+                t.proposerSignedAt = t.proposerSignedAt || stamp;
+                t.targetSignedAt = t.targetSignedAt || stamp;
+                t.adminValidatedBy = `[Validé par Admin @${appState.currentUser.discordName}]`;
+            }
             if (t.proposerSignedAt && t.targetSignedAt) t.status = 'completed';
             savePersistentState(); renderTradeRoom(); renderTradeHubList(); updateTradeHeaderBadge();
             await upsertTradeInSupabase(t); showToast("Accord signé !", "success");
@@ -1544,6 +1661,7 @@
             document.getElementById('admin-private-mode-toggle').checked = Boolean(appState.privateMode);
             document.getElementById('admin-max-cards-input').value = Number(appState.maxCardsPerSeller) || 0;
             renderAdminShopsManager(); openModal('admin-panel-modal');
+            if (supabaseClient) syncTradesFromSupabase();
         }
         function markAdminPanelDirty() { document.getElementById('admin-save-settings-btn')?.classList.add('ring-2', 'ring-dbz-gold'); }
         function saveAdminPanelSettings() {
@@ -1552,6 +1670,7 @@
             localStorage.setItem('dbz_private_mode', String(appState.privateMode));
             localStorage.setItem('dbz_max_cards_per_seller', String(appState.maxCardsPerSeller));
             document.getElementById('admin-save-settings-btn')?.classList.remove('ring-2', 'ring-dbz-gold');
+            renderShopsList();
             showToast("Paramètres Admin enregistrés.", "success");
         }
         function lockAdminSession() { isAdminUnlocked = false; closeModal('admin-panel-modal'); renderShopsList(); }
@@ -1580,8 +1699,10 @@
         }
         async function executePendingDelete() { const fn = pendingDeleteAction; pendingDeleteAction = null; closeModal('confirm-delete-modal'); if (typeof fn === 'function') await fn(); }
         function exportMarketplaceBackup() {
-            const blob = new Blob([JSON.stringify({ shops: appState.shops, cards: appState.cards, trades: appState.trades }, null, 2)], { type: 'application/json' });
-            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `dbz_phantom_backup_${Date.now()}.json`; a.click();
+            downloadJsonWithCleanup(
+                { shops: appState.shops, cards: appState.cards, trades: appState.trades },
+                `dbz_phantom_backup_${Date.now()}.json`
+            );
         }
         function purgeAllMarketplaceData() {
             pendingDeleteAction = async () => {
@@ -1615,33 +1736,35 @@
             document.getElementById('preview-back')?.classList.add('hidden'); document.getElementById('placeholder-back')?.classList.remove('hidden');
             openModal('add-card-modal');
         }
-        function processCardImage(input, side) {
+        async function processCardImage(input, side) {
             const file = input?.files?.[0]; if (!file) return;
-            const reader = new FileReader();
-            reader.onload = ev => {
-                const img = new Image();
-                img.onload = () => {
-                    const c = document.createElement('canvas'), maxW = 720, s = Math.min(1, maxW / img.width);
-                    c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-                    const url = c.toDataURL('image/jpeg', 0.78); appState.tempImages[side] = url;
-                    const p = document.getElementById(`preview-${side}`), ph = document.getElementById(`placeholder-${side}`);
-                    if (p) { p.src = url; p.classList.remove('hidden'); } ph?.classList.add('hidden');
-                };
-                img.src = ev.target.result;
-            };
-            reader.readAsDataURL(file);
+            try {
+                const url = await compressImageFile(file, { maxWidth: 720, quality: 0.78 });
+                appState.tempImages[side] = url;
+                const p = document.getElementById(`preview-${side}`), ph = document.getElementById(`placeholder-${side}`);
+                if (p) { p.src = url; p.classList.remove('hidden'); } ph?.classList.add('hidden');
+            } catch (_) { showToast("Impossible de charger l'image.", "error"); }
         }
         function handleCardImageUrl(url, side) {
-            const trimmed = (url || '').trim(); appState.tempImages[side] = trimmed || null;
+            const trimmed = (url || '').trim();
+            const safeUrl = trimmed ? sanitizeImageUrl(trimmed, '') : '';
+            appState.tempImages[side] = safeUrl || null;
             const p = document.getElementById(`preview-${side}`), ph = document.getElementById(`placeholder-${side}`);
-            if (trimmed && p) { p.src = trimmed; p.classList.remove('hidden'); ph?.classList.add('hidden'); } else { p?.classList.add('hidden'); ph?.classList.remove('hidden'); }
+            if (safeUrl && p) { p.src = safeUrl; p.classList.remove('hidden'); ph?.classList.add('hidden'); } else { p?.classList.add('hidden'); ph?.classList.remove('hidden'); }
         }
         async function handleAddCardSubmit(e) {
             e.preventDefault(); if (!appState.currentUser) return openModal('discord-login-modal');
             const shopId = appState.selectedShopId || appState.currentUser.shopId;
-            const frontImg = appState.tempImages.front || document.getElementById('input-url-front')?.value.trim();
-            const backImg = appState.tempImages.back || document.getElementById('input-url-back')?.value.trim() || frontImg;
-            if (!frontImg) return showToast("Ajoute au moins la photo Recto.", "error");
+            const limit = Number(appState.maxCardsPerSeller) || 0;
+            if (limit > 0 && !isAdminUnlocked) {
+                const currentCount = (appState.cards || []).filter(c => c.shopId === shopId).length;
+                if (currentCount >= limit) return showToast(`Limite atteinte (${limit} cartes max par vendeur).`, "error");
+            }
+            const rawFront = appState.tempImages.front || document.getElementById('input-url-front')?.value.trim();
+            const rawBack = appState.tempImages.back || document.getElementById('input-url-back')?.value.trim() || rawFront;
+            const frontImg = sanitizeImageUrl(rawFront, '');
+            const backImg = sanitizeImageUrl(rawBack, frontImg);
+            if (!frontImg) return showToast("Ajoute au moins la photo Recto (URL ou fichier valide).", "error");
             const card = {
                 id: 'card_' + Date.now() + '_' + Math.floor(Math.random() * 9000 + 1000), shopId,
                 name: document.getElementById('input-card-name').value.trim(), rarity: document.getElementById('input-card-rarity').value,
@@ -1656,7 +1779,9 @@
             appState.selectedCardId = cardId; appState.isCardFlipped = false;
             document.getElementById('modal-flip-inner')?.classList.remove('card-flipped'); document.getElementById('flip-btn-text').textContent = 'Voir le Verso';
             document.getElementById('modal-card-rarity').textContent = card.rarity; document.getElementById('modal-card-title').textContent = card.name;
-            document.getElementById('modal-img-front').src = card.frontImg; document.getElementById('modal-img-back').src = card.backImg || card.frontImg;
+            const fSrc = sanitizeImageUrl(card.frontImg, 'https://placehold.co/300x400/0C1E24/FFD43B?text=DBZ');
+            const bSrc = sanitizeImageUrl(card.backImg, fSrc);
+            document.getElementById('modal-img-front').src = fSrc; document.getElementById('modal-img-back').src = bSrc;
             const shop = (appState.shops || []).find(s => s.id === card.shopId);
             document.getElementById('modal-seller-name').textContent = `@${shop?.sellerDiscord || 'Vendeur'}`;
             document.getElementById('modal-card-created-at').textContent = card.createdAt ? new Date(card.createdAt).toLocaleDateString('fr-FR') : '-';
@@ -1672,22 +1797,34 @@
             document.getElementById('flip-btn-text').textContent = appState.isCardFlipped ? 'Voir le Recto' : 'Voir le Verso';
         }
         function openImageLightbox(imgId) { const src = document.getElementById(imgId)?.src; if (src) openLightboxSrc(src); }
-        function openLightboxSrc(src) { const el = document.getElementById('lightbox-full-image'); if (!el || !src) return; el.src = src; openModal('image-lightbox-modal'); }
+        function openLightboxSrc(src) { const el = document.getElementById('lightbox-full-image'); if (!el || !src) return; el.src = sanitizeImageUrl(src, ''); openModal('image-lightbox-modal'); }
         function openCreateTradeFromSelectedCard() { const cardId = appState.selectedCardId; closeModal('card-detail-modal'); openCreateTradeModal(cardId); }
         function handleInstantInterest(e) {
             e.preventDefault(); if (!appState.currentUser) return openModal('discord-login-modal');
             const card = (appState.cards || []).find(c => c.id === appState.selectedCardId); if (!card) return;
             const shop = (appState.shops || []).find(s => s.id === card.shopId);
-            const msg = `Bonjour @${shop?.sellerDiscord || 'Vendeur'}, je suis intéressé par ta carte ${card.name} (${card.rarity}) à ${Number(card.price).toFixed(2)} €.`;
-            const box = document.getElementById('direct-dm-action-box'), preview = document.getElementById('dm-ready-preview');
-            if (preview) preview.textContent = msg; box?.classList.remove('hidden'); copyToClipboard(msg); showToast("Message préparé et copié !", "success");
+            const sellerHandle = shop?.sellerDiscord || 'Vendeur';
+            const msg = `Bonjour @${sellerHandle}, je suis intéressé par ta carte ${card.name} (${card.rarity}) à ${Number(card.price).toFixed(2)} €.`;
+            const box = document.getElementById('direct-dm-action-box'), preview = document.getElementById('dm-ready-preview'), hint = document.getElementById('dm-discord-hint');
+            if (preview) preview.textContent = msg;
+            if (hint) hint.textContent = `Astuce Discord Web : recherche @${sellerHandle} dans tes messages privés puis colle le texte.`;
+            box?.classList.remove('hidden'); copyToClipboard(msg); showToast("Message préparé et copié !", "success");
         }
         function copyPreparedDmMessage() { const txt = document.getElementById('dm-ready-preview')?.textContent || ''; if (txt) { copyToClipboard(txt); showToast("Message copié !", "success"); } }
-        async function markCardAsSold(cardId) {
+        function markCardAsSold(cardId) {
             const c = (appState.cards || []).find(x => x.id === cardId); if (!c || c.stock <= 0) return;
-            c.stock -= 1; const s = (appState.shops || []).find(x => x.id === c.shopId); if (s) s.totalSales = (Number(s.totalSales) || 0) + 1;
-            savePersistentState(); renderCurrentShopCards(); renderShopsList(); await upsertCardInSupabase(c); if (s) await upsertShopInSupabase(s);
-            showToast("Vente enregistrée (-1 stock).", "success");
+            pendingDeleteAction = async () => {
+                const target = (appState.cards || []).find(x => x.id === cardId); if (!target || target.stock <= 0) return;
+                target.stock -= 1;
+                const s = (appState.shops || []).find(x => x.id === target.shopId);
+                if (s) s.totalSales = (Number(s.totalSales) || 0) + 1;
+                savePersistentState(); renderCurrentShopCards(); renderShopsList();
+                await upsertCardInSupabase(target); if (s) await upsertShopInSupabase(s);
+                showToast("Vente enregistrée (-1 stock).", "success");
+            };
+            document.getElementById('confirm-delete-title').textContent = 'Confirmer la vente';
+            document.getElementById('confirm-delete-message').textContent = `Marquer "${c.name}" comme vendue (-1 stock, stock restant : ${c.stock - 1}) ?`;
+            openModal('confirm-delete-modal');
         }
         async function deleteCardBySeller(cardId) {
             const c = (appState.cards || []).find(x => x.id === cardId); if (!c) return;
@@ -1723,7 +1860,7 @@
             } catch (_) {}
         }
         document.addEventListener('pointerdown', (e) => {
-            const btn = e.target.closest('button, [role="button"]'); if (!btn) return;
+            const btn = e.target.closest('button, [role="button"]'); if (!btn || btn.disabled) return;
             btn.classList.remove('btn-click-fx'); void btn.offsetWidth; btn.classList.add('btn-click-fx');
             if (btn.classList.contains('rarity-filter-btn')) { playUiSound('click'); return; }
             const label = (btn.innerText || btn.getAttribute('title') || '').toLowerCase();
@@ -1734,7 +1871,6 @@
 
         // === CHECKLIST HELPERS ===
         const CHECKLIST_FOLDERS = [
-            // 1. Numérotés (ex)
             { code: 'NR', name: 'Tenue de combat brodée', ratio: '1 / carton', count: 8, ex: '66 ex', tab: 'numbered', prefix: 'NR' },
             { code: 'FR', name: 'Peinture à l’huile incrustée métal', ratio: '1 / carton', count: 6, ex: '88 ex', tab: 'numbered', prefix: 'FR' },
             { code: 'USR', name: 'Déesse diamant argent', ratio: '1 / carton', count: 8, ex: '99 ex', tab: 'numbered', prefix: 'USR' },
@@ -1747,19 +1883,13 @@
             { code: 'SAR', name: 'Dorure 3 couches', ratio: '2 / carton', count: 6, ex: '188 ex', tab: 'numbered', prefix: 'SAR' },
             { code: 'TR', name: 'Holographique / Lenticulaire combat', ratio: '2 / carton', count: 8, ex: '199 ex', tab: 'numbered', prefix: 'TR' },
             { code: 'SG', name: 'Été / Sensible à l’eau', ratio: '6 / carton', count: 14, ex: '299 ex', tab: 'numbered', prefix: 'SG' },
-
-            // 2. Tickets
             { code: 'YP', name: 'Ticket lenticulaire', ratio: '4 / carton', count: 8, ex: '', tab: 'tickets', prefix: 'YP' },
             { code: 'GP', name: 'Ticket portrait gros plan', ratio: '4 / carton', count: 8, ex: '', tab: 'tickets', prefix: 'GP' },
             { code: 'SER', name: 'Ticket réfractif', ratio: '4 / carton', count: 8, ex: '', tab: 'tickets', prefix: 'SER' },
             { code: 'YG', name: 'Ticket laser couleur', ratio: '4 / carton', count: 8, ex: '', tab: 'tickets', prefix: 'YG' },
-
-            // 3. Hits
             { code: 'QR', name: 'Dragon Ball résine époxy', ratio: '3 / carton', count: 7, ex: '', tab: 'hits', prefix: 'QR' },
             { code: 'YR', name: 'Manga / Combat brillant', ratio: '3 / carton', count: 12, ex: '', tab: 'hits', prefix: 'YR' },
             { code: 'LR', name: 'Commando Ginyu', ratio: '3 / carton', count: 6, ex: '', tab: 'hits', prefix: 'LR' },
-
-            // 4. Classic
             { code: 'VSR', name: 'Duo de combat', ratio: '12 / carton', count: 10, ex: '', tab: 'classic', prefix: 'VSR' },
             { code: 'AR', name: 'Fenêtre manga', ratio: '12 / carton', count: 12, ex: '', tab: 'classic', prefix: 'AR' },
             { code: 'ZR', name: 'Personnage réfractif', ratio: '12 / carton', count: 12, ex: '', tab: 'classic', prefix: 'ZR' },
@@ -1773,8 +1903,6 @@
             { code: 'JR', name: 'Affiche magazine manga', ratio: '128 / carton', count: 18, ex: '', tab: 'classic', prefix: 'JR' },
             { code: 'SR', name: 'Personnage standard', ratio: '128 / carton', count: 24, ex: '', tab: 'classic', prefix: 'SR' },
             { code: 'RS', name: 'Attaque / Évolution personnage', ratio: '128 / carton', count: 16, ex: '', tab: 'classic', prefix: 'RS' },
-
-            // 5. Cadeaux (箱配)
             { code: 'LOT HG', name: 'Classeur Dragon Ball (Cadeau)', ratio: '1 / carton', count: 1, ex: '箱配', tab: 'gifts', prefix: 'LOT_HG', isBonus: true },
             { code: 'LOT HE', name: 'Tableau / Cadre Dragon Ball (Cadeau)', ratio: '1 / carton', count: 1, ex: '箱配', tab: 'gifts', prefix: 'LOT_HE', isBonus: true },
             { code: 'LOT HF/HS/HA', name: 'Figurine Dragon Ball (Cadeau)', ratio: '1 / carton', count: 1, ex: '箱配', tab: 'gifts', prefix: 'LOT_HF', isBonus: true },
@@ -1788,9 +1916,7 @@
         function getChecklistFolderCards(folder) {
             if (!folder) return [];
             const cacheKey = `${folder.code}|${folder.count}|${folder.prefix}`;
-            if (checklistCardsCacheByFolder.has(cacheKey)) {
-                return checklistCardsCacheByFolder.get(cacheKey);
-            }
+            if (checklistCardsCacheByFolder.has(cacheKey)) return checklistCardsCacheByFolder.get(cacheKey);
 
             const list = [], total = Number(folder?.count) || 0, prefix = encodeURIComponent(folder.prefix);
             const formatClass = folder?.tab === 'tickets'
@@ -1833,59 +1959,42 @@
                         : [`checklist/${folder.prefix}/${code}_2`, `checklist/${code}_2`, `checklist/${folder.prefix}/${shortCode}_2`, `checklist/${shortCode}_2`]);
                 const frontCandidates = buildCandidates(frontBases);
                 const backCandidates = buildCandidates(backBases);
-                const dryCandidates = isSg ? buildCandidates([
-                    `checklist/SG/SG${sgNum}`,
-                    `checklist/SG${sgNum}`,
-                    `checklist/SG/${code}`,
-                    `checklist/${code}`
-                ]) : [];
-                const wetCandidates = isSg ? buildCandidates([
-                    `checklist/SG/SG${sgNum}N`,
-                    `checklist/SG${sgNum}N`,
-                    `checklist/SG/${code}_2`,
-                    `checklist/${code}_2`
-                ]) : [];
+                const dryCandidates = isSg ? buildCandidates([`checklist/SG/SG${sgNum}`, `checklist/SG${sgNum}`, `checklist/SG/${code}`, `checklist/${code}`]) : [];
+                const wetCandidates = isSg ? buildCandidates([`checklist/SG/SG${sgNum}N`, `checklist/SG${sgNum}N`, `checklist/SG/${code}_2`, `checklist/${code}_2`]) : [];
                 const placeholderFront = `https://placehold.co/300x420/0C1E24/FFD43B?text=${encodeURIComponent(displayCode)}`;
                 const placeholderBack = `https://placehold.co/300x420/061114/18F2B2?text=${encodeURIComponent(displayCode)}`;
                 const sgFrontCandidates = isSg && dryCandidates.length ? dryCandidates : frontCandidates;
                 const sgWetCandidates = isSg ? wetCandidates : [];
                 list.push({
-                    code: displayCode,
-                    name: `${folder.name} #${isAr ? String(i).padStart(2, '0') : num}`,
-                    rarity: folder.code,
-                    formatClass,
-                    frontImg: sgFrontCandidates[0],
-                    fallbackFrontImg: sgFrontCandidates[1] || placeholderFront,
-                    frontCandidates: sgFrontCandidates,
-                    placeholderFrontImg: placeholderFront,
-                    wetRevealImg: sgWetCandidates[0] || null,
-                    fallbackWetRevealImg: sgWetCandidates[1] || null,
-                    wetCandidates: sgWetCandidates,
-                    backImg: backCandidates[0],
-                    fallbackBackImg: backCandidates[1] || placeholderBack,
-                    backCandidates,
-                    placeholderBackImg: placeholderBack
+                    code: displayCode, name: `${folder.name} #${isAr ? String(i).padStart(2, '0') : num}`, rarity: folder.code, formatClass,
+                    frontImg: sgFrontCandidates[0], fallbackFrontImg: sgFrontCandidates[1] || placeholderFront,
+                    frontCandidates: sgFrontCandidates, placeholderFrontImg: placeholderFront,
+                    wetRevealImg: sgWetCandidates[0] || null, fallbackWetRevealImg: sgWetCandidates[1] || null, wetCandidates: sgWetCandidates,
+                    backImg: backCandidates[0], fallbackBackImg: backCandidates[1] || placeholderBack,
+                    backCandidates, placeholderBackImg: placeholderBack
                 });
             }
             checklistCardsCacheByFolder.set(cacheKey, list);
             return list;
         }
         function getAllChecklistCards() {
-            if (!allChecklistCardsCache) {
-                allChecklistCardsCache = CHECKLIST_FOLDERS.flatMap(getChecklistFolderCards);
-            }
+            if (!allChecklistCardsCache) allChecklistCardsCache = CHECKLIST_FOLDERS.flatMap(getChecklistFolderCards);
             return allChecklistCardsCache;
+        }
+        function handleChecklistImgLoad(imgEl) {
+            if (!imgEl) return;
+            imgEl.dataset.clState = imgEl.naturalWidth > 0 ? 'loaded' : 'error';
+            imgEl.classList.toggle('opacity-0', imgEl.naturalWidth === 0);
         }
         function handleChecklistImgError(imgEl, kind = 'front') {
             if (!imgEl || imgEl.dataset.clDone === '1') return;
             const code = imgEl.dataset.clCode || '';
             const idx = (Number(imgEl.dataset.clIdx) || 0) + 1;
             const card = code ? getAllChecklistCards().find(c => c.code === code) : null;
-            const candidates = card
-                ? (kind === 'back' ? card.backCandidates : card.frontCandidates) || []
-                : [];
+            const candidates = card ? (kind === 'back' ? card.backCandidates : card.frontCandidates) || [] : [];
             if (idx < candidates.length) {
                 imgEl.dataset.clIdx = String(idx);
+                imgEl.dataset.clState = 'loading';
                 imgEl.src = candidates[idx];
                 return;
             }
@@ -1893,8 +2002,29 @@
             imgEl.onerror = null;
             const fb = imgEl.dataset.clFallback || (card ? (kind === 'back' ? card.placeholderBackImg : card.placeholderFrontImg) : '');
             if (fb && imgEl.src !== fb) {
+                imgEl.dataset.clState = 'fallback';
                 imgEl.src = fb;
             } else {
+                imgEl.dataset.clState = 'error';
+                imgEl.classList.add('opacity-0');
+            }
+        }
+        function handleFolderThumbError(imgEl, prefix, code) {
+            if (!imgEl) return;
+            const idx = (Number(imgEl.dataset.fbIdx) || 0) + 1;
+            const safePrefix = encodeURIComponent(String(prefix || ''));
+            const candidates = [
+                `checklist/${safePrefix}.jpg`,
+                `checklist/${safePrefix}.png`,
+                `checklist/${safePrefix}.webp`,
+                `https://placehold.co/120x150/0C1E24/FFD43B?text=${encodeURIComponent(String(code || prefix || 'DBZ'))}`
+            ];
+            if (idx < candidates.length) {
+                imgEl.dataset.fbIdx = String(idx);
+                imgEl.src = candidates[idx];
+            } else {
+                imgEl.onerror = null;
+                imgEl.dataset.clState = 'error';
                 imgEl.classList.add('opacity-0');
             }
         }
@@ -1919,28 +2049,18 @@
         }
         function openChecklistModal() {
             appState.newsSeen.checklistSeenVersion = CHECKLIST_NEWS_VERSION; saveNewsSeen(); updateAllNewsBadges(); updateChecklistGlobalProgress();
-            openModal('checklist-modal');
-            renderChecklistModal();
+            openModal('checklist-modal'); renderChecklistModal();
             if (supabaseClient && appState.currentUser?.discordId) {
-                syncChecklistFromSupabase().then(() => {
-                    if (!document.getElementById('checklist-modal')?.classList.contains('hidden')) renderChecklistModal();
-                });
+                syncChecklistFromSupabase().then(() => { if (!document.getElementById('checklist-modal')?.classList.contains('hidden')) renderChecklistModal(); });
             }
         }
         function setChecklistTab(tab) { appState.checklistCurrentTab = tab; appState.checklistActiveFolder = null; renderChecklistModal(); }
         function setChecklistFolder(code) { appState.checklistActiveFolder = code || null; renderChecklistModal(); }
         function setChecklistFilter(filter) { appState.checklistFilter = filter || 'all'; renderChecklistModal(); }
-        function setChecklistCategoryFilter(category) {
-            const nextCat = category || 'all';
-            appState.checklistCategoryFilter = nextCat;
-            appState.checklistCurrentTab = nextCat;
-            appState.checklistActiveFolder = null;
-            renderChecklistModal();
-        }
+        function setChecklistCategoryFilter(category) { setChecklistTab(category || 'all'); }
         function setChecklistRarityFilter(rarity) { appState.checklistRarityFilter = rarity || ''; renderChecklistModal(); }
         function renderChecklistModal() {
-            const tabsBar = document.getElementById('checklist-tabs-bar');
-            const content = document.getElementById('checklist-content');
+            const tabsBar = document.getElementById('checklist-tabs-bar'), content = document.getElementById('checklist-content');
             if (!tabsBar || !content) return;
             const currentTab = appState.checklistCurrentTab || 'all', currentFilter = appState.checklistFilter || 'all', currentRarity = appState.checklistRarityFilter || '';
             const numberedCount = CHECKLIST_FOLDERS.filter(f => f.tab === 'numbered').reduce((s, f) => s + f.count, 0);
@@ -1968,46 +2088,22 @@
                 </div>
             `;
             const ownedSet = new Set(appState.ownedCards || []), searchQ = (document.getElementById('checklist-search-input')?.value || '').toLowerCase().trim();
-            let folders = currentTab === 'all'
-                ? CHECKLIST_FOLDERS.slice()
-                : CHECKLIST_FOLDERS.filter(f => f.tab === currentTab);
+            let folders = currentTab === 'all' ? CHECKLIST_FOLDERS.slice() : CHECKLIST_FOLDERS.filter(f => f.tab === currentTab);
             if (currentRarity) folders = folders.filter(f => f.code === currentRarity);
             if (searchQ) folders = folders.filter(f => f.code.toLowerCase().includes(searchQ) || f.name.toLowerCase().includes(searchQ) || (f.ex || '').toLowerCase().includes(searchQ));
             if (!appState.checklistActiveFolder) {
                 const folderEntries = folders.map(f => {
-                    const allCards = getChecklistFolderCards(f);
-                    const ownedInFolder = allCards.filter(c => ownedSet.has(c.code)).length;
-                    const missingInFolder = allCards.length - ownedInFolder;
+                    const allCards = getChecklistFolderCards(f), ownedInFolder = allCards.filter(c => ownedSet.has(c.code)).length, missingInFolder = allCards.length - ownedInFolder;
                     return { folder: f, allCards, ownedInFolder, missingInFolder };
-                }).filter(entry => {
-                    if (currentFilter === 'owned') return entry.ownedInFolder > 0;
-                    if (currentFilter === 'missing') return entry.missingInFolder > 0;
-                    return true;
-                });
-
-                const emptyMsg = currentFilter === 'owned'
-                    ? 'Aucune carte possédée dans cet onglet.'
-                    : (currentFilter === 'missing' ? 'Aucune carte manquante dans cet onglet (100% complet) !' : 'Aucune rareté correspondante.');
-
+                }).filter(entry => currentFilter === 'owned' ? entry.ownedInFolder > 0 : (currentFilter === 'missing' ? entry.missingInFolder > 0 : true));
+                const emptyMsg = currentFilter === 'owned' ? 'Aucune carte possédée dans cet onglet.' : (currentFilter === 'missing' ? 'Aucune carte manquante dans cet onglet (100% complet) !' : 'Aucune rareté correspondante.');
                 content.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${folderEntries.length ? folderEntries.map(({ folder: f, allCards, ownedInFolder, missingInFolder }) => {
-                    const imgSrc = `checklist/${encodeURIComponent(f.prefix)}.jpg`, fallbackSrc = `https://placehold.co/120x150/0C1E24/FFD43B?text=${encodeURIComponent(f.code)}`;
+                    const imgSrc = `checklist/${encodeURIComponent(f.prefix)}.jpg`;
                     const metaText = f.ex ? `${f.count} ${f.count > 1 ? 'cartes' : 'carte'} • ${f.ex}` : `${f.count} cartes`;
-                    const filterCounterText = currentFilter === 'owned'
-                        ? `${ownedInFolder} possédée(s)`
-                        : (currentFilter === 'missing' ? `${missingInFolder} manquante(s)` : `${ownedInFolder} / ${allCards.length}`);
-                    const progressPct = currentFilter === 'missing'
-                        ? Math.round((missingInFolder / Math.max(1, allCards.length)) * 100)
-                        : Math.round((ownedInFolder / Math.max(1, allCards.length)) * 100);
+                    const filterCounterText = currentFilter === 'owned' ? `${ownedInFolder} possédée(s)` : (currentFilter === 'missing' ? `${missingInFolder} manquante(s)` : `${ownedInFolder} / ${allCards.length}`);
+                    const progressPct = currentFilter === 'missing' ? Math.round((missingInFolder / Math.max(1, allCards.length)) * 100) : Math.round((ownedInFolder / Math.max(1, allCards.length)) * 100);
                     const barColor = currentFilter === 'missing' ? 'bg-dbz-orange' : 'bg-dbz-cyan';
-                    return `<div onclick="setChecklistFolder('${escapeHtml(f.code)}')" class="p-3.5 rounded-xl bg-dbz-dark border border-dbz-border hover:border-dbz-cyan cursor-pointer flex items-center gap-3.5 transition-all">
-                        <div class="w-16 h-22 shrink-0 rounded-lg overflow-hidden bg-black/60 border border-dbz-cyan/40 flex items-center justify-center"><img src="${imgSrc}" alt="${escapeHtml(f.code)}" onerror="this.onerror=null;this.src='${fallbackSrc}'" class="w-full h-full object-cover"></div>
-                        <div class="min-w-0 flex-1 space-y-1">
-                            <div class="flex items-center justify-between gap-2"><span class="px-2 py-0.5 rounded bg-dbz-card border border-dbz-cyan/50 text-dbz-cyan font-phantom font-black text-[11px]">${escapeHtml(f.code)}</span><span class="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">${escapeHtml(f.ratio)}</span></div>
-                            <div class="font-display text-sm text-white truncate">${escapeHtml(f.name)}</div>
-                            <div class="flex items-center justify-between text-[11px]"><span class="text-emerald-400 font-semibold">${escapeHtml(metaText)}</span><span class="text-dbz-gold font-bold">${filterCounterText}</span></div>
-                            <div class="w-full h-1.5 bg-black/60 rounded-full overflow-hidden"><div class="h-full ${barColor}" style="width:${progressPct}%"></div></div>
-                        </div>
-                    </div>`;
+                    return `<div onclick="setChecklistFolder('${escapeHtml(f.code)}')" class="p-3.5 rounded-xl bg-dbz-dark border border-dbz-border hover:border-dbz-cyan cursor-pointer flex items-center gap-3.5 transition-all"><div class="w-16 h-22 shrink-0 rounded-lg overflow-hidden bg-black/60 border border-dbz-cyan/40 flex items-center justify-center"><img src="${imgSrc}" alt="${escapeHtml(f.code)}" data-fb-idx="0" data-cl-state="loading" onload="handleChecklistImgLoad(this)" onerror="handleFolderThumbError(this, '${escapeHtml(f.prefix)}', '${escapeHtml(f.code)}')" class="w-full h-full object-cover"></div><div class="min-w-0 flex-1 space-y-1"><div class="flex items-center justify-between gap-2"><span class="px-2 py-0.5 rounded bg-dbz-card border border-dbz-cyan/50 text-dbz-cyan font-phantom font-black text-[11px]">${escapeHtml(f.code)}</span><span class="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">${escapeHtml(f.ratio)}</span></div><div class="font-display text-sm text-white truncate">${escapeHtml(f.name)}</div><div class="flex items-center justify-between text-[11px]"><span class="text-emerald-400 font-semibold">${escapeHtml(metaText)}</span><span class="text-dbz-gold font-bold">${filterCounterText}</span></div><div class="w-full h-1.5 bg-black/60 rounded-full overflow-hidden"><div class="h-full ${barColor}" style="width:${progressPct}%"></div></div></div></div>`;
                 }).join('') : `<div class="col-span-full p-6 text-center text-xs text-gray-400">${emptyMsg}</div>`}</div>`;
                 return;
             }
@@ -2016,9 +2112,7 @@
             if (currentFilter === 'owned') cards = cards.filter(c => ownedSet.has(c.code));
             if (currentFilter === 'missing') cards = cards.filter(c => !ownedSet.has(c.code));
             if (searchQ) cards = cards.filter(c => c.code.toLowerCase().includes(searchQ) || c.name.toLowerCase().includes(searchQ) || c.rarity.toLowerCase().includes(searchQ));
-            const emptyCardsMsg = currentFilter === 'owned'
-                ? 'Tu ne possèdes encore aucune carte dans ce dossier.'
-                : (currentFilter === 'missing' ? 'Aucune carte manquante dans ce dossier !' : 'Aucune carte dans ce filtre.');
+            const emptyCardsMsg = currentFilter === 'owned' ? 'Tu ne possèdes encore aucune carte dans ce dossier.' : (currentFilter === 'missing' ? 'Aucune carte manquante dans ce dossier !' : 'Aucune carte dans ce filtre.');
             content.innerHTML = `
                 <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/10 flex-wrap">
                     <button type="button" onclick="setChecklistFolder(null)" class="px-3 py-1.5 rounded-lg bg-dbz-dark border border-dbz-border text-xs font-semibold text-gray-200 hover:border-dbz-cyan"><i class="fa-solid fa-arrow-left mr-1"></i> Dossiers</button>
@@ -2029,17 +2123,8 @@
                     </div>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5">${cards.length ? cards.map(c => {
-                    const isOwned = ownedSet.has(c.code);
-                    const isLandscape = c.formatClass === 'cl-ratio-ticket-landscape' || c.formatClass === 'cl-ratio-landscape';
-                    const cardColClass = isLandscape ? 'col-span-2 sm:col-span-2 md:col-span-2' : '';
-                    return `<div class="${cardColClass} rounded-xl bg-dbz-dark border ${isOwned ? 'border-emerald-400 shadow-emerald-500/20 shadow-md' : 'border-dbz-border'} overflow-hidden flex flex-col justify-between">
-                        <div onclick="openChecklistCardFlipModal('${escapeHtml(c.code)}')" class="relative ${c.formatClass || 'cl-ratio-standard'} w-full cursor-pointer overflow-hidden cl-thumb-placeholder">
-                            <span class="pointer-events-none absolute inset-0 flex items-center justify-center font-phantom font-black text-xs text-dbz-gold/45 tracking-wider">${escapeHtml(c.code)}</span>
-                            <img src="${c.frontImg}" alt="${escapeHtml(c.code)}" data-cl-code="${escapeHtml(c.code)}" data-cl-idx="0" data-cl-fallback="${escapeHtml(c.placeholderFrontImg)}" onerror="handleChecklistImgError(this, 'front')" loading="eager" decoding="async" class="relative z-[1] w-full h-full object-cover">
-                            <span class="z-[2] absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/85 text-dbz-gold text-[9px] font-phantom font-black">${escapeHtml(c.rarity)}</span>
-                        </div>
-                        <div class="p-2 space-y-1.5"><div class="text-[11px] font-bold text-white truncate">${escapeHtml(c.code)}</div><button type="button" onclick="toggleOwnedCardCode('${escapeHtml(c.code)}')" class="w-full py-1 rounded-lg text-[10px] font-bold border ${isOwned ? 'bg-emerald-600 text-white border-emerald-300' : 'bg-dbz-card text-gray-300 border-dbz-border'}">${isOwned ? 'Possédée' : 'Marquer'}</button></div>
-                    </div>`;
+                    const isOwned = ownedSet.has(c.code), isLandscape = c.formatClass === 'cl-ratio-ticket-landscape' || c.formatClass === 'cl-ratio-landscape';
+                    return `<div data-cl-card-code="${escapeHtml(c.code)}" class="${isLandscape ? 'col-span-2 sm:col-span-2 md:col-span-2' : ''} rounded-xl bg-dbz-dark border ${isOwned ? 'border-emerald-400 shadow-emerald-500/20 shadow-md' : 'border-dbz-border'} overflow-hidden flex flex-col justify-between"><div onclick="openChecklistCardFlipModal('${escapeHtml(c.code)}')" class="relative ${c.formatClass || 'cl-ratio-standard'} w-full cursor-pointer overflow-hidden cl-thumb-placeholder"><span class="pointer-events-none absolute inset-0 flex items-center justify-center font-phantom font-black text-xs text-dbz-gold/45 tracking-wider">${escapeHtml(c.code)}</span><img src="${c.frontImg}" alt="${escapeHtml(c.code)}" data-cl-code="${escapeHtml(c.code)}" data-cl-idx="0" data-cl-state="loading" data-cl-fallback="${escapeHtml(c.placeholderFrontImg)}" onload="handleChecklistImgLoad(this)" onerror="handleChecklistImgError(this, 'front')" loading="eager" decoding="async" class="relative z-[1] w-full h-full object-cover"><span class="z-[2] absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/85 text-dbz-gold text-[9px] font-phantom font-black">${escapeHtml(c.rarity)}</span></div><div class="p-2 space-y-1.5"><div class="text-[11px] font-bold text-white truncate">${escapeHtml(c.code)}</div><button type="button" data-cl-toggle-btn="${escapeHtml(c.code)}" onclick="toggleOwnedCardCode('${escapeHtml(c.code)}')" class="w-full py-1 rounded-lg text-[10px] font-bold border ${isOwned ? 'bg-emerald-600 text-white border-emerald-300' : 'bg-dbz-card text-gray-300 border-dbz-border'}">${isOwned ? 'Possédée' : 'Marquer'}</button></div></div>`;
                 }).join('') : `<div class="col-span-full p-6 text-center text-xs text-gray-400">${emptyCardsMsg}</div>`}</div>
             `;
         }
@@ -2050,27 +2135,33 @@
             appState.ownedCards = Array.from(set); savePersistentState(); saveChecklistToSupabase(); updateChecklistGlobalProgress(); renderChecklistModal();
             showToast(owned ? `Dossier ${folderCode} coché.` : `Dossier ${folderCode} décoché.`, 'info');
         }
+        function updateChecklistCardDomState(code, isOwned) {
+            const cardEl = document.querySelector(`[data-cl-card-code="${CSS.escape(code)}"]`);
+            if (!cardEl) return false;
+            cardEl.classList.toggle('border-emerald-400', isOwned);
+            cardEl.classList.toggle('shadow-emerald-500/20', isOwned);
+            cardEl.classList.toggle('shadow-md', isOwned);
+            cardEl.classList.toggle('border-dbz-border', !isOwned);
+            const btn = cardEl.querySelector(`[data-cl-toggle-btn="${CSS.escape(code)}"]`);
+            if (btn) {
+                btn.className = `w-full py-1 rounded-lg text-[10px] font-bold border ${isOwned ? 'bg-emerald-600 text-white border-emerald-300' : 'bg-dbz-card text-gray-300 border-dbz-border'}`;
+                btn.textContent = isOwned ? 'Possédée' : 'Marquer';
+            }
+            return true;
+        }
         function toggleOwnedCardCode(code) {
             if (!code) return;
             const set = new Set(appState.ownedCards || []);
-            if (set.has(code)) set.delete(code); else set.add(code);
-            appState.ownedCards = Array.from(set);
-            savePersistentState();
-            saveChecklistToSupabase();
-            updateChecklistGlobalProgress();
-            renderChecklistModal();
+            const nextOwned = !set.has(code);
+            if (nextOwned) set.add(code); else set.delete(code);
+            appState.ownedCards = Array.from(set); savePersistentState(); saveChecklistToSupabase(); updateChecklistGlobalProgress();
+            const currentFilter = appState.checklistFilter || 'all';
+            const updatedInDom = currentFilter === 'all' ? updateChecklistCardDomState(code, nextOwned) : false;
+            if (!updatedInDom) renderChecklistModal();
             updateChecklistFlipModalButton();
         }
         function exportChecklistBackup() {
-            const payload = {
-                exportedAt: new Date().toISOString(),
-                ownedCards: appState.ownedCards || []
-            };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `dbz_phantom_checklist_${Date.now()}.json`;
-            a.click();
+            downloadJsonWithCleanup({ exportedAt: new Date().toISOString(), ownedCards: appState.ownedCards || [] }, `dbz_phantom_checklist_${Date.now()}.json`);
             showToast('Checklist exportée en JSON.', 'success');
         }
         function updateChecklistFlipModalButton() {
@@ -2081,285 +2172,122 @@
         }
 
         // === SYSTÈME RÉVÉLATION EAU (CARTES SG) ===
-        let sgWaterState = {
-            active: false,
-            isDrawing: false,
-            card: null,
-            ctx: null,
-            revealImg: null,
-            lastSampleTime: 0,
-            lastSoundTime: 0,
-            lastPctValue: 0
-        };
-
         function playSgWaterScratchSound(intensity = 1) {
             if (!soundEffectsEnabled) return;
-            const nowMs = Date.now();
-            if (nowMs - sgWaterState.lastSoundTime < 75) return;
-            sgWaterState.lastSoundTime = nowMs;
+            const nowMs = Date.now(); if (nowMs - sgWaterState.lastSoundTime < 75) return; sgWaterState.lastSoundTime = nowMs;
             try {
-                const Ctx = window.AudioContext || window.webkitAudioContext;
-                if (!Ctx) return;
-                if (!audioCtx) audioCtx = new Ctx();
-                if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-
-                const now = audioCtx.currentTime;
-                const duration = 0.085;
-                const bufferSize = Math.max(1, Math.floor(audioCtx.sampleRate * duration));
-                const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-                const data = noiseBuffer.getChannelData(0);
-                for (let i = 0; i < bufferSize; i++) {
-                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.65));
-                }
-
-                const noise = audioCtx.createBufferSource();
-                noise.buffer = noiseBuffer;
-
-                const filter = audioCtx.createBiquadFilter();
-                filter.type = 'bandpass';
-                const baseFreq = 1350 + Math.random() * 900;
-                filter.frequency.setValueAtTime(baseFreq, now);
-                filter.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + duration);
-                filter.Q.setValueAtTime(3.2, now);
-
-                const gain = audioCtx.createGain();
-                const vol = Math.min(0.11, 0.055 * intensity);
-                gain.gain.setValueAtTime(0.001, now);
-                gain.gain.linearRampToValueAtTime(vol, now + 0.015);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-                noise.connect(filter);
-                filter.connect(gain);
-                gain.connect(audioCtx.destination);
-                noise.start(now);
-                noise.stop(now + duration);
-
-                const osc = audioCtx.createOscillator();
-                const oscGain = audioCtx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(1180 + Math.random() * 480, now);
-                osc.frequency.exponentialRampToValueAtTime(1920 + Math.random() * 420, now + 0.07);
-                oscGain.gain.setValueAtTime(0.022, now);
-                oscGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.075);
-                osc.connect(oscGain);
-                oscGain.connect(audioCtx.destination);
-                osc.start(now);
-                osc.stop(now + 0.08);
+                const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
+                if (!audioCtx) audioCtx = new Ctx(); if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+                const now = audioCtx.currentTime, duration = 0.085, bufferSize = Math.max(1, Math.floor(audioCtx.sampleRate * duration));
+                const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate), data = noiseBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.65));
+                const noise = audioCtx.createBufferSource(); noise.buffer = noiseBuffer;
+                const filter = audioCtx.createBiquadFilter(); filter.type = 'bandpass'; const baseFreq = 1350 + Math.random() * 900;
+                filter.frequency.setValueAtTime(baseFreq, now); filter.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + duration); filter.Q.setValueAtTime(3.2, now);
+                const gain = audioCtx.createGain(); gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(Math.min(0.11, 0.055 * intensity), now + 0.015); gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination); noise.start(now); noise.stop(now + duration);
             } catch (_) {}
         }
 
         function updateSgShineOverlay(clientX, clientY, active) {
-            const shine = document.getElementById('cl-sg-shine-overlay');
-            const canvas = document.getElementById('cl-sg-water-canvas');
+            const shine = document.getElementById('cl-sg-shine-overlay'), canvas = document.getElementById('cl-sg-water-canvas');
             if (!shine || !canvas) return;
             shine.classList.toggle('hidden', !sgWaterState.active);
-            if (!sgWaterState.active) {
-                shine.style.opacity = '0';
-                return;
-            }
-            if (!active || typeof clientX !== 'number' || typeof clientY !== 'number') {
-                shine.style.opacity = '0';
-                return;
-            }
+            if (!sgWaterState.active || !active || typeof clientX !== 'number' || typeof clientY !== 'number') { shine.style.opacity = '0'; return; }
             const rect = canvas.getBoundingClientRect();
             const xPct = Math.max(0, Math.min(100, ((clientX - rect.left) / Math.max(1, rect.width)) * 100));
             const yPct = Math.max(0, Math.min(100, ((clientY - rect.top) / Math.max(1, rect.height)) * 100));
-            shine.style.setProperty('--sg-x', `${xPct.toFixed(1)}%`);
-            shine.style.setProperty('--sg-y', `${yPct.toFixed(1)}%`);
-            shine.style.opacity = '1';
+            shine.style.setProperty('--sg-x', `${xPct.toFixed(1)}%`); shine.style.setProperty('--sg-y', `${yPct.toFixed(1)}%`); shine.style.opacity = '1';
         }
 
         function loadSgImageWithFallback(sources, onLoaded) {
             let idx = 0;
             const tryNext = () => {
-                if (idx >= sources.length) {
-                    onLoaded(null);
-                    return;
-                }
-                const img = new Image();
-                img.crossOrigin = 'anonymous';
-                img.onload = () => onLoaded(img);
-                img.onerror = () => {
-                    idx++;
-                    tryNext();
-                };
-                img.src = sources[idx];
+                if (idx >= sources.length) return onLoaded(null);
+                const img = new Image(); img.crossOrigin = 'anonymous';
+                img.onload = () => onLoaded(img); img.onerror = () => { idx++; tryNext(); }; img.src = sources[idx];
             };
             tryNext();
         }
 
         function initSgWaterReveal(card) {
-            const canvas = document.getElementById('cl-sg-water-canvas');
-            const controls = document.getElementById('cl-sg-water-controls');
-            const pctEl = document.getElementById('cl-sg-reveal-pct');
+            const canvas = document.getElementById('cl-sg-water-canvas'), controls = document.getElementById('cl-sg-water-controls'), pctEl = document.getElementById('cl-sg-reveal-pct');
             if (!canvas || !controls) return;
-
             const isSg = card?.rarity === 'SG';
-            sgWaterState.active = Boolean(isSg);
-            sgWaterState.card = isSg ? card : null;
-            sgWaterState.isDrawing = false;
-            sgWaterState.revealImg = null;
-            sgWaterState.lastPctValue = 0;
-
-            controls.classList.toggle('hidden', !isSg);
-            canvas.classList.add('hidden');
-            if (pctEl) pctEl.textContent = '0%';
-            updateSgShineOverlay(null, null, false);
-
-            if (!isSg) {
-                const ctx = canvas.getContext('2d');
-                if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
-                return;
-            }
-
-            const ctx = canvas.getContext('2d', { willReadFrequently: true });
-            sgWaterState.ctx = ctx;
+            sgWaterState.active = Boolean(isSg); sgWaterState.card = isSg ? card : null; sgWaterState.isDrawing = false; sgWaterState.revealImg = null; sgWaterState.lastPctValue = 0;
+            controls.classList.toggle('hidden', !isSg); canvas.classList.add('hidden'); if (pctEl) pctEl.textContent = '0%'; updateSgShineOverlay(null, null, false);
+            if (!isSg) { const ctx = canvas.getContext('2d'); if (ctx && canvas.width && canvas.height) ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
+            const ctx = canvas.getContext('2d', { willReadFrequently: true }); sgWaterState.ctx = ctx;
             if (ctx && canvas.width && canvas.height) ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            const revealSources = [
-                ...(card.frontCandidates || []),
-                card.frontImg,
-                card.fallbackFrontImg,
-                `https://placehold.co/360x500/0C1E24/FFD43B?text=${encodeURIComponent(card.code + '+DRY')}`
-            ].filter(Boolean);
-
+            const revealSources = [...(card.frontCandidates || []), card.frontImg, card.fallbackFrontImg, `https://placehold.co/360x500/0C1E24/FFD43B?text=${encodeURIComponent(card.code + '+DRY')}`].filter(Boolean);
             const targetCode = card.code;
             loadSgImageWithFallback(revealSources, (img) => {
-                if (!sgWaterState.active || sgWaterState.card?.code !== targetCode) return;
-                sgWaterState.revealImg = img;
-                resetSgWaterReveal();
+                if (!sgWaterState.active || sgWaterState.card?.code !== targetCode || appState.checklistActiveCardCode !== targetCode) return;
+                sgWaterState.revealImg = img; resetSgWaterReveal();
                 if (!appState.checklistFlipped) canvas.classList.remove('hidden');
             });
         }
 
         function resetSgWaterReveal() {
-            const canvas = document.getElementById('cl-sg-water-canvas');
-            const pctEl = document.getElementById('cl-sg-reveal-pct');
+            const canvas = document.getElementById('cl-sg-water-canvas'), pctEl = document.getElementById('cl-sg-reveal-pct');
             if (!canvas || !sgWaterState.active) return;
-
             const rect = canvas.getBoundingClientRect();
-            const w = Math.max(180, Math.round(rect.width || 280));
-            const h = Math.max(220, Math.round(rect.height || 390));
-            canvas.width = w;
-            canvas.height = h;
-
-            const ctx = canvas.getContext('2d', { willReadFrequently: true });
-            sgWaterState.ctx = ctx;
-            ctx.globalCompositeOperation = 'source-over';
-            ctx.clearRect(0, 0, w, h);
-
-            if (sgWaterState.revealImg) {
-                ctx.drawImage(sgWaterState.revealImg, 0, 0, w, h);
-            } else {
-                const grad = ctx.createLinearGradient(0, 0, w, h);
-                grad.addColorStop(0, '#0EA5E9');
-                grad.addColorStop(1, '#18F2B2');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, w, h);
-            }
-
-            sgWaterState.lastPctValue = 0;
-            if (pctEl) pctEl.textContent = '0%';
+            const rawW = Math.max(180, Math.round(rect.width || 280));
+            const rawH = Math.max(220, Math.round(rect.height || 390));
+            const scale = Math.min(1, 320 / rawW);
+            const w = Math.max(140, Math.round(rawW * scale));
+            const h = Math.max(180, Math.round(rawH * scale));
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true }); sgWaterState.ctx = ctx;
+            ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, w, h);
+            if (sgWaterState.revealImg) ctx.drawImage(sgWaterState.revealImg, 0, 0, w, h);
+            else { const grad = ctx.createLinearGradient(0, 0, w, h); grad.addColorStop(0, '#0EA5E9'); grad.addColorStop(1, '#18F2B2'); ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h); }
+            sgWaterState.lastPctValue = 0; if (pctEl) pctEl.textContent = '0%';
         }
 
         function computeSgRevealedPercentage() {
-            const canvas = document.getElementById('cl-sg-water-canvas');
-            const pctEl = document.getElementById('cl-sg-reveal-pct');
+            const canvas = document.getElementById('cl-sg-water-canvas'), pctEl = document.getElementById('cl-sg-reveal-pct');
             if (!canvas || !sgWaterState.ctx || !pctEl) return;
-
             try {
-                const { width, height } = canvas;
-                const data = sgWaterState.ctx.getImageData(0, 0, width, height).data;
-                let transparentPixels = 0;
-                let sampled = 0;
-                for (let i = 3; i < data.length; i += 64) {
-                    sampled++;
-                    if (data[i] < 40) transparentPixels++;
-                }
+                const { width, height } = canvas, data = sgWaterState.ctx.getImageData(0, 0, width, height).data;
+                let transparentPixels = 0, sampled = 0;
+                for (let i = 3; i < data.length; i += 64) { sampled++; if (data[i] < 40) transparentPixels++; }
                 const rawPct = sampled ? Math.min(100, Math.round((transparentPixels / sampled) * 100)) : 0;
                 const stablePct = Math.max(sgWaterState.lastPctValue, rawPct);
-                sgWaterState.lastPctValue = stablePct;
-                pctEl.textContent = `${stablePct}%`;
+                sgWaterState.lastPctValue = stablePct; pctEl.textContent = `${stablePct}%`;
             } catch (_) {}
         }
 
         function scratchSgWaterAt(clientX, clientY) {
-            const canvas = document.getElementById('cl-sg-water-canvas');
-            const ctx = sgWaterState.ctx;
+            const canvas = document.getElementById('cl-sg-water-canvas'), ctx = sgWaterState.ctx;
             if (!sgWaterState.active || !canvas || !ctx) return;
-
-            const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / Math.max(1, rect.width);
-            const scaleY = canvas.height / Math.max(1, rect.height);
-            const x = (clientX - rect.left) * scaleX;
-            const y = (clientY - rect.top) * scaleY;
-
-            ctx.save();
-            ctx.globalCompositeOperation = 'destination-out';
+            const rect = canvas.getBoundingClientRect(), x = ((clientX - rect.left) * canvas.width) / Math.max(1, rect.width), y = ((clientY - rect.top) * canvas.height) / Math.max(1, rect.height);
+            ctx.save(); ctx.globalCompositeOperation = 'destination-out';
             const radius = Math.max(44, Math.min(canvas.width, canvas.height) * 0.24);
             const grad = ctx.createRadialGradient(x, y, radius * 0.2, x, y, radius);
-            grad.addColorStop(0, 'rgba(0,0,0,0.98)');
-            grad.addColorStop(0.72, 'rgba(0,0,0,0.72)');
-            grad.addColorStop(1, 'rgba(0,0,0,0)');
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.arc(x, y, radius, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-
-            updateSgShineOverlay(clientX, clientY, true);
-            playSgWaterScratchSound(1.05);
-
-            const now = Date.now();
-            if (now - sgWaterState.lastSampleTime > 200) {
-                sgWaterState.lastSampleTime = now;
-                computeSgRevealedPercentage();
-            }
+            grad.addColorStop(0, 'rgba(0,0,0,0.98)'); grad.addColorStop(0.72, 'rgba(0,0,0,0.72)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+            updateSgShineOverlay(clientX, clientY, true); playSgWaterScratchSound(1.05);
+            const now = Date.now(); if (now - sgWaterState.lastSampleTime > 200) { sgWaterState.lastSampleTime = now; computeSgRevealedPercentage(); }
         }
 
         function bindSgWaterEvents() {
-            const canvas = document.getElementById('cl-sg-water-canvas');
-            if (!canvas || canvas.dataset.bound === '1') return;
-            canvas.dataset.bound = '1';
-
-            canvas.addEventListener('pointerdown', (e) => {
-                if (!sgWaterState.active) return;
-                e.stopPropagation();
-                sgWaterState.isDrawing = true;
-                canvas.setPointerCapture?.(e.pointerId);
-                scratchSgWaterAt(e.clientX, e.clientY);
-            });
-
-            canvas.addEventListener('pointermove', (e) => {
-                if (!sgWaterState.active || !sgWaterState.isDrawing) return;
-                e.stopPropagation();
-                scratchSgWaterAt(e.clientX, e.clientY);
-            });
-
-            const endScratch = (e) => {
-                if (!sgWaterState.isDrawing) return;
-                sgWaterState.isDrawing = false;
-                updateSgShineOverlay(null, null, false);
-                try { canvas.releasePointerCapture?.(e.pointerId); } catch (_) {}
-                computeSgRevealedPercentage();
-            };
-
-            canvas.addEventListener('pointerup', endScratch);
-            canvas.addEventListener('pointercancel', endScratch);
+            const canvas = document.getElementById('cl-sg-water-canvas'); if (!canvas || canvas.dataset.bound === '1') return; canvas.dataset.bound = '1';
+            canvas.addEventListener('pointerdown', (e) => { if (!sgWaterState.active) return; e.stopPropagation(); sgWaterState.isDrawing = true; canvas.setPointerCapture?.(e.pointerId); scratchSgWaterAt(e.clientX, e.clientY); });
+            canvas.addEventListener('pointermove', (e) => { if (!sgWaterState.active || !sgWaterState.isDrawing) return; e.stopPropagation(); scratchSgWaterAt(e.clientX, e.clientY); });
+            const endScratch = (e) => { if (!sgWaterState.isDrawing) return; sgWaterState.isDrawing = false; updateSgShineOverlay(null, null, false); try { canvas.releasePointerCapture?.(e.pointerId); } catch (_) {} computeSgRevealedPercentage(); };
+            canvas.addEventListener('pointerup', endScratch); canvas.addEventListener('pointercancel', endScratch);
         }
 
         function preloadChecklistNeighbor(code, delta) {
-            const { pool, idx } = getChecklistFlipNeighbors(code);
-            if (!pool.length || idx < 0) return;
-            const neighbor = pool[(idx + delta + pool.length) % pool.length];
-            if (!neighbor?.frontImg) return;
-            const img = new Image();
-            img.decoding = 'async';
-            img.src = neighbor.rarity === 'SG' && neighbor.wetRevealImg ? neighbor.wetRevealImg : neighbor.frontImg;
+            const { pool, idx } = getChecklistFlipNeighbors(code); if (!pool.length || idx < 0) return;
+            const neighbor = pool[(idx + delta + pool.length) % pool.length]; if (!neighbor?.frontImg) return;
+            const img = new Image(); img.decoding = 'async'; img.src = neighbor.rarity === 'SG' && neighbor.wetRevealImg ? neighbor.wetRevealImg : neighbor.frontImg;
         }
 
         function openChecklistCardFlipModal(code) {
             const card = getAllChecklistCards().find(c => c.code === code); if (!card) return;
+            if (clFlipTransitionTimer) { clearTimeout(clFlipTransitionTimer); clFlipTransitionTimer = null; }
             appState.checklistActiveCardCode = code; appState.checklistFlipped = false;
             const flipContainer = document.querySelector('#checklist-card-flip-modal .card-flip-container');
             if (flipContainer) {
@@ -2378,45 +2306,28 @@
                 if (!el) return;
                 const list = (kind === 'back' ? cardObj.backCandidates : cardObj.frontCandidates) || [];
                 const placeholder = kind === 'back' ? cardObj.placeholderBackImg : cardObj.placeholderFrontImg;
-                el.dataset.clCode = cardObj.code;
-                el.dataset.clIdx = '0';
-                el.dataset.clFallback = placeholder;
-                delete el.dataset.clDone;
-                el.classList.remove('opacity-0');
-                el.onerror = () => handleChecklistImgError(el, kind);
-                el.src = list[0] || placeholder;
+                el.dataset.clCode = cardObj.code; el.dataset.clIdx = '0'; el.dataset.clState = 'loading'; el.dataset.clFallback = placeholder; delete el.dataset.clDone;
+                el.classList.remove('opacity-0'); el.onload = () => handleChecklistImgLoad(el); el.onerror = () => handleChecklistImgError(el, kind); el.src = list[0] || placeholder;
             };
-            const isSg = card.rarity === 'SG';
-            const sgFrontCard = isSg && card.wetCandidates?.length
-                ? { ...card, frontCandidates: card.wetCandidates }
-                : card;
-            bindMultiFormat(frontEl, sgFrontCard, 'front');
-            bindMultiFormat(backEl, card, 'back');
-            bindSgWaterEvents();
-            bindChecklistFlipSwipe();
-            updateChecklistFlipModalButton();
-            openModal('checklist-card-flip-modal');
+            const sgFrontCard = card.rarity === 'SG' && card.wetCandidates?.length ? { ...card, frontCandidates: card.wetCandidates } : card;
+            bindMultiFormat(frontEl, sgFrontCard, 'front'); bindMultiFormat(backEl, card, 'back');
+            bindSgWaterEvents(); bindChecklistFlipSwipe(); updateChecklistFlipModalButton(); openModal('checklist-card-flip-modal');
             requestAnimationFrame(() => initSgWaterReveal(card));
-            preloadChecklistNeighbor(code, 1);
-            preloadChecklistNeighbor(code, -1);
+            preloadChecklistNeighbor(code, 1); preloadChecklistNeighbor(code, -1);
         }
-        let clFlipTransitionTimer = null;
+
         function toggleChecklistCardFlip() {
+            const expectedCode = appState.checklistActiveCardCode;
             appState.checklistFlipped = !appState.checklistFlipped;
-            const inner = document.getElementById('cl-flip-inner');
-            inner?.classList.toggle('card-flipped', appState.checklistFlipped);
-            const canvas = document.getElementById('cl-sg-water-canvas');
-            const shine = document.getElementById('cl-sg-shine-overlay');
-            if (clFlipTransitionTimer) clearTimeout(clFlipTransitionTimer);
+            const inner = document.getElementById('cl-flip-inner'); inner?.classList.toggle('card-flipped', appState.checklistFlipped);
+            const canvas = document.getElementById('cl-sg-water-canvas'), shine = document.getElementById('cl-sg-shine-overlay');
+            if (clFlipTransitionTimer) { clearTimeout(clFlipTransitionTimer); clFlipTransitionTimer = null; }
             if (sgWaterState.active && canvas) {
-                if (appState.checklistFlipped) {
-                    canvas.classList.add('hidden');
-                    if (shine) shine.style.opacity = '0';
-                } else {
+                if (appState.checklistFlipped) { canvas.classList.add('hidden'); if (shine) shine.style.opacity = '0'; }
+                else {
                     clFlipTransitionTimer = setTimeout(() => {
-                        if (!appState.checklistFlipped && sgWaterState.active && sgWaterState.revealImg) {
-                            canvas.classList.remove('hidden');
-                        }
+                        clFlipTransitionTimer = null;
+                        if (!appState.checklistFlipped && sgWaterState.active && sgWaterState.revealImg && appState.checklistActiveCardCode === expectedCode && !document.getElementById('checklist-card-flip-modal')?.classList.contains('hidden')) canvas.classList.remove('hidden');
                     }, 340);
                 }
             }
@@ -2425,78 +2336,38 @@
         function toggleOwnedFromFlipModal() { const code = appState.checklistActiveCardCode; if (code) toggleOwnedCardCode(code); }
 
         function getChecklistFlipNeighbors(code) {
-            const folder = appState.checklistActiveFolder
-                ? CHECKLIST_FOLDERS.find(f => f.code === appState.checklistActiveFolder)
-                : null;
+            const folder = appState.checklistActiveFolder ? CHECKLIST_FOLDERS.find(f => f.code === appState.checklistActiveFolder) : null;
             const pool = folder ? getChecklistFolderCards(folder) : getAllChecklistCards();
-            const idx = pool.findIndex(c => c.code === code);
-            return { pool, idx };
+            return { pool, idx: pool.findIndex(c => c.code === code) };
         }
-
         function navigateChecklistFlipCard(delta) {
-            const code = appState.checklistActiveCardCode;
-            if (!code) return;
-            const { pool, idx } = getChecklistFlipNeighbors(code);
-            if (!pool.length || idx < 0) return;
-            const nextIdx = (idx + delta + pool.length) % pool.length;
-            const nextCard = pool[nextIdx];
-            if (nextCard?.code) {
-                playUiSound('click');
-                openChecklistCardFlipModal(nextCard.code);
-            }
+            const code = appState.checklistActiveCardCode; if (!code) return;
+            const { pool, idx } = getChecklistFlipNeighbors(code); if (!pool.length || idx < 0) return;
+            const nextCard = pool[(idx + delta + pool.length) % pool.length];
+            if (nextCard?.code) { playUiSound('click'); openChecklistCardFlipModal(nextCard.code); }
         }
 
-        let clFlipSwipeStartX = null;
-        let clFlipSwipeStartY = null;
-        let clFlipSwipeActive = false;
-
+        let clFlipSwipeStartX = null, clFlipSwipeStartY = null, clFlipSwipeActive = false;
         function bindChecklistFlipSwipe() {
             const container = document.querySelector('#checklist-card-flip-modal .card-flip-container');
-            if (!container || container.dataset.swipeBound === '1') return;
-            container.dataset.swipeBound = '1';
-
-            container.addEventListener('pointerdown', (e) => {
-                if (sgWaterState.active && e.target?.id === 'cl-sg-water-canvas') return;
-                if (e.target?.closest('button')) return;
-                clFlipSwipeStartX = e.clientX;
-                clFlipSwipeStartY = e.clientY;
-                clFlipSwipeActive = true;
-            }, { passive: true });
-
+            if (!container || container.dataset.swipeBound === '1') return; container.dataset.swipeBound = '1';
+            container.addEventListener('pointerdown', (e) => { if (sgWaterState.active && e.target?.id === 'cl-sg-water-canvas') return; if (e.target?.closest('button')) return; clFlipSwipeStartX = e.clientX; clFlipSwipeStartY = e.clientY; clFlipSwipeActive = true; }, { passive: true });
             container.addEventListener('pointermove', (e) => {
                 if (!clFlipSwipeActive || clFlipSwipeStartX === null) return;
-                const dx = e.clientX - clFlipSwipeStartX;
-                const dy = e.clientY - clFlipSwipeStartY;
+                const dx = e.clientX - clFlipSwipeStartX, dy = e.clientY - clFlipSwipeStartY;
                 if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.25) {
                     const inner = document.getElementById('cl-flip-inner');
-                    if (inner && !appState.checklistFlipped) {
-                        const clamped = Math.max(-70, Math.min(70, dx * 0.45));
-                        inner.style.transition = 'none';
-                        inner.style.transform = `translateX(${clamped}px) rotate(${clamped * 0.08}deg)`;
-                    }
+                    if (inner && !appState.checklistFlipped) { const clamped = Math.max(-70, Math.min(70, dx * 0.45)); inner.style.transition = 'none'; inner.style.transform = `translateX(${clamped}px) rotate(${clamped * 0.08}deg)`; }
                 }
             }, { passive: true });
-
             const finishSwipe = (e) => {
                 if (!clFlipSwipeActive || clFlipSwipeStartX === null) return;
-                const dx = e.clientX - clFlipSwipeStartX;
-                const dy = e.clientY - clFlipSwipeStartY;
-                const inner = document.getElementById('cl-flip-inner');
-                if (inner) {
-                    inner.style.transition = '';
-                    inner.style.transform = '';
-                }
-                clFlipSwipeActive = false;
-                clFlipSwipeStartX = null;
-                clFlipSwipeStartY = null;
-
-                if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.25) {
-                    navigateChecklistFlipCard(dx < 0 ? 1 : -1);
-                }
+                const dx = e.clientX - clFlipSwipeStartX, dy = e.clientY - clFlipSwipeStartY, inner = document.getElementById('cl-flip-inner');
+                if (inner) { inner.style.transition = ''; inner.style.transform = ''; }
+                clFlipSwipeActive = false; clFlipSwipeStartX = null; clFlipSwipeStartY = null;
+                if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.25) navigateChecklistFlipCard(dx < 0 ? 1 : -1);
             };
-
-            container.addEventListener('pointerup', finishSwipe);
-            container.addEventListener('pointercancel', finishSwipe);
+            container.addEventListener('pointerup', finishSwipe); container.addEventListener('pointercancel', finishSwipe);
         }
 
         function handleSmartBack() {
