@@ -275,9 +275,11 @@
             #shops-grid { grid-template-columns: 1fr !important; gap: 0.85rem !important; }
             #shop-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.65rem !important; }
         }
-    
+            /* Vue checklist dans la même page : l'accueil est masqué, la checklist prend l'écran */
         .checklist-inline { position: static !important; background: none !important; backdrop-filter: none !important; padding: 0 !important; display: flex !important; width: 100%; }
         .checklist-inline > div { max-width: 100% !important; max-height: none !important; width: 100%; margin: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0 !important; }
+        body.view-checklist > *:not(#checklist-modal):not(header):not(script):not(style):not([class*="fixed"]) { display: none !important; }
+        body.view-checklist #checklist-modal { padding: 16px !important; }
 </style>
 </head>
 <body class="min-h-screen flex flex-col pb-6 font-sans antialiased selection:bg-dbz-orange selection:text-white">
@@ -787,7 +789,7 @@
                 <div class="flex items-center justify-between gap-2 text-[11px] font-bold"><span class="text-gray-300">Progression</span><span id="checklist-global-progress-text" class="text-dbz-cyan font-phantom">0 / 0 (0%)</span></div>
                 <div class="w-full h-2 mt-1.5 bg-black/60 rounded-full overflow-hidden border border-white/10"><div id="checklist-global-progress-bar" class="h-full bg-gradient-to-r from-dbz-cyan via-emerald-400 to-dbz-gold transition-all" style="width: 0%"></div></div>
             </div>
-            <button id="checklist-back-btn" type="button" onclick="setChecklistFolder(null)" class="hidden w-full py-2 rounded-xl bg-dbz-dark border-2 border-dbz-cyan text-dbz-cyan font-bold text-sm shrink-0"><i class="fa-solid fa-arrow-left mr-2"></i>Back</button>
+            <button id="checklist-back-btn" type="button" onclick="checklistBack()" class="w-full py-2 rounded-xl bg-dbz-dark border-2 border-dbz-cyan text-dbz-cyan font-bold text-sm shrink-0"><i class="fa-solid fa-arrow-left mr-2"></i>Back</button>
             <div id="checklist-tabs-bar" class="flex flex-col gap-2 shrink-0"></div>
             <div class="flex items-center gap-2 shrink-0">
                 <div class="relative flex-1 min-w-0">
@@ -959,6 +961,7 @@
         }
         function hideModal(id) {
             document.getElementById(id)?.classList.add('hidden');
+            if (id === 'checklist-modal') { document.body.classList.remove('view-checklist'); document.getElementById(id)?.classList.remove('checklist-inline'); }
             if (id === 'checklist-card-flip-modal') cleanupChecklistFlipModalState();
             if (id === 'image-lightbox-modal') unlockLandscapeAfterZoom();
         }
@@ -2089,14 +2092,21 @@
             if (!supabaseClient || !appState.currentUser?.discordId) return;
             try { await supabaseClient.from('user_checklists').upsert({ discord_id: String(appState.currentUser.discordId), owned_cards: appState.ownedCards || [], updated_at: new Date().toISOString() }); } catch (_) {}
         }
-        function openChecklistModal() { location.href = 'checklist.html'; return;
+        function openChecklistModal() {
             appState.newsSeen.checklistSeenVersion = CHECKLIST_NEWS_VERSION; saveNewsSeen(); updateAllNewsBadges(); updateChecklistGlobalProgress();
-            openModal('checklist-modal'); renderChecklistModal();
+            const cl = document.getElementById('checklist-modal');
+            if (cl) { cl.classList.add('checklist-inline'); document.body.classList.add('view-checklist'); }
+            openModal('checklist-modal'); renderChecklistModal(); window.scrollTo({ top: 0 });
             if (supabaseClient && appState.currentUser?.discordId) {
                 syncChecklistFromSupabase().then(() => { if (!document.getElementById('checklist-modal')?.classList.contains('hidden')) renderChecklistModal(); });
             }
         }
         function setChecklistTab(tab) { appState.checklistCurrentTab = tab; appState.checklistActiveFolder = null; renderChecklistModal(); }
+        // Bouton Back : dans un dossier, revient à la liste des dossiers ; sinon ferme la checklist (retour à l'accueil)
+        function checklistBack() {
+            if (appState.checklistActiveFolder) setChecklistFolder(null);
+            else closeModal('checklist-modal');
+        }
         function setChecklistFolder(code) {
             if (code) {
                 // Entrer dans un dossier crée une étape de retour arrière
@@ -2133,7 +2143,6 @@
         function renderChecklistModal() {
             const tabsBar = document.getElementById('checklist-tabs-bar'), content = document.getElementById('checklist-content');
             if (!tabsBar || !content) return;
-            document.getElementById('checklist-back-btn')?.classList.toggle('hidden', !appState.checklistActiveFolder);
             const currentTab = appState.checklistCurrentTab || 'all', currentFilter = appState.checklistFilter || 'all', currentRarity = appState.checklistRarityFilter || '';
             const numberedCount = CHECKLIST_FOLDERS.filter(f => f.tab === 'numbered').reduce((s, f) => s + f.count, 0);
             const ticketsCount = CHECKLIST_FOLDERS.filter(f => f.tab === 'tickets').reduce((s, f) => s + f.count, 0);
