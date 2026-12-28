@@ -968,10 +968,17 @@
             if (history.state && history.state.dbzModal === id) { try { history.back(); } catch (_) {} }
         }
         window.addEventListener('popstate', () => {
+            // 1) carte / fenêtres au-dessus de la checklist
             for (const id of MODALS_RETOUR) {
+                if (id === 'checklist-modal') continue;
                 const el = document.getElementById(id);
                 if (el && !el.classList.contains('hidden')) { hideModal(id); return; }
             }
+            // 2) dossier ouvert -> liste des dossiers
+            if (appState.checklistActiveFolder) { appState.checklistActiveFolder = null; renderChecklistModal(); return; }
+            // 3) checklist -> accueil
+            const cl = document.getElementById('checklist-modal');
+            if (cl && !cl.classList.contains('hidden')) hideModal('checklist-modal');
         });
         function downloadJsonWithCleanup(payload, filename) {
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -2083,7 +2090,16 @@
             }
         }
         function setChecklistTab(tab) { appState.checklistCurrentTab = tab; appState.checklistActiveFolder = null; renderChecklistModal(); }
-        function setChecklistFolder(code) { appState.checklistActiveFolder = code || null; renderChecklistModal(); }
+        function setChecklistFolder(code) {
+            if (code) {
+                // Entrer dans un dossier crée une étape de retour arrière
+                if (!appState.checklistActiveFolder) { try { history.pushState({ dbzFolder: true }, ''); } catch (_) {} }
+                appState.checklistActiveFolder = code; renderChecklistModal(); return;
+            }
+            // Bouton « Dossiers » : on revient par l'historique, comme le geste retour
+            if (history.state && history.state.dbzFolder) { history.back(); return; }
+            appState.checklistActiveFolder = null; renderChecklistModal();
+        }
         function setChecklistFilter(filter) { appState.checklistFilter = filter || 'all'; renderChecklistModal(); }
         function setChecklistCategoryFilter(category) { setChecklistTab(category || 'all'); }
         function setChecklistRarityFilter(rarity) { appState.checklistRarityFilter = rarity || ''; renderChecklistModal(); }
