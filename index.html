@@ -949,11 +949,30 @@
                 inner.style.transform = '';
             }
         }
-        function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
-        function closeModal(id) {
+        // Retour arrière (geste ou bouton) : ferme la fenêtre ouverte au lieu de quitter le site
+        const MODALS_RETOUR = ['image-lightbox-modal','trade-proof-modal','confirm-delete-modal','checklist-card-flip-modal','rename-shop-modal','dm-modal','trade-create-modal','trade-room-modal','trade-hub-modal','card-detail-modal','add-card-modal','settings-modal','admin-panel-modal','checklist-modal','discord-login-modal'];
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el || !el.classList.contains('hidden')) return;
+            el.classList.remove('hidden');
+            if (MODALS_RETOUR.includes(id)) { try { history.pushState({ dbzModal: id }, ''); } catch (_) {} }
+        }
+        function hideModal(id) {
             document.getElementById(id)?.classList.add('hidden');
             if (id === 'checklist-card-flip-modal') cleanupChecklistFlipModalState();
         }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el || el.classList.contains('hidden')) return;
+            hideModal(id);
+            if (history.state && history.state.dbzModal === id) { try { history.back(); } catch (_) {} }
+        }
+        window.addEventListener('popstate', () => {
+            for (const id of MODALS_RETOUR) {
+                const el = document.getElementById(id);
+                if (el && !el.classList.contains('hidden')) { hideModal(id); return; }
+            }
+        });
         function downloadJsonWithCleanup(payload, filename) {
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -2456,9 +2475,6 @@
             if (appState.selectedShopId) navigateTo('home');
         }
         document.addEventListener('keydown', e => { if (e.key === 'Escape') handleSmartBack(); });
-        let touchStartX = null;
-        document.addEventListener('touchstart', e => { const x = e.touches[0].clientX; touchStartX = (x <= 32 || x >= window.innerWidth - 32) ? x : null; }, { passive: true });
-        document.addEventListener('touchend', e => { if (touchStartX === null) return; const dx = e.changedTouches[0].clientX - touchStartX; if (Math.abs(dx) > 65) handleSmartBack(); touchStartX = null; }, { passive: true });
 
         window.addEventListener('DOMContentLoaded', async () => {
             applyColorTheme(appState.themeColor, true); updateSoundButtonUI();
