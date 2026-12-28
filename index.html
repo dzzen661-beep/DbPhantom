@@ -961,13 +961,19 @@
             document.getElementById(id)?.classList.add('hidden');
             if (id === 'checklist-card-flip-modal') cleanupChecklistFlipModalState();
         }
+        // Nombre de retours arrière lancés par le site lui-même (à ignorer dans popstate)
+        let retoursProgrammes = 0;
+        function retourProgramme() {
+            try { retoursProgrammes++; history.back(); } catch (_) { retoursProgrammes = Math.max(0, retoursProgrammes - 1); }
+        }
         function closeModal(id) {
             const el = document.getElementById(id);
             if (!el || el.classList.contains('hidden')) return;
             hideModal(id);
-            if (history.state && history.state.dbzModal === id) { try { history.back(); } catch (_) {} }
+            if (history.state && history.state.dbzModal === id) retourProgramme();
         }
         window.addEventListener('popstate', () => {
+            if (retoursProgrammes > 0) { retoursProgrammes--; return; } // retour déjà géré par le site
             // 1) carte / fenêtres au-dessus de la checklist
             for (const id of MODALS_RETOUR) {
                 if (id === 'checklist-modal') continue;
@@ -2097,7 +2103,7 @@
                 appState.checklistActiveFolder = code; renderChecklistModal(); return;
             }
             // Bouton « Dossiers » : on revient par l'historique, comme le geste retour
-            if (history.state && history.state.dbzFolder) { history.back(); return; }
+            if (history.state && history.state.dbzFolder) retourProgramme();
             appState.checklistActiveFolder = null; renderChecklistModal();
         }
         function setChecklistFilter(filter) { appState.checklistFilter = filter || 'all'; renderChecklistModal(); }
