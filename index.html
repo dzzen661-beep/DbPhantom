@@ -280,6 +280,12 @@
         .checklist-inline > div { max-width: 100% !important; max-height: none !important; width: 100%; margin: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0 !important; }
         body.view-checklist > *:not(#checklist-modal):not(header):not(script):not(style):not([class*="fixed"]) { display: none !important; }
         body.view-checklist #checklist-modal { padding: 16px !important; }
+        #dm-back { display: none; }
+        @media (max-width: 767px) {
+            #dm-shell:not(.dm-show-chat) #dm-chat-pane { display: none; }
+            #dm-shell.dm-show-chat #dm-list-pane { display: none; }
+            #dm-shell.dm-show-chat #dm-back { display: flex; }
+        }
 </style>
 </head>
 <body class="min-h-screen flex flex-col pb-6 font-sans antialiased selection:bg-dbz-orange selection:text-white">
@@ -714,29 +720,31 @@
     </div>
 
     <!-- MODALE : MESSAGERIE PRIVÉE (MP EN TEMPS RÉEL) -->
-    <div id="dm-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-dbz-card border-2 border-dbz-discord rounded-2xl max-w-4xl w-full p-5 sm:p-6 space-y-4 shadow-2xl my-auto max-h-[90vh] flex flex-col">
-            <div class="flex items-center justify-between gap-2 shrink-0">
-                <div class="flex items-center gap-2.5">
-                    <i class="fa-solid fa-envelope text-dbz-cyan text-xl"></i>
-                    <div><h3 class="font-display text-lg text-white">Messages Privés (MP)</h3><p class="text-[11px] text-dbz-cyan">Synchronisation instantanée en temps réel</p></div>
+    <div id="dm-modal" class="hidden fixed inset-0 z-50 bg-dbz-card md:bg-black/85 md:backdrop-blur-sm md:flex md:items-center md:justify-center md:p-4">
+        <div id="dm-shell" class="w-full h-full md:h-[80vh] md:max-w-4xl md:rounded-2xl md:border-2 md:border-dbz-discord md:shadow-2xl bg-dbz-card flex flex-col overflow-hidden">
+            <div class="flex items-center gap-2.5 px-3 py-3 border-b border-white/10 shrink-0">
+                <button id="dm-back" type="button" onclick="dmShowList()" aria-label="Retour" class="w-9 h-9 shrink-0 rounded-full bg-dbz-dark border border-dbz-border text-dbz-cyan items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
+                <div class="flex-1 min-w-0">
+                    <h3 id="dm-title" class="font-display text-base text-white truncate">Messages privés</h3>
+                    <p id="dm-subtitle" class="text-[11px] text-dbz-cyan truncate">Discussions en temps réel</p>
                 </div>
-                <button type="button" onclick="closeModal('dm-modal')" aria-label="Fermer" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button type="button" onclick="closeModal('dm-modal')" aria-label="Fermer" class="w-9 h-9 shrink-0 rounded-full text-gray-400 hover:text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <select id="dm-recipient-select" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-dbz-dark border border-dbz-border text-xs text-white"></select>
-                <button type="button" onclick="openSelectedDmRecipient()" class="px-3.5 py-2 rounded-xl bg-dbz-discord text-white text-xs font-bold">Ouvrir la discussion</button>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 flex-1 min-h-[280px] overflow-hidden">
-                <div id="dm-threads-list" class="rounded-xl bg-dbz-dark border border-dbz-border p-2 space-y-1.5 overflow-y-auto"></div>
-                <div class="md:col-span-2 rounded-xl bg-dbz-dark border border-dbz-border flex flex-col overflow-hidden">
-                    <div id="dm-active-header" class="px-3.5 py-2 bg-black/40 border-b border-white/10 text-xs font-bold text-dbz-cyan">Sélectionne un membre pour discuter</div>
-                    <div id="dm-messages-list" class="p-3 space-y-2 flex-1 overflow-y-auto"></div>
-                    <form onsubmit="handleSendDmMessage(event)" class="p-2.5 border-t border-white/10 flex items-center gap-2">
-                        <input id="dm-message-input" type="text" placeholder="Écrire un message privé..." class="flex-1 px-3 py-2 rounded-xl bg-dbz-card border border-dbz-border text-xs text-white">
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-dbz-cyan text-black font-bold text-xs">Envoyer</button>
+            <div class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-[260px_1fr]">
+                <aside id="dm-list-pane" class="min-h-0 flex flex-col md:border-r border-white/10">
+                    <div class="p-3 shrink-0">
+                        <button type="button" onclick="dmTogglePicker()" class="w-full py-2.5 rounded-xl bg-dbz-discord text-white text-sm font-bold"><i class="fa-solid fa-plus mr-1"></i> Nouveau message</button>
+                    </div>
+                    <div id="dm-new-picker" class="hidden px-3 pb-3 space-y-1.5 max-h-60 overflow-y-auto shrink-0 border-b border-white/10"></div>
+                    <div id="dm-threads-list" class="flex-1 min-h-0 overflow-y-auto p-2 space-y-1.5"></div>
+                </aside>
+                <section id="dm-chat-pane" class="min-h-0 flex flex-col">
+                    <div id="dm-messages-list" class="flex-1 min-h-0 overflow-y-auto p-3 space-y-2"></div>
+                    <form onsubmit="handleSendDmMessage(event)" class="p-2.5 border-t border-white/10 flex items-center gap-2 shrink-0">
+                        <input id="dm-message-input" type="text" placeholder="Écrire un message..." class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-dbz-dark border border-dbz-border text-sm text-white">
+                        <button type="submit" class="px-4 py-2.5 shrink-0 rounded-xl bg-dbz-discord text-white font-bold text-sm">Envoyer</button>
                     </form>
-                </div>
+                </section>
             </div>
         </div>
     </div>
@@ -1511,19 +1519,34 @@
 
         // === MESSAGERIE PRIVÉE (MP) ===
         function getDmThreadId(shopA, shopB) { return 'dm_' + [String(shopA), String(shopB)].sort().join('__'); }
+        function dmSetView(showChat) {
+            const shell = document.getElementById('dm-shell'); if (!shell) return;
+            shell.classList.toggle('dm-show-chat', !!showChat);
+            if (!showChat) { const t = document.getElementById('dm-title'), st = document.getElementById('dm-subtitle'); if (t) t.textContent = 'Messages privés'; if (st) st.textContent = 'Discussions en temps réel'; }
+        }
+        function dmShowList() { dmSetView(false); }
+        function dmTogglePicker() {
+            const picker = document.getElementById('dm-new-picker'); if (!picker) return;
+            if (picker.classList.contains('hidden')) renderDmNewPicker();
+            picker.classList.toggle('hidden');
+        }
+        function renderDmNewPicker() {
+            const picker = document.getElementById('dm-new-picker'); if (!picker || !appState.currentUser) return;
+            const others = (appState.shops || []).filter(s => s.id !== appState.currentUser.shopId);
+            picker.innerHTML = others.length ? others.map(s => `<button type="button" onclick="dmStartWith('${escapeHtml(s.id)}')" class="w-full text-left p-2.5 rounded-xl bg-dbz-card border border-dbz-border"><div class="text-xs font-bold text-white truncate">@${escapeHtml(s.sellerDiscord)}</div><div class="text-[10px] text-gray-400 truncate">${escapeHtml(s.shopName || '')}</div></button>`).join('') : `<div class="text-xs text-gray-400 p-2 text-center">Aucun autre membre pour le moment.</div>`;
+        }
+        function dmStartWith(shopId) {
+            document.getElementById('dm-new-picker')?.classList.add('hidden');
+            openDmWithShop(shopId);
+        }
         function openDirectMessageModal(targetShopId = null) {
             if (!appState.currentUser) { openModal('discord-login-modal'); return showToast("Connecte-toi avec Discord pour envoyer un MP.", "info"); }
-            const sel = document.getElementById('dm-recipient-select');
-            if (sel) {
-                const others = (appState.shops || []).filter(s => s.id !== appState.currentUser.shopId);
-                sel.innerHTML = others.length ? others.map(s => `<option value="${s.id}" ${s.id === targetShopId ? 'selected' : ''}>@${escapeHtml(s.sellerDiscord)} (${escapeHtml(s.shopName)})</option>`).join('') : `<option value="">Aucun autre membre</option>`;
-            }
             renderDmThreadsList();
-            if (targetShopId) openDmWithShop(targetShopId);
+            document.getElementById('dm-new-picker')?.classList.add('hidden');
             openModal('dm-modal');
+            if (targetShopId) openDmWithShop(targetShopId); else dmSetView(false);
             if (supabaseClient) syncTradesFromSupabase().then(() => { renderDmThreadsList(); if (appState.activeDmId) renderDmMessages(); });
         }
-        function openSelectedDmRecipient() { const shopId = document.getElementById('dm-recipient-select')?.value; if (!shopId) return showToast("Sélectionne un membre.", "info"); openDmWithShop(shopId); }
         function openDmWithShop(otherShopId) {
             if (!appState.currentUser || !otherShopId) return;
             const other = (appState.shops || []).find(s => s.id === otherShopId);
@@ -1533,28 +1556,35 @@
                 thread = { id, type: 'dm', status: 'open', proposerShopId: appState.currentUser.shopId, proposerName: appState.currentUser.discordName, targetShopId: otherShopId, targetName: other?.sellerDiscord || 'Membre', messages: [], updatedAt: Date.now() };
                 appState.trades.unshift(thread); savePersistentState();
             }
-            appState.activeDmId = id; renderDmThreadsList(); renderDmMessages();
+            appState.activeDmId = id; renderDmThreadsList(); renderDmMessages(); dmSetView(true);
         }
+        function dmOpenThread(threadId) { appState.activeDmId = threadId; renderDmThreadsList(); renderDmMessages(); dmSetView(true); }
         function renderDmThreadsList() {
             const list = document.getElementById('dm-threads-list'); if (!list || !appState.currentUser) return;
             const myId = appState.currentUser.shopId;
             const threads = (appState.trades || []).filter(t => t && t.type === 'dm' && (t.proposerShopId === myId || t.targetShopId === myId));
             list.innerHTML = threads.length ? threads.map(t => {
                 const otherName = t.proposerShopId === myId ? t.targetName : t.proposerName;
-                const lastMsg = t.messages?.[t.messages.length - 1]?.text || 'Nouvelle discussion';
+                const lastMsg = t.messages?.[t.messages.length - 1];
+                const preview = lastMsg ? `${lastMsg.sender === appState.currentUser.discordName ? 'Toi : ' : ''}${lastMsg.text}` : 'Nouvelle discussion';
                 const active = t.id === appState.activeDmId;
-                return `<button type="button" onclick="appState.activeDmId='${t.id}'; renderDmThreadsList(); renderDmMessages();" class="w-full text-left p-2.5 rounded-xl border ${active ? 'bg-dbz-discord/25 border-dbz-cyan' : 'bg-dbz-card border-dbz-border'}"><div class="text-xs font-bold text-white truncate">@${escapeHtml(otherName || 'Membre')}</div><div class="text-[11px] text-gray-400 truncate">${escapeHtml(lastMsg)}</div></button>`;
-            }).join('') : `<div class="text-xs text-gray-400 p-3 text-center">Aucune discussion MP.</div>`;
+                return `<button type="button" onclick="dmOpenThread('${escapeHtml(t.id)}')" class="w-full text-left p-2.5 rounded-xl border ${active ? 'bg-dbz-discord/25 border-dbz-discord' : 'bg-dbz-card border-dbz-border'}"><div class="text-sm font-bold text-white truncate">@${escapeHtml(otherName || 'Membre')}</div><div class="text-xs text-gray-400 truncate">${escapeHtml(preview)}</div></button>`;
+            }).join('') : `<div class="text-xs text-gray-400 p-4 text-center">Aucune discussion pour le moment.<br>Touche « Nouveau message » pour commencer.</div>`;
         }
         function renderDmMessages() {
-            const header = document.getElementById('dm-active-header'), box = document.getElementById('dm-messages-list');
-            if (!header || !box) return;
+            const title = document.getElementById('dm-title'), sub = document.getElementById('dm-subtitle'), box = document.getElementById('dm-messages-list');
+            if (!box || !appState.currentUser) return;
             const thread = (appState.trades || []).find(t => t.id === appState.activeDmId);
-            if (!thread || !appState.currentUser) { header.textContent = 'Sélectionne un membre pour discuter'; box.innerHTML = ''; return; }
+            if (!thread) { if (title) title.textContent = 'Messages privés'; if (sub) sub.textContent = ''; box.innerHTML = `<div class="text-xs text-gray-400 p-4 text-center">Choisis une discussion à gauche, ou crée un nouveau message.</div>`; return; }
             const otherName = thread.proposerShopId === appState.currentUser.shopId ? thread.targetName : thread.proposerName;
-            header.textContent = `Discussion privée avec @${otherName || 'Membre'}`;
+            if (title) title.textContent = `@${otherName || 'Membre'}`;
+            if (sub) sub.textContent = 'Message privé';
+            const me = appState.currentUser.discordName;
             const msgs = thread.messages || [];
-            box.innerHTML = msgs.length ? msgs.map(m => `<div class="p-2.5 rounded-xl bg-dbz-card border border-white/10 text-xs"><div class="flex justify-between text-[10px] text-dbz-cyan font-bold mb-0.5"><span>@${escapeHtml(m.sender)}</span><span>${escapeHtml(m.time || '')}</span></div><div class="text-gray-100 break-words">${escapeHtml(m.text)}</div></div>`).join('') : `<div class="text-xs text-gray-500 text-center py-6">Aucun message pour le moment.</div>`;
+            box.innerHTML = msgs.length ? msgs.map(m => {
+                const mine = m.sender === me;
+                return `<div class="max-w-[80%] ${mine ? 'ml-auto' : 'mr-auto'}"><div class="px-3 py-2 rounded-2xl text-sm break-words ${mine ? 'bg-dbz-discord text-white rounded-br-sm' : 'bg-dbz-dark text-gray-100 border border-white/10 rounded-bl-sm'}">${escapeHtml(m.text)}</div><div class="text-[10px] text-gray-400 mt-0.5 ${mine ? 'text-right' : ''}">${escapeHtml(m.time || '')}</div></div>`;
+            }).join('') : `<div class="text-xs text-gray-400 p-4 text-center">Pas encore de message. Écris le premier.</div>`;
             box.scrollTop = box.scrollHeight;
         }
         async function handleSendDmMessage(e) {
@@ -1562,7 +1592,7 @@
             if (!appState.currentUser) return openModal('discord-login-modal');
             const input = document.getElementById('dm-message-input'), text = (input?.value || '').trim();
             if (!text) return;
-            if (!appState.activeDmId) { const shopId = document.getElementById('dm-recipient-select')?.value; if (!shopId) return showToast("Choisis un destinataire.", "error"); openDmWithShop(shopId); }
+            if (!appState.activeDmId) return showToast("Ouvre d'abord une discussion.", "info");
             const thread = (appState.trades || []).find(t => t.id === appState.activeDmId);
             if (!thread) return;
             thread.messages = thread.messages || [];
