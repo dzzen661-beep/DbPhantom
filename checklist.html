@@ -277,9 +277,10 @@
         }
     
         .checklist-inline { position: static !important; background: none !important; backdrop-filter: none !important; padding: 0 !important; display: flex !important; width: 100%; }
-        .checklist-inline > div { max-width: 100% !important; max-height: none !important; width: 100%; margin: 0 !important; }
-        body.page-checklist > *:not(#checklist-modal):not(script):not(style) { display: none !important; }
-        body.page-checklist { padding-top: 12px; }
+        .checklist-inline > div { max-width: 100% !important; max-height: none !important; width: 100%; margin: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0 !important; }
+
+        body.page-checklist > *:not(#checklist-modal):not(header):not(script):not(style):not([class*="fixed"]) { display: none !important; }
+        body.page-checklist #checklist-modal { padding: 16px !important; }
 </style>
 </head>
 <body class="page-checklist min-h-screen flex flex-col pb-6 font-sans antialiased selection:bg-dbz-orange selection:text-white">
