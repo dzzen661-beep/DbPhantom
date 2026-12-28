@@ -1,16 +1,22 @@
-from pathlib import Path
+# pip install pillow
+import os
 from PIL import Image
 
-racine = Path("checklist")  # dossier qui contient tes images
+ROOT = "checklist"
+MAX_W, MAX_H = 240, 336   # taille de la vignette dans la grille
+QUALITY = 80
 
-for png in racine.rglob("*.png"):
-    if "_mini" in png.stem:
-        continue
-    im = Image.open(png).convert("RGBA")
-    im.save(png.with_suffix(".webp"), "WEBP", lossless=True, method=6)
-
-    mini = im.copy()
-    mini.thumbnail((400, 560))
-    mini.save(png.with_name(png.stem + "_mini.webp"), "WEBP", quality=85)
-
-    print(png.name, png.stat().st_size // 1024, "Ko ->", png.with_suffix(".webp").stat().st_size // 1024, "Ko")
+count = 0
+for dirpath, _, files in os.walk(ROOT):
+    for name in files:
+        if not name.lower().endswith(".png") or name.lower().endswith("_mini.png"):
+            continue
+        src = os.path.join(dirpath, name)
+        dst = os.path.join(dirpath, os.path.splitext(name)[0] + "_mini.webp")
+        with Image.open(src) as im:
+            im = im.convert("RGBA")
+            im.thumbnail((MAX_W, MAX_H), Image.LANCZOS)
+            im.save(dst, "WEBP", quality=QUALITY, method=6)
+        count += 1
+        print("ok", dst)
+print(count, "miniatures créées")
