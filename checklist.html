@@ -785,12 +785,12 @@
         <div class="bg-dbz-card border-2 border-dbz-cyan rounded-2xl max-w-4xl w-full p-5 sm:p-6 space-y-4 shadow-2xl my-auto max-h-[92vh] flex flex-col">
             <div class="flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2.5"><i class="fa-solid fa-list-check text-dbz-gold text-xl"></i><div><h3 class="font-display text-lg text-white">Checklist Phantom 2025</h3><p class="text-[11px] text-dbz-cyan">342 cartes + 4 lots bonus (箱配)</p></div></div>
-                <button onclick="closeModal('checklist-modal')" aria-label="Fermer" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <div class="px-3 py-2 rounded-xl bg-dbz-dark border border-dbz-cyan/40 shrink-0">
                 <div class="flex items-center justify-between gap-2 text-[11px] font-bold"><span class="text-gray-300">Progression</span><span id="checklist-global-progress-text" class="text-dbz-cyan font-phantom">0 / 0 (0%)</span></div>
                 <div class="w-full h-2 mt-1.5 bg-black/60 rounded-full overflow-hidden border border-white/10"><div id="checklist-global-progress-bar" class="h-full bg-gradient-to-r from-dbz-cyan via-emerald-400 to-dbz-gold transition-all" style="width: 0%"></div></div>
             </div>
+            <button id="checklist-back-btn" type="button" onclick="setChecklistFolder(null)" class="hidden w-full py-2 rounded-xl bg-dbz-dark border-2 border-dbz-cyan text-dbz-cyan font-bold text-sm shrink-0"><i class="fa-solid fa-arrow-left mr-2"></i>Back</button>
             <div id="checklist-tabs-bar" class="flex flex-col gap-2 shrink-0"></div>
             <div class="flex items-center gap-2 shrink-0">
                 <div class="relative flex-1 min-w-0">
@@ -963,6 +963,7 @@
         function hideModal(id) {
             document.getElementById(id)?.classList.add('hidden');
             if (id === 'checklist-card-flip-modal') cleanupChecklistFlipModalState();
+            if (id === 'image-lightbox-modal') unlockLandscapeAfterZoom();
         }
         // Nombre de retours arrière lancés par le site lui-même (à ignorer dans popstate)
         let retoursProgrammes = 0;
@@ -1236,7 +1237,7 @@
                 if (appState.currentUser.avatarUrl) avatarBtn.innerHTML = `<img src="${escapeHtml(sanitizeImageUrl(appState.currentUser.avatarUrl, ''))}" alt="${escapeHtml(safeName)}" class="w-full h-full object-cover">`;
                 else avatarBtn.textContent = safeName.substring(0, 2).toUpperCase();
                 avatarBtn.onclick = logoutDiscord;
-                wrap.appendChild(shopBtn); wrap.appendChild(avatarBtn); headerArea.appendChild(wrap);
+                wrap.appendChild(avatarBtn); headerArea.appendChild(wrap);
                 if (heroBtn) heroBtn.innerHTML = `<i class="fa-solid fa-store"></i><span>Gérer ma boutique (${escapeHtml(safeName)})</span>`;
             } else {
                 const loginBtn = document.createElement('button'); loginBtn.type = 'button';
@@ -2135,6 +2136,7 @@
         function renderChecklistModal() {
             const tabsBar = document.getElementById('checklist-tabs-bar'), content = document.getElementById('checklist-content');
             if (!tabsBar || !content) return;
+            document.getElementById('checklist-back-btn')?.classList.toggle('hidden', !appState.checklistActiveFolder);
             const currentTab = appState.checklistCurrentTab || 'all', currentFilter = appState.checklistFilter || 'all', currentRarity = appState.checklistRarityFilter || '';
             const numberedCount = CHECKLIST_FOLDERS.filter(f => f.tab === 'numbered').reduce((s, f) => s + f.count, 0);
             const ticketsCount = CHECKLIST_FOLDERS.filter(f => f.tab === 'tickets').reduce((s, f) => s + f.count, 0);
@@ -2145,23 +2147,26 @@
             const tabBtn = (tab, label, activeCls, idleCls) => `<button type="button" onclick="setChecklistTab('${tab}')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border ${currentTab === tab ? activeCls : idleCls}">${label}</button>`;
             const segBtn = (filter, label, activeCls) => `<button type="button" onclick="setChecklistFilter('${filter}')" class="px-2.5 py-1 text-[11px] font-bold ${currentFilter === filter ? activeCls : 'bg-dbz-dark text-gray-400'}">${label}</button>`;
             tabsBar.innerHTML = `
+                <div class="relative w-full">
                 <div class="flex gap-1.5 overflow-x-auto w-full pb-1 [scrollbar-width:none]">
-                    ${tabBtn('all', `Tous ${totalAllCount}`, 'bg-dbz-cyan text-black border-white/60', 'bg-dbz-dark text-dbz-cyan border-dbz-border')}
-                    ${tabBtn('numbered', `Numérotés ${numberedCount}`, 'bg-dbz-gold text-black border-white/60', 'bg-dbz-dark text-dbz-gold border-dbz-border')}
+                    ${tabBtn('all', `All ${totalAllCount}`, 'bg-dbz-cyan text-black border-white/60', 'bg-dbz-dark text-dbz-cyan border-dbz-border')}
+                    ${tabBtn('numbered', `Numbered ${numberedCount}`, 'bg-dbz-gold text-black border-white/60', 'bg-dbz-dark text-dbz-gold border-dbz-border')}
                     ${tabBtn('tickets', `Tickets ${ticketsCount}`, 'bg-amber-400 text-black border-white/60', 'bg-dbz-dark text-amber-300 border-dbz-border')}
                     ${tabBtn('hits', `Hits ${hitsCount}`, 'bg-dbz-cyan text-black border-white/60', 'bg-dbz-dark text-dbz-cyan border-dbz-border')}
                     ${tabBtn('classic', `Classic ${classicCount}`, 'bg-dbz-orange text-white border-white/60', 'bg-dbz-dark text-dbz-orange border-dbz-border')}
-                    ${tabBtn('gifts', `Cadeaux ${giftsCount}`, 'bg-purple-400 text-black border-white/60', 'bg-dbz-dark text-purple-300 border-dbz-border')}
+                    ${tabBtn('gifts', `Gifts ${giftsCount}`, 'bg-purple-400 text-black border-white/60', 'bg-dbz-dark text-purple-300 border-dbz-border')}
+                </div>
+                <span class="pointer-events-none absolute right-0 top-0 bottom-1 w-8 bg-gradient-to-l from-dbz-card to-transparent"></span>
                 </div>
                 <div class="flex items-center gap-2 w-full">
-                    <select onchange="setChecklistRarityFilter(this.value)" class="px-2 py-1 rounded-lg bg-dbz-dark border border-dbz-border text-[11px] font-bold text-dbz-gold min-w-0">
+                    <select onchange="setChecklistRarityFilter(this.value)" class="w-[84px] shrink-0 px-2 py-1 rounded-lg bg-dbz-dark border border-dbz-border text-[11px] font-bold text-dbz-gold">
                         <option value="" ${currentRarity === '' ? 'selected' : ''}>ALL</option>
                         ${CHECKLIST_RARITIES.map(r => `<option value="${r}" ${currentRarity === r ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('')}
                     </select>
                     <div class="inline-flex rounded-lg border border-dbz-border overflow-hidden ml-auto shrink-0">
-                        ${segBtn('all', 'Toutes', 'bg-white text-black')}
-                        ${segBtn('owned', 'Possédées', 'bg-emerald-500 text-black')}
-                        ${segBtn('missing', 'Manquantes', 'bg-dbz-orange text-white')}
+                        ${segBtn('all', 'All', 'bg-white text-black')}
+                        ${segBtn('owned', 'Owned', 'bg-emerald-500 text-black')}
+                        ${segBtn('missing', 'Missing', 'bg-dbz-orange text-white')}
                     </div>
                 </div>
             `;
@@ -2193,16 +2198,14 @@
             const emptyCardsMsg = currentFilter === 'owned' ? 'Tu ne possèdes encore aucune carte dans ce dossier.' : (currentFilter === 'missing' ? 'Aucune carte manquante dans ce dossier !' : 'Aucune carte dans ce filtre.');
             content.innerHTML = `
                 <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/10 flex-wrap">
-                    <button type="button" onclick="setChecklistFolder(null)" class="px-3 py-1.5 rounded-lg bg-dbz-dark border border-dbz-border text-xs font-semibold text-gray-200 hover:border-dbz-cyan"><i class="fa-solid fa-arrow-left mr-1"></i> Dossiers</button>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <span class="text-xs font-bold text-dbz-gold">${escapeHtml(folder.code)} — ${escapeHtml(folder.name)} (${cards.length})</span>
-                        <button type="button" onclick="toggleAllFolderCards('${escapeHtml(folder.code)}', true)" class="px-2.5 py-1 rounded-lg bg-emerald-900/60 border border-emerald-400/50 text-emerald-200 text-[11px] font-bold">Tout cocher</button>
-                        <button type="button" onclick="toggleAllFolderCards('${escapeHtml(folder.code)}', false)" class="px-2.5 py-1 rounded-lg bg-red-950/60 border border-red-400/40 text-red-200 text-[11px] font-bold">Tout décocher</button>
-                    </div>
+                    <span class="text-xs font-bold text-dbz-gold">${escapeHtml(folder.code)} — ${escapeHtml(folder.name)} (${cards.length})</span>
+                    ${(cards.length && cards.every(c => ownedSet.has(c.code)))
+                        ? `<button type="button" onclick="toggleAllFolderCards('${escapeHtml(folder.code)}', false)" class="px-2.5 py-1 rounded-lg bg-red-950/60 border border-red-400/60 text-red-200 text-[11px] font-bold">Uncheck all</button>`
+                        : `<button type="button" onclick="toggleAllFolderCards('${escapeHtml(folder.code)}', true)" class="px-2.5 py-1 rounded-lg bg-emerald-900/60 border border-emerald-400/60 text-emerald-200 text-[11px] font-bold">Check all</button>`}
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5">${cards.length ? cards.map(c => {
                     const isOwned = ownedSet.has(c.code), isLandscape = c.formatClass === 'cl-ratio-ticket-landscape' || c.formatClass === 'cl-ratio-landscape';
-                    return `<div data-cl-card-code="${escapeHtml(c.code)}" class="${isLandscape ? 'col-span-2 sm:col-span-2 md:col-span-2' : ''} rounded-xl bg-dbz-dark border ${isOwned ? 'border-emerald-400 shadow-emerald-500/20 shadow-md' : 'border-dbz-border'} overflow-hidden flex flex-col justify-between"><div onclick="${folder.code === 'SUR' ? `openLivreSur('${escapeHtml(c.code)}')` : `openChecklistCardFlipModal('${escapeHtml(c.code)}')`}" class="relative ${c.formatClass || 'cl-ratio-standard'} w-full cursor-pointer overflow-hidden cl-thumb-placeholder"><span class="pointer-events-none absolute inset-0 flex items-center justify-center font-phantom font-black text-xs text-dbz-gold/45 tracking-wider">${escapeHtml(c.code)}</span><img src="${c.frontImg}" alt="${escapeHtml(c.code)}" data-cl-code="${escapeHtml(c.code)}" data-cl-idx="0" data-cl-state="loading" data-cl-fallback="${escapeHtml(c.placeholderFrontImg)}" onload="handleChecklistImgLoad(this)" onerror="handleChecklistImgError(this, 'front')" loading="lazy" decoding="async" class="relative z-[1] w-full h-full object-cover"><span class="z-[2] absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/85 text-dbz-gold text-[9px] font-phantom font-black">${escapeHtml(c.rarity)}</span></div><div class="p-2 space-y-1.5"><div class="text-[11px] font-bold text-white truncate">${escapeHtml(c.code)}</div><button type="button" data-cl-toggle-btn="${escapeHtml(c.code)}" onclick="toggleOwnedCardCode('${escapeHtml(c.code)}')" class="w-full py-1 rounded-lg text-[10px] font-bold border ${isOwned ? 'bg-emerald-600 text-white border-emerald-300' : 'bg-dbz-card text-gray-300 border-dbz-border'}">${isOwned ? 'Possédée' : 'Marquer'}</button></div></div>`;
+                    return `<div data-cl-card-code="${escapeHtml(c.code)}" class="${isLandscape ? 'col-span-2 sm:col-span-2 md:col-span-2' : ''} rounded-xl bg-dbz-dark border ${isOwned ? 'border-emerald-400 shadow-emerald-500/20 shadow-md' : 'border-dbz-border'} overflow-hidden flex flex-col justify-between"><div onclick="${folder.code === 'SUR' ? `openLivreSur('${escapeHtml(c.code)}')` : `openChecklistCardFlipModal('${escapeHtml(c.code)}')`}" class="relative ${c.formatClass || 'cl-ratio-standard'} w-full cursor-pointer overflow-hidden cl-thumb-placeholder"><span class="pointer-events-none absolute inset-0 flex items-center justify-center font-phantom font-black text-xs text-dbz-gold/45 tracking-wider">${escapeHtml(c.code)}</span><img src="${c.frontImg}" alt="${escapeHtml(c.code)}" data-cl-code="${escapeHtml(c.code)}" data-cl-idx="0" data-cl-state="loading" data-cl-fallback="${escapeHtml(c.placeholderFrontImg)}" onload="handleChecklistImgLoad(this)" onerror="handleChecklistImgError(this, 'front')" loading="lazy" decoding="async" class="relative z-[1] w-full h-full object-cover"><span class="z-[2] absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/85 text-dbz-gold text-[9px] font-phantom font-black">${escapeHtml(c.rarity)}</span></div><div class="p-2 space-y-1.5"><div class="text-[11px] font-bold text-white truncate">${escapeHtml(c.code)}</div><button type="button" data-cl-toggle-btn="${escapeHtml(c.code)}" onclick="toggleOwnedCardCode('${escapeHtml(c.code)}')" class="w-full py-1 rounded-lg text-[10px] font-bold border ${isOwned ? 'bg-emerald-600 text-white border-emerald-300' : 'bg-dbz-card text-gray-300 border-dbz-border'}">${isOwned ? 'Owned' : 'Add'}</button><div class="grid grid-cols-2 gap-1 px-1.5 pb-1.5"><button type="button" onclick="openChecklistCardFlipModal('${escapeHtml(c.code)}')" class="py-1 rounded-lg text-[10px] font-bold border border-dbz-cyan/50 text-dbz-cyan bg-dbz-dark">Face / Back</button><button type="button" onclick="openChecklistZoomFromGrid('${escapeHtml(c.code)}')" class="py-1 rounded-lg text-[10px] font-bold border border-dbz-gold/50 text-dbz-gold bg-dbz-dark">Zoom</button></div></div></div>`;
                 }).join('') : `<div class="col-span-full p-6 text-center text-xs text-gray-400">${emptyCardsMsg}</div>`}</div>
             `;
         }
@@ -2223,7 +2226,7 @@
             const btn = cardEl.querySelector(`[data-cl-toggle-btn="${CSS.escape(code)}"]`);
             if (btn) {
                 btn.className = `w-full py-1 rounded-lg text-[10px] font-bold border ${isOwned ? 'bg-emerald-600 text-white border-emerald-300' : 'bg-dbz-card text-gray-300 border-dbz-border'}`;
-                btn.textContent = isOwned ? 'Possédée' : 'Marquer';
+                btn.textContent = isOwned ? 'Owned' : 'Add';
             }
             return true;
         }
@@ -2273,13 +2276,27 @@
             reader.readAsText(file);
             input.value = '';
         }
+        function lockLandscapeForZoom() {
+            try {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+                screen.orientation?.lock('landscape').catch(() => {});
+            } catch (_) {}
+        }
+        function unlockLandscapeAfterZoom() {
+            try { screen.orientation?.unlock(); } catch (_) {}
+            if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+        }
+        function openChecklistZoomFromGrid(code) {
+            appState.checklistActiveCardCode = code; appState.checklistFlipped = false;
+            openChecklistActiveCardLightbox();
+        }
         function openChecklistActiveCardLightbox() {
             const code = appState.checklistActiveCardCode;
             if (!code) return;
             const card = getAllChecklistCards().find(c => c.code === code);
             if (!card) return;
             const src = appState.checklistFlipped ? card.backImg : (card.rarity === 'SG' && card.wetRevealImg ? card.wetRevealImg : card.frontImg);
-            if (src) openLightboxSrc(src);
+            if (src) { openLightboxSrc(src); if (/landscape/.test(card.formatClass || '')) lockLandscapeForZoom(); }
         }
         function updateChecklistFlipModalButton() {
             const code = appState.checklistActiveCardCode, btn = document.getElementById('cl-flip-owned-btn'); if (!code || !btn) return;
