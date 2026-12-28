@@ -2468,12 +2468,15 @@
         let clFlipSwipeStartX = null, clFlipSwipeStartY = null, clFlipSwipeActive = false, clFlipDidDrag = false;
         function clFlipTapZoom(e) {
             if (clFlipDidDrag) return; // c'était un glissement, pas un clic
-            if (e?.target?.id === 'cl-sg-water-canvas') return; // zone de grattage
             openChecklistActiveCardLightbox();
         }
         function bindChecklistFlipSwipe() {
             const container = document.querySelector('#checklist-card-flip-modal .card-flip-container');
             if (!container || container.dataset.swipeBound === '1') return; container.dataset.swipeBound = '1';
+            // Mesure du geste (tap ou glissement), y compris sur la zone de grattage SG
+            let clDownX = 0, clDownY = 0;
+            container.addEventListener('pointerdown', (e) => { clDownX = e.clientX; clDownY = e.clientY; clFlipDidDrag = false; }, { passive: true });
+            container.addEventListener('pointermove', (e) => { if (Math.hypot(e.clientX - clDownX, e.clientY - clDownY) > 8) clFlipDidDrag = true; }, { passive: true });
             container.addEventListener('pointerdown', (e) => { if (sgWaterState.active && e.target?.id === 'cl-sg-water-canvas') return; if (e.target?.closest('button')) return; clFlipSwipeStartX = e.clientX; clFlipSwipeStartY = e.clientY; clFlipSwipeActive = true; clFlipDidDrag = false; }, { passive: true });
             container.addEventListener('pointermove', (e) => {
                 if (!clFlipSwipeActive || clFlipSwipeStartX === null) return;
