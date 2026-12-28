@@ -1,12 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr" class="dark">
 <head>
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#061114">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="DBZ Phantom">
-    <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DBZ Phantom Market - Boutique Communautaire</title>
@@ -228,7 +222,7 @@
             height: 4px; border-bottom: 1px solid rgba(var(--theme-accent-rgb),0.38);
         }
         .phantom-shop-card:hover { border-color: var(--theme-gold); transform: translateY(-3px); }
-        .card-flip-container { perspective: 1000px; }
+        .card-flip-container { perspective: 1000px; touch-action: pan-y; }
         .card-flip-inner { transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); transform-style: preserve-3d; }
         .card-flipped { transform: rotateY(180deg); }
         .card-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
@@ -802,29 +796,28 @@
     <!-- CHECKLIST CARD FLIP -->
     <div id="checklist-card-flip-modal" class="hidden fixed inset-0 z-[65] bg-black/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-dbz-card border-2 border-dbz-gold rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl my-auto">
-            <div class="flex items-center justify-between">
-                <div><span id="cl-flip-badge" class="px-2 py-0.5 rounded bg-dbz-gold text-black font-phantom font-black text-[10px]">FR</span> <h3 id="cl-flip-title" class="font-display text-base text-white inline">FR001</h3><p id="cl-flip-subtitle" class="text-[11px] text-dbz-cyan"></p></div>
-                <button type="button" onclick="closeModal('checklist-card-flip-modal')" aria-label="Fermer" class="text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            <div class="relative text-center min-h-[28px] flex items-center justify-center">
+                <div><span id="cl-flip-badge" class="px-2 py-0.5 rounded bg-dbz-gold text-black font-phantom font-black text-[10px]">FR</span> <h3 id="cl-flip-title" class="font-display text-base text-white inline">FR001</h3><p id="cl-flip-subtitle" class="hidden"></p></div>
+                <button type="button" onclick="closeModal('checklist-card-flip-modal')" aria-label="Fermer" class="absolute right-0 top-0 text-gray-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <div class="card-flip-container aspect-[3/4] w-full max-w-[280px] mx-auto relative">
                 <div id="cl-flip-inner" class="card-flip-inner relative w-full h-full">
-                    <div class="card-face absolute inset-0 rounded-2xl overflow-hidden border-2 border-white bg-dbz-dark">
+                    <div onclick="clFlipTapZoom(event)" class="card-face absolute inset-0 rounded-2xl overflow-hidden border-2 border-white bg-dbz-dark cursor-zoom-in">
                         <img id="cl-flip-img-front" src="" alt="Recto" class="w-full h-full object-cover">
                         <canvas id="cl-sg-water-canvas" class="hidden absolute inset-0 w-full h-full touch-none cursor-crosshair"></canvas>
                         <div id="cl-sg-shine-overlay" class="hidden pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-150 mix-blend-screen" style="background: radial-gradient(circle 72px at var(--sg-x, 50%) var(--sg-y, 50%), rgba(255,255,255,0.85) 0%, rgba(125,211,252,0.42) 38%, rgba(24,242,178,0.14) 62%, transparent 78%); box-shadow: inset 0 0 24px rgba(125,211,252,0.35);"></div>
                     </div>
-                    <div class="card-face card-back absolute inset-0 rounded-2xl overflow-hidden border-2 border-dbz-cyan bg-dbz-dark">
+                    <div onclick="clFlipTapZoom(event)" class="card-face card-back absolute inset-0 rounded-2xl overflow-hidden border-2 border-dbz-cyan bg-dbz-dark cursor-zoom-in">
                         <div class="pointer-events-none absolute inset-0 flex items-center justify-center font-phantom font-black text-xl text-dbz-cyan/35 tracking-widest">VERSO</div>
                         <img id="cl-flip-img-back" src="" alt="Verso" class="relative z-[1] w-full h-full object-cover">
                     </div>
                 </div>
-                <button type="button" onclick="openChecklistActiveCardLightbox()" aria-label="Agrandir la carte" title="Agrandir" class="absolute top-2.5 right-2.5 z-20 w-9 h-9 rounded-lg bg-black/75 border border-dbz-cyan/60 text-dbz-cyan flex items-center justify-center hover:border-white"><i class="fa-solid fa-magnifying-glass-plus text-sm"></i></button>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
                 <button type="button" onclick="toggleChecklistCardFlip()" class="w-full py-2.5 px-3 rounded-xl bg-dbz-dark border border-dbz-cyan/60 text-dbz-cyan text-xs font-bold"><i class="fa-solid fa-rotate"></i> <span id="cl-flip-btn-text">Retourner</span></button>
                 <button id="cl-flip-owned-btn" type="button" onclick="toggleOwnedFromFlipModal()" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold border"></button>
             </div>
-            <p class="text-[10px] text-gray-400 text-center">Astuce : glisse gauche/droite sur mobile pour changer de carte.</p>
+            <p class="text-[10px] text-gray-400 text-center">Astuce : cliquez pour zoom ou glisse gauche/droite pour changer de carte.</p>
         </div>
     </div>
 
@@ -2413,11 +2406,16 @@
             if (nextCard?.code) { playUiSound('click'); openChecklistCardFlipModal(nextCard.code); }
         }
 
-        let clFlipSwipeStartX = null, clFlipSwipeStartY = null, clFlipSwipeActive = false;
+        let clFlipSwipeStartX = null, clFlipSwipeStartY = null, clFlipSwipeActive = false, clFlipDidDrag = false;
+        function clFlipTapZoom(e) {
+            if (clFlipDidDrag) return; // c'était un glissement, pas un clic
+            if (e?.target?.id === 'cl-sg-water-canvas') return; // zone de grattage
+            openChecklistActiveCardLightbox();
+        }
         function bindChecklistFlipSwipe() {
             const container = document.querySelector('#checklist-card-flip-modal .card-flip-container');
             if (!container || container.dataset.swipeBound === '1') return; container.dataset.swipeBound = '1';
-            container.addEventListener('pointerdown', (e) => { if (sgWaterState.active && e.target?.id === 'cl-sg-water-canvas') return; if (e.target?.closest('button')) return; clFlipSwipeStartX = e.clientX; clFlipSwipeStartY = e.clientY; clFlipSwipeActive = true; }, { passive: true });
+            container.addEventListener('pointerdown', (e) => { if (sgWaterState.active && e.target?.id === 'cl-sg-water-canvas') return; if (e.target?.closest('button')) return; clFlipSwipeStartX = e.clientX; clFlipSwipeStartY = e.clientY; clFlipSwipeActive = true; clFlipDidDrag = false; }, { passive: true });
             container.addEventListener('pointermove', (e) => {
                 if (!clFlipSwipeActive || clFlipSwipeStartX === null) return;
                 const dx = e.clientX - clFlipSwipeStartX, dy = e.clientY - clFlipSwipeStartY;
@@ -2430,6 +2428,7 @@
                 if (!clFlipSwipeActive || clFlipSwipeStartX === null) return;
                 const dx = e.clientX - clFlipSwipeStartX, dy = e.clientY - clFlipSwipeStartY, inner = document.getElementById('cl-flip-inner');
                 if (inner) { inner.style.transition = ''; inner.style.transform = ''; }
+                clFlipDidDrag = Math.abs(dx) > 8 || Math.abs(dy) > 8;
                 clFlipSwipeActive = false; clFlipSwipeStartX = null; clFlipSwipeStartY = null;
                 if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.25) navigateChecklistFlipCard(dx < 0 ? 1 : -1);
             };
@@ -2456,6 +2455,5 @@
             startSupabaseRealtime(); startTradePolling(); updateChecklistGlobalProgress(); updateAuthUI(); updateAllNewsBadges(); renderShopsList();
         });
     </script>
-  <script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }</script>
 </body>
 </html>
