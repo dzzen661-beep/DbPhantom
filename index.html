@@ -1020,8 +1020,28 @@
                 localStorage.setItem('dbz_cards', JSON.stringify(appState.cards));
                 localStorage.setItem('dbz_trades', JSON.stringify(appState.trades));
                 localStorage.setItem('dbz_owned_cards', JSON.stringify(appState.ownedCards || []));
-            } catch (_) {}
+            } catch (err) {
+                try { showToast('Mémoire du téléphone pleine : certaines données ne seront pas gardées.', 'error'); } catch (_) {}
+            }
         }
+        // Coche d'une carte : on n'écrit que la checklist (rapide), pas toute la boutique
+        function saveOwnedCardsLocal() {
+            try { localStorage.setItem('dbz_owned_cards', JSON.stringify(appState.ownedCards || [])); }
+            catch (err) { try { showToast('Mémoire du téléphone pleine : tes cartes cochées ne seront pas gardées.', 'error'); } catch (_) {} }
+        }
+        // Envoi à Supabase groupé : un seul envoi après 500 ms sans nouveau clic
+        let clSaveTimer = null, clSavePending = false;
+        function scheduleChecklistSave() {
+            clSavePending = true; clearTimeout(clSaveTimer);
+            clSaveTimer = setTimeout(flushChecklistSave, 500);
+        }
+        function flushChecklistSave() {
+            if (!clSavePending) return;
+            clSavePending = false; clearTimeout(clSaveTimer);
+            saveChecklistToSupabase();
+        }
+        window.addEventListener('pagehide', flushChecklistSave);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) flushChecklistSave(); });
         function loadNewsSeen() {
             try {
                 const parsed = JSON.parse(localStorage.getItem(NEWS_STORAGE_KEY) || '{}');
@@ -1181,7 +1201,7 @@
                 if (hubOpen) renderTradeHubList();
                 if (roomOpen && appState.activeTradeId) renderTradeRoom();
                 if (dmOpen) { renderDmThreadsList(); if (appState.activeDmId) renderDmMessages(); }
-            }, 6000);
+            }, 10000);
         }
 
         // === DISCORD AUTH ===
@@ -1910,7 +1930,18 @@
             document.getElementById('flip-btn-text').textContent = appState.isCardFlipped ? 'Voir le Recto' : 'Voir le Verso';
         }
         function openImageLightbox(imgId) { const src = document.getElementById(imgId)?.src; if (src) openLightboxSrc(src); }
-        function openLightboxSrc(src) { const el = document.getElementById('lightbox-full-image'); if (!el || !src) return; el.src = sanitizeImageUrl(src, ''); openModal('image-lightbox-modal'); }
+        function openLightboxSrc(src) {
+            const el = document.getElementById('lightbox-full-image'); if (!el || !src) return;
+            const url = sanitizeImageUrl(src, '');
+            if (el.getAttribute('src') !== url) {
+                // On cache l'ancienne image tant que la nouvelle n'est pas chargée (évite une mauvaise carte visible)
+                el.classList.add('opacity-0'); el.removeAttribute('src');
+                el.onload = () => el.classList.remove('opacity-0');
+                el.onerror = () => el.classList.remove('opacity-0');
+                el.src = url;
+            }
+            openModal('image-lightbox-modal');
+        }
         function openCreateTradeFromSelectedCard() { const cardId = appState.selectedCardId; closeModal('card-detail-modal'); openCreateTradeModal(cardId); }
         function handleInstantInterest(e) {
             e.preventDefault(); if (!appState.currentUser) return openModal('discord-login-modal');
@@ -1976,7 +2007,7 @@
             const btn = e.target.closest('button, [role="button"]'); if (!btn || btn.disabled) return;
             btn.classList.remove('btn-click-fx'); void btn.offsetWidth; btn.classList.add('btn-click-fx');
             if (btn.classList.contains('rarity-filter-btn')) { playUiSound('click'); return; }
-            const label = (btn.innerText || btn.getAttribute('title') || '').toLowerCase();
+            const label = (btn.textContent || btn.getAttribute('title') || '').toLowerCase();
             if (label.includes('annul') || label.includes('quitter') || label.includes('supprim') || label.includes('vider') || label.includes('refus') || label.includes('déconnect') || btn.querySelector('.fa-xmark, .fa-arrow-left, .fa-trash')) playUiSound('negative');
             else if (label.includes('boutique') || label.includes('voir') || label.includes('trade') || label.includes('checklist') || label.includes('mp') || label.includes('enregistr') || label.includes('envoy') || label.includes('signer') || label.includes('publi') || label.includes('confirm')) playUiSound('positive');
             else playUiSound('click');
@@ -2131,24 +2162,6 @@
                 imgEl.classList.add('opacity-0');
             }
         }
-        function handleFolderThumbError(imgEl, prefix, code) {
-            if (!imgEl) return;
-            const idx = (Number(imgEl.dataset.fbIdx) || 0) + 1;
-            const safePrefix = encodeURIComponent(String(prefix || ''));
-            const candidates = [
-                `checklist/${safePrefix}.jpg`,
-                `checklist/${safePrefix}.png`,
-                `checklist/${safePrefix}.webp`,
-            ];
-            if (idx < candidates.length) {
-                imgEl.dataset.fbIdx = String(idx);
-                imgEl.src = candidates[idx];
-            } else {
-                imgEl.onerror = null;
-                imgEl.dataset.clState = 'error';
-                imgEl.classList.add('opacity-0');
-            }
-        }
         function updateChecklistGlobalProgress() {
             const officialCards = CHECKLIST_FOLDERS.filter(f => !f.isBonus).flatMap(getChecklistFolderCards);
             const total = officialCards.length || 342, validCodes = new Set(officialCards.map(c => c.code));
@@ -2162,7 +2175,7 @@
             if (!supabaseClient || !appState.currentUser?.discordId) return;
             try {
                 const { data, error } = await supabaseClient.from('user_checklists').select('owned_cards').eq('discord_id', String(appState.currentUser.discordId)).maybeSingle();
-                if (!error && data && Array.isArray(data.owned_cards)) { appState.ownedCards = Array.from(new Set(data.owned_cards)); savePersistentState(); updateChecklistGlobalProgress(); }
+                if (!error && data && Array.isArray(data.owned_cards)) { appState.ownedCards = Array.from(new Set(data.owned_cards)); saveOwnedCardsLocal(); updateChecklistGlobalProgress(); }
             } catch (_) {}
         }
         async function saveChecklistToSupabase() {
@@ -2264,7 +2277,6 @@
                 }).filter(entry => currentFilter === 'owned' ? entry.ownedInFolder > 0 : (currentFilter === 'missing' ? entry.missingInFolder > 0 : true));
                 const emptyMsg = currentFilter === 'owned' ? 'Aucune carte possédée dans cet onglet.' : (currentFilter === 'missing' ? 'Aucune carte manquante dans cet onglet (100% complet) !' : 'Aucune rareté correspondante.');
                 content.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${folderEntries.length ? folderEntries.map(({ folder: f, allCards, ownedInFolder, missingInFolder }) => {
-                    const imgSrc = `checklist/${encodeURIComponent(f.prefix)}.jpg`;
                     const metaText = f.ex ? `${f.count} ${f.count > 1 ? 'cartes' : 'carte'} • ${f.ex}` : `${f.count} cartes`;
                     const filterCounterText = currentFilter === 'owned' ? `${ownedInFolder} possédée(s)` : (currentFilter === 'missing' ? `${missingInFolder} manquante(s)` : `${ownedInFolder} / ${allCards.length}`);
                     const progressPct = currentFilter === 'missing' ? Math.round((missingInFolder / Math.max(1, allCards.length)) * 100) : Math.round((ownedInFolder / Math.max(1, allCards.length)) * 100);
@@ -2296,7 +2308,7 @@
             const folder = CHECKLIST_FOLDERS.find(f => f.code === folderCode); if (!folder) return;
             const codes = getChecklistFolderCards(folder).map(c => c.code), set = new Set(appState.ownedCards || []);
             codes.forEach(code => { if (owned) set.add(code); else set.delete(code); });
-            appState.ownedCards = Array.from(set); savePersistentState(); saveChecklistToSupabase(); updateChecklistGlobalProgress(); renderChecklistModal();
+            appState.ownedCards = Array.from(set); saveOwnedCardsLocal(); scheduleChecklistSave(); updateChecklistGlobalProgress(); renderChecklistModal();
             showToast(owned ? `Dossier ${folderCode} coché.` : `Dossier ${folderCode} décoché.`, 'info');
         }
         function updateChecklistCardDomState(code, isOwned) {
@@ -2318,7 +2330,7 @@
             const set = new Set(appState.ownedCards || []);
             const nextOwned = !set.has(code);
             if (nextOwned) set.add(code); else set.delete(code);
-            appState.ownedCards = Array.from(set); savePersistentState(); saveChecklistToSupabase(); updateChecklistGlobalProgress();
+            appState.ownedCards = Array.from(set); saveOwnedCardsLocal(); scheduleChecklistSave(); updateChecklistGlobalProgress();
             const currentFilter = appState.checklistFilter || 'all';
             const updatedInDom = currentFilter === 'all' ? updateChecklistCardDomState(code, nextOwned) : false;
             if (!updatedInDom) renderChecklistModal();
@@ -2346,8 +2358,7 @@
                         if (clean && validCodes.has(clean)) merged.add(clean);
                     });
                     appState.ownedCards = Array.from(merged);
-                    savePersistentState();
-                    saveChecklistToSupabase();
+                    saveOwnedCardsLocal(); scheduleChecklistSave();
                     updateChecklistGlobalProgress();
                     renderChecklistModal();
                     updateChecklistFlipModalButton();
@@ -2525,7 +2536,7 @@
                 const list = (kind === 'back' ? cardObj.backCandidates : cardObj.frontCandidates) || [];
                 const placeholder = kind === 'back' ? cardObj.placeholderBackImg : cardObj.placeholderFrontImg;
                 el.dataset.clCode = cardObj.code; el.dataset.clIdx = '0'; el.dataset.clState = 'loading'; el.dataset.clFallback = placeholder; delete el.dataset.clDone;
-                el.classList.remove('opacity-0'); el.onload = () => handleChecklistImgLoad(el); el.onerror = () => handleChecklistImgError(el, kind); el.src = list[0] || placeholder;
+                el.classList.add('opacity-0'); el.removeAttribute('src'); el.onload = () => handleChecklistImgLoad(el); el.onerror = () => handleChecklistImgError(el, kind); el.src = list[0] || placeholder;
             };
             const sgFrontCard = card.rarity === 'SG' && card.wetCandidates?.length ? { ...card, frontCandidates: card.wetCandidates } : card;
             bindMultiFormat(frontEl, sgFrontCard, 'front'); bindMultiFormat(backEl, card, 'back');
