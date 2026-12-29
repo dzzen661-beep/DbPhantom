@@ -1930,20 +1930,30 @@
             document.getElementById('flip-btn-text').textContent = appState.isCardFlipped ? 'Voir le Recto' : 'Voir le Verso';
         }
         function openImageLightbox(imgId) { const src = document.getElementById(imgId)?.src; if (src) openLightboxSrc(src); }
-        function openLightboxSrc(src, quick = null) {
-            const el = document.getElementById('lightbox-full-image'); if (!el || !src) return;
-            const url = sanitizeImageUrl(src, '');
-            if (el.dataset.lbFull !== url) {
-                // Affiche tout de suite la miniature déjà chargée, puis passe à la pleine qualité
-                const first = quick ? sanitizeImageUrl(quick, '') : url;
-                el.dataset.lbFull = url; el.dataset.lbUpgrade = quick ? '1' : '0';
+        function openLightboxSrc(list, quick = null, fallback = null) {
+            const el = document.getElementById('lightbox-full-image'); if (!el) return;
+            const urls = (Array.isArray(list) ? list : [list]).filter(Boolean).map(u => sanitizeImageUrl(u, ''));
+            const key = urls.join('|');
+            if (el.dataset.lbKey !== key) {
+                el.dataset.lbKey = key; el.dataset.lbIdx = '0';
+                el.dataset.lbFallback = fallback ? sanitizeImageUrl(fallback, '') : '';
+                el.dataset.lbUpgrade = quick ? '1' : '0';
+                el.dataset.lbFull = urls[0] || el.dataset.lbFallback || '';
+                el.dataset.lbList = JSON.stringify(urls);
                 el.classList.remove('opacity-0');
                 el.onload = () => {
                     if (el.dataset.lbUpgrade === '1') { el.dataset.lbUpgrade = '0'; el.src = el.dataset.lbFull; return; }
                     el.classList.remove('opacity-0');
                 };
-                el.onerror = () => { el.dataset.lbUpgrade = '0'; el.classList.remove('opacity-0'); };
-                el.src = first;
+                el.onerror = () => {
+                    el.dataset.lbUpgrade = '0';
+                    const all = JSON.parse(el.dataset.lbList || '[]');
+                    const next = Number(el.dataset.lbIdx || 0) + 1;
+                    if (next < all.length) { el.dataset.lbIdx = String(next); el.src = all[next]; return; }
+                    if (el.dataset.lbFallback && el.src !== el.dataset.lbFallback) { el.src = el.dataset.lbFallback; return; }
+                    el.classList.add('opacity-0');
+                };
+                el.src = quick ? sanitizeImageUrl(quick, '') : (urls[0] || el.dataset.lbFallback || '');
             }
             openModal('image-lightbox-modal');
         }
@@ -2072,6 +2082,8 @@
                 ? (folder.code === 'YP' ? 'cl-ratio-ticket-portrait' : 'cl-ratio-ticket-landscape')
                 : (LANDSCAPE_CARD_CODES.has(folder?.code) ? 'cl-ratio-landscape' : 'cl-ratio-standard');
             const exts = ['webp', 'png', 'jpg'];
+            // Dossiers dont les fichiers portent un numéro à 2 chiffres (ex. USR01)
+            const SHORT_DIGIT_FOLDERS = new Set(['AR', 'JR', 'SG', 'VR', 'WR', 'USR']);
             const withThumbCandidates = (card) => {
                 const miniOf = (url) => String(url || '').replace(/\.(png|jpg|webp)$/, '_mini.webp');
                 const seen = new Set(), out = [];
@@ -2084,8 +2096,10 @@
                 return urls;
             };
             if (folder?.isBonus) {
-                const bonusFronts = buildCandidates([`checklist/${prefix}`, `checklist/${prefix}/${prefix}`]);
-                const bonusBacks = buildCandidates([`checklist/${prefix}_back`, `checklist/${prefix}/${prefix}_back`]);
+                const shortLot = String(folder.prefix).replace(/^LOT_/, '');
+                const lotExts = ['jpeg', 'webp', 'png', 'jpg'];
+                const bonusFronts = [`checklist/${prefix}/${shortLot}`, `checklist/${prefix}`].flatMap(b => lotExts.map(e => `${b}.${e}`));
+                const bonusBacks = [`checklist/${prefix}/${shortLot}_2`, `checklist/${prefix}_back`].flatMap(b => lotExts.map(e => `${b}.${e}`));
                 const placeholder = `https://placehold.co/300x420/0C1E24/FFD43B?text=${encodeURIComponent(folder.code)}`;
                 const bonusList = [{
                     code: folder.code, name: folder.name, rarity: folder.code, formatClass,
@@ -2103,16 +2117,21 @@
                 const isSg = folder.code === 'SG';
                 const sgNum = String(i).padStart(2, '0');
                 const isAr = folder.code === 'AR';
+                const digitsFirst = SHORT_DIGIT_FOLDERS.has(folder.code);
                 const shortCode = `${folder.prefix}${String(i).padStart(2, '0')}`;
                 const displayCode = isAr ? shortCode : code;
                 const frontBases = isAr
                     ? [`checklist/AR/${shortCode}`, `checklist/${shortCode}`, `checklist/AR/${code}`, `checklist/${code}`]
-                    : [`checklist/${folder.prefix}/${code}`, `checklist/${code}`, `checklist/${folder.prefix}/${shortCode}`, `checklist/${shortCode}`];
+                    : (digitsFirst
+                        ? [`checklist/${folder.prefix}/${shortCode}`, `checklist/${shortCode}`, `checklist/${folder.prefix}/${code}`, `checklist/${code}`]
+                        : [`checklist/${folder.prefix}/${code}`, `checklist/${code}`, `checklist/${folder.prefix}/${shortCode}`, `checklist/${shortCode}`]);
                 const backBases = isAr
                     ? [`checklist/AR/${shortCode}_2`, `checklist/${shortCode}_2`, `checklist/AR/${code}_2`, `checklist/${code}_2`]
                     : (folder.code === 'FR'
                         ? [`checklist/FR/backFR`, `checklist/backFR`, `checklist/FR/BACK`, `checklist/BACK`, `checklist/FR/${code}_2`, `checklist/${code}_2`, `checklist/FR/${shortCode}_2`, `checklist/${shortCode}_2`]
-                        : [`checklist/${folder.prefix}/${code}_2`, `checklist/${code}_2`, `checklist/${folder.prefix}/${shortCode}_2`, `checklist/${shortCode}_2`]);
+                        : (digitsFirst
+                            ? [`checklist/${folder.prefix}/${shortCode}_2`, `checklist/${shortCode}_2`, `checklist/${folder.prefix}/${code}_2`, `checklist/${code}_2`]
+                            : [`checklist/${folder.prefix}/${code}_2`, `checklist/${code}_2`, `checklist/${folder.prefix}/${shortCode}_2`, `checklist/${shortCode}_2`]));
                 const frontCandidates = buildCandidates(frontBases);
                 const backCandidates = buildCandidates(backBases);
                 const dryCandidates = isSg ? buildCandidates([`checklist/SG/SG${sgNum}`, `checklist/SG${sgNum}`, `checklist/SG/${code}`, `checklist/${code}`]) : [];
@@ -2404,9 +2423,10 @@
             if (!code) return;
             const card = getAllChecklistCards().find(c => c.code === code);
             if (!card) return;
-            const src = appState.checklistFlipped ? card.backImg : (card.rarity === 'SG' && card.wetRevealImg ? card.wetRevealImg : card.frontImg);
+            const list = appState.checklistFlipped ? (card.backCandidates || []) : (card.rarity === 'SG' && card.wetCandidates?.length ? card.wetCandidates : (card.frontCandidates || []));
             const quick = !appState.checklistFlipped && card.rarity !== 'SG' ? card.thumbResolved : null;
-            if (src) { openLightboxSrc(src, quick); if (/landscape/.test(card.formatClass || '')) lockLandscapeForZoom(); }
+            const fallback = appState.checklistFlipped ? card.placeholderBackImg : card.placeholderFrontImg;
+            if (list.length || fallback) { openLightboxSrc(list, quick, fallback); if (/landscape/.test(card.formatClass || '')) lockLandscapeForZoom(); }
         }
         function updateChecklistFlipModalButton() {
             const code = appState.checklistActiveCardCode, btn = document.getElementById('cl-flip-owned-btn'); if (!code || !btn) return;
