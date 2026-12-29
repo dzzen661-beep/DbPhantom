@@ -2062,15 +2062,15 @@
             { code: 'JR', name: 'Affiche magazine manga', ratio: '128 / carton', count: 18, ex: '', tab: 'classic', prefix: 'JR' },
             { code: 'SR', name: 'Personnage standard', ratio: '128 / carton', count: 24, ex: '', tab: 'classic', prefix: 'SR' },
             { code: 'RS', name: 'Attaque / Évolution personnage', ratio: '128 / carton', count: 16, ex: '', tab: 'classic', prefix: 'RS' },
-            { code: 'LOT HA', name: 'Figurine Shenron (Cadeau)', ratio: '1 / carton', count: 1, ex: '箱配', tab: 'gifts', prefix: 'LOT_HA', isBonus: true },
-            { code: 'LOT HB', name: 'Planche de cartes (Cadeau)', ratio: '1 / carton', count: 1, ex: '箱配', tab: 'gifts', prefix: 'LOT_HB', isBonus: true },
-            { code: 'LOT HC', name: 'Planche de cartes (Cadeau)', ratio: '1 / carton', count: 1, ex: '箱配', tab: 'gifts', prefix: 'LOT_HC', isBonus: true },
-            { code: 'LOT HD', name: 'Planche de cartes (Cadeau)', ratio: '1 / carton', count: 1, ex: '箱配', tab: 'gifts', prefix: 'LOT_HD', isBonus: true },
-            { code: 'LOT HE', name: 'Tableau / Cadre Dragon Ball (Cadeau)', ratio: '1 / carton', count: 1, ex: '箱配', tab: 'gifts', prefix: 'LOT_HE', isBonus: true },
-            { code: 'LOT HF', name: 'Figurine Vegeta (Cadeau)', ratio: '1 / carton', count: 1, ex: '箱配', tab: 'gifts', prefix: 'LOT_HF', isBonus: true },
-            { code: 'LOT HG', name: 'Classeur Dragon Ball (Cadeau)', ratio: '1 / carton', count: 1, ex: '箱配', tab: 'gifts', prefix: 'LOT_HG', isBonus: true },
-            { code: 'LOT HH', name: 'Lego Vegeta (Cadeau)', ratio: '1 / carton', count: 1, ex: '箱配', tab: 'gifts', prefix: 'LOT_HH', isBonus: true },
-            { code: 'LOT HS', name: 'Figurine Trunks (Cadeau)', ratio: '1 / carton', count: 1, ex: '箱配', tab: 'gifts', prefix: 'LOT_HS', isBonus: true }
+            { code: 'LOT HA', name: 'Figurine Shenron (Cadeau)', ratio: '1 / carton', count: 1, ex: '箱配', tab: 'gifts', prefix: 'GIFT_HA', isBonus: true },
+            { code: 'LOT HB', name: 'Planche de cartes (Cadeau)', ratio: '1 / carton', count: 1, ex: '箱配', tab: 'gifts', prefix: 'GIFT_HB', isBonus: true },
+            { code: 'LOT HC', name: 'Planche de cartes (Cadeau)', ratio: '1 / carton', count: 1, ex: '箱配', tab: 'gifts', prefix: 'GIFT_HC', isBonus: true },
+            { code: 'LOT HD', name: 'Planche de cartes (Cadeau)', ratio: '1 / carton', count: 1, ex: '箱配', tab: 'gifts', prefix: 'GIFT_HD', isBonus: true },
+            { code: 'LOT HE', name: 'Tableau / Cadre Dragon Ball (Cadeau)', ratio: '1 / carton', count: 1, ex: '箱配', tab: 'gifts', prefix: 'GIFT_HE', isBonus: true },
+            { code: 'LOT HF', name: 'Figurine Vegeta (Cadeau)', ratio: '1 / carton', count: 1, ex: '箱配', tab: 'gifts', prefix: 'GIFT_HF', isBonus: true },
+            { code: 'LOT HG', name: 'Classeur Dragon Ball (Cadeau)', ratio: '1 / carton', count: 1, ex: '箱配', tab: 'gifts', prefix: 'GIFT_HG', isBonus: true },
+            { code: 'LOT HH', name: 'Lego Vegeta (Cadeau)', ratio: '1 / carton', count: 1, ex: '箱配', tab: 'gifts', prefix: 'GIFT_HH', isBonus: true },
+            { code: 'LOT HS', name: 'Figurine Trunks (Cadeau)', ratio: '1 / carton', count: 1, ex: '箱配', tab: 'gifts', prefix: 'GIFT_HS', isBonus: true }
         ];
         const CHECKLIST_RARITIES = CHECKLIST_FOLDERS.map(f => f.code);
         const LANDSCAPE_CARD_CODES = new Set(['DR', 'LR', 'SAR', 'SS', 'TR']);
@@ -2090,7 +2090,7 @@
             // Dossiers dont les fichiers portent un numéro à 2 chiffres (ex. USR01)
             const SHORT_DIGIT_FOLDERS = new Set(['AR', 'JR', 'SG', 'VR', 'WR', 'USR']);
             const withThumbCandidates = (card) => {
-                const miniOf = (url) => String(url || '').replace(/\.(png|jpg|webp)$/, '_mini.webp');
+                const miniOf = (url) => String(url || '').replace(/\.(png|jpe?g|webp)$/, '_mini.webp');
                 const seen = new Set(), out = [];
                 [...card.frontCandidates.map(miniOf), ...card.frontCandidates].forEach(u => { if (u && !seen.has(u)) { seen.add(u); out.push(u); } });
                 card.thumbCandidates = out;
@@ -2101,7 +2101,7 @@
                 return urls;
             };
             if (folder?.isBonus) {
-                const shortLot = String(folder.prefix).replace(/^LOT_/, '');
+                const shortLot = String(folder.prefix).replace(/^(LOT|GIFT)_/, '');
                 const lotExts = ['jpeg', 'webp', 'png', 'jpg'];
                 const bonusFronts = [`checklist/${prefix}/${shortLot}`, `checklist/${prefix}`].flatMap(b => lotExts.map(e => `${b}.${e}`));
                 const bonusBacks = [`checklist/${prefix}/${shortLot}_2`, `checklist/${prefix}_back`].flatMap(b => lotExts.map(e => `${b}.${e}`));
