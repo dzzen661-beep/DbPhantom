@@ -1930,15 +1930,20 @@
             document.getElementById('flip-btn-text').textContent = appState.isCardFlipped ? 'Voir le Recto' : 'Voir le Verso';
         }
         function openImageLightbox(imgId) { const src = document.getElementById(imgId)?.src; if (src) openLightboxSrc(src); }
-        function openLightboxSrc(src) {
+        function openLightboxSrc(src, quick = null) {
             const el = document.getElementById('lightbox-full-image'); if (!el || !src) return;
             const url = sanitizeImageUrl(src, '');
-            if (el.getAttribute('src') !== url) {
-                // On cache l'ancienne image tant que la nouvelle n'est pas chargée (évite une mauvaise carte visible)
-                el.classList.add('opacity-0'); el.removeAttribute('src');
-                el.onload = () => el.classList.remove('opacity-0');
-                el.onerror = () => el.classList.remove('opacity-0');
-                el.src = url;
+            if (el.dataset.lbFull !== url) {
+                // Affiche tout de suite la miniature déjà chargée, puis passe à la pleine qualité
+                const first = quick ? sanitizeImageUrl(quick, '') : url;
+                el.dataset.lbFull = url; el.dataset.lbUpgrade = quick ? '1' : '0';
+                el.classList.remove('opacity-0');
+                el.onload = () => {
+                    if (el.dataset.lbUpgrade === '1') { el.dataset.lbUpgrade = '0'; el.src = el.dataset.lbFull; return; }
+                    el.classList.remove('opacity-0');
+                };
+                el.onerror = () => { el.dataset.lbUpgrade = '0'; el.classList.remove('opacity-0'); };
+                el.src = first;
             }
             openModal('image-lightbox-modal');
         }
@@ -2310,7 +2315,7 @@
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5">${cards.length ? cards.map(c => {
                     const isOwned = ownedSet.has(c.code), isLandscape = c.formatClass === 'cl-ratio-ticket-landscape' || c.formatClass === 'cl-ratio-landscape';
-                    return `<div data-cl-card-code="${escapeHtml(c.code)}" class="${isLandscape ? 'col-span-2 sm:col-span-2 md:col-span-2' : ''} rounded-xl bg-dbz-dark border ${isOwned ? 'border-emerald-400 shadow-emerald-500/20 shadow-md' : 'border-dbz-border'} overflow-hidden flex flex-col justify-between"><div onclick="${folder.code === 'SUR' ? `openLivreSur('${escapeHtml(c.code)}')` : `openChecklistCardFlipModal('${escapeHtml(c.code)}')`}" class="relative ${c.formatClass || 'cl-ratio-standard'} w-full cursor-pointer overflow-hidden cl-thumb-placeholder"><span class="pointer-events-none absolute inset-0 flex items-center justify-center font-phantom font-black text-xs text-dbz-gold/45 tracking-wider">${escapeHtml(c.code)}</span><img src="${c.thumbResolved || (c.thumbCandidates && c.thumbCandidates[0]) || c.frontImg}" alt="${escapeHtml(c.code)}" data-cl-code="${escapeHtml(c.code)}" data-cl-thumb="1" data-cl-idx="0" data-cl-state="loading" data-cl-fallback="${escapeHtml(c.placeholderFrontImg)}" onload="handleChecklistImgLoad(this)" onerror="handleChecklistImgError(this, 'front')" loading="lazy" decoding="async" class="relative z-[1] w-full h-full object-cover"><span class="z-[2] absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/85 text-dbz-gold text-[9px] font-phantom font-black">${escapeHtml(c.rarity)}</span></div><div class="p-2 space-y-1.5"><div class="text-[11px] font-bold text-white truncate">${escapeHtml(c.code)}</div><button type="button" data-cl-toggle-btn="${escapeHtml(c.code)}" onclick="toggleOwnedCardCode('${escapeHtml(c.code)}')" class="w-full py-1 rounded-lg text-[10px] font-bold border ${isOwned ? 'bg-emerald-600 text-white border-emerald-300' : 'bg-dbz-card text-gray-300 border-dbz-border'}">${isOwned ? 'Owned' : 'Add'}</button><div class="grid grid-cols-2 gap-1 px-1.5 pb-1.5"><button type="button" onclick="openChecklistCardFlipModal('${escapeHtml(c.code)}')" class="py-1 rounded-lg text-[10px] font-bold border border-dbz-cyan/50 text-dbz-cyan bg-dbz-dark">Face / Back</button><button type="button" onclick="openChecklistZoomFromGrid('${escapeHtml(c.code)}')" class="py-1 rounded-lg text-[10px] font-bold border border-dbz-gold/50 text-dbz-gold bg-dbz-dark">Zoom</button></div></div></div>`;
+                    return `<div data-cl-card-code="${escapeHtml(c.code)}" class="${isLandscape ? 'col-span-2 sm:col-span-2 md:col-span-2' : ''} rounded-xl bg-dbz-dark border ${isOwned ? 'border-emerald-400 shadow-emerald-500/20 shadow-md' : 'border-dbz-border'} overflow-hidden flex flex-col justify-between"><div onclick="${folder.code === 'SUR' ? `openLivreSur('${escapeHtml(c.code)}')` : `openChecklistCardFlipModal('${escapeHtml(c.code)}')`}" class="relative ${c.formatClass || 'cl-ratio-standard'} w-full cursor-pointer overflow-hidden cl-thumb-placeholder"><span class="pointer-events-none absolute inset-0 flex items-center justify-center font-phantom font-black text-xs text-dbz-gold/45 tracking-wider">${escapeHtml(c.code)}</span><img src="${c.thumbResolved || (c.thumbCandidates && c.thumbCandidates[0]) || c.frontImg}" alt="${escapeHtml(c.code)}" data-cl-code="${escapeHtml(c.code)}" data-cl-thumb="1" data-cl-idx="0" data-cl-state="loading" data-cl-fallback="${escapeHtml(c.placeholderFrontImg)}" onload="handleChecklistImgLoad(this)" onerror="handleChecklistImgError(this, 'front')" loading="eager" decoding="async" class="relative z-[1] w-full h-full object-cover"><span class="z-[2] absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/85 text-dbz-gold text-[9px] font-phantom font-black">${escapeHtml(c.rarity)}</span></div><div class="p-2 space-y-1.5"><div class="text-[11px] font-bold text-white truncate">${escapeHtml(c.code)}</div><button type="button" data-cl-toggle-btn="${escapeHtml(c.code)}" onclick="toggleOwnedCardCode('${escapeHtml(c.code)}')" class="w-full py-1 rounded-lg text-[10px] font-bold border ${isOwned ? 'bg-emerald-600 text-white border-emerald-300' : 'bg-dbz-card text-gray-300 border-dbz-border'}">${isOwned ? 'Owned' : 'Add'}</button><div class="grid grid-cols-2 gap-1 px-1.5 pb-1.5"><button type="button" onclick="openChecklistCardFlipModal('${escapeHtml(c.code)}')" class="py-1 rounded-lg text-[10px] font-bold border border-dbz-cyan/50 text-dbz-cyan bg-dbz-dark">Face / Back</button><button type="button" onclick="openChecklistZoomFromGrid('${escapeHtml(c.code)}')" class="py-1 rounded-lg text-[10px] font-bold border border-dbz-gold/50 text-dbz-gold bg-dbz-dark">Zoom</button></div></div></div>`;
                 }).join('') : `<div class="col-span-full p-6 text-center text-xs text-gray-400">${emptyCardsMsg}</div>`}</div>
             `;
         }
@@ -2400,7 +2405,8 @@
             const card = getAllChecklistCards().find(c => c.code === code);
             if (!card) return;
             const src = appState.checklistFlipped ? card.backImg : (card.rarity === 'SG' && card.wetRevealImg ? card.wetRevealImg : card.frontImg);
-            if (src) { openLightboxSrc(src); if (/landscape/.test(card.formatClass || '')) lockLandscapeForZoom(); }
+            const quick = !appState.checklistFlipped && card.rarity !== 'SG' ? card.thumbResolved : null;
+            if (src) { openLightboxSrc(src, quick); if (/landscape/.test(card.formatClass || '')) lockLandscapeForZoom(); }
         }
         function updateChecklistFlipModalButton() {
             const code = appState.checklistActiveCardCode, btn = document.getElementById('cl-flip-owned-btn'); if (!code || !btn) return;
@@ -2546,7 +2552,16 @@
                 const list = (kind === 'back' ? cardObj.backCandidates : cardObj.frontCandidates) || [];
                 const placeholder = kind === 'back' ? cardObj.placeholderBackImg : cardObj.placeholderFrontImg;
                 el.dataset.clCode = cardObj.code; el.dataset.clIdx = '0'; el.dataset.clState = 'loading'; el.dataset.clFallback = placeholder; delete el.dataset.clDone;
-                el.classList.add('opacity-0'); el.removeAttribute('src'); el.onload = () => handleChecklistImgLoad(el); el.onerror = () => handleChecklistImgError(el, kind); el.src = list[0] || placeholder;
+                const full = list[0] || placeholder;
+                const quick = kind === 'front' && cardObj.thumbResolved ? cardObj.thumbResolved : null;
+                el.dataset.clFull = full; el.dataset.clUpgrade = quick ? '1' : '0';
+                el.classList.remove('opacity-0');
+                el.onload = () => {
+                    if (el.dataset.clUpgrade === '1') { el.dataset.clUpgrade = '0'; el.src = el.dataset.clFull; return; }
+                    handleChecklistImgLoad(el);
+                };
+                el.onerror = () => { el.dataset.clUpgrade = '0'; handleChecklistImgError(el, kind); };
+                el.src = quick || full;
             };
             const sgFrontCard = card.rarity === 'SG' && card.wetCandidates?.length ? { ...card, frontCandidates: card.wetCandidates } : card;
             bindMultiFormat(frontEl, sgFrontCard, 'front'); bindMultiFormat(backEl, card, 'back');
