@@ -2,7 +2,7 @@
 // Les images (checklist/*.webp|png|jpg) sont gardées sur le téléphone après la première lecture.
 // Tout le reste passe directement par le réseau, donc les données restent toujours à jour.
 const IMG_CACHE = 'dbz-checklist-img-v1';
-const IMG_RE = /\/checklist\/.*\.(webp|png|jpg)(\?.*)?$/i;
+const IMG_RE = /\/checklist\/.*\.(webp|png|jpe?g)(\?.*)?$/i;
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(
