@@ -2769,14 +2769,12 @@
 
                 const banner = document.getElementById('preload-banner');
                 const fill = document.getElementById('preload-fill');
-                const pct = document.getElementById('preload-pct');
                 const total = queue.length;
                 let done = 0;
                 banner.hidden = false;
                 const update = () => {
                     const p = Math.round((done / total) * 100);
                     fill.style.width = p + '%';
-                    pct.textContent = p + ' %';
                 };
                 update();
 
@@ -2789,8 +2787,8 @@
                     }
                 };
                 await Promise.all(Array.from({ length: 6 }, worker));
-                document.getElementById('preload-label').textContent = 'Images prêtes';
-                setTimeout(() => { banner.hidden = true; }, 1500);
+                banner.style.opacity = '0';
+                setTimeout(() => { banner.hidden = true; banner.style.opacity = '1'; }, 700);
             } catch (e) { /* hors-ligne ou erreur : le site fonctionne sans préchargement */ }
         }
 
@@ -2805,10 +2803,7 @@
             preloadChecklistImages();
         });
     </script>
-  <div id="preload-banner" hidden style="position:fixed;left:0;right:0;bottom:0;z-index:60;padding:8px 16px max(10px, env(safe-area-inset-bottom));background:rgba(0,0,0,0.85);color:#fff;font-size:12px;">
-    <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span id="preload-label">Chargement des images de la checklist…</span><span id="preload-pct">0 %</span></div>
-    <div style="height:6px;border-radius:3px;background:rgba(255,255,255,0.2);overflow:hidden;"><div id="preload-fill" style="height:100%;width:0%;background:#FF8C00;transition:width .2s;"></div></div>
-  </div>
+  <div id="preload-banner" hidden title="Préchargement des images de la checklist" style="position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:3px;z-index:60;pointer-events:none;background:rgba(255,255,255,0.06);transition:opacity .6s;"><div id="preload-fill" style="height:100%;width:0%;background:linear-gradient(90deg,#FF8C00,#00C8FF);transition:width .4s;"></div></div>
   <script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }</script>
 </body>
 </html>
