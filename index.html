@@ -2665,6 +2665,46 @@
         }
         document.addEventListener('keydown', e => { if (e.key === 'Escape') handleSmartBack(); });
 
+        // Précharge les images de la checklist (liste dans checklist-manifest.json) en arrière-plan.
+        // Seules les images absentes du cache sont téléchargées. Le site reste utilisable pendant ce temps.
+        async function preloadChecklistImages() {
+            try {
+                if (!('caches' in window) || !navigator.onLine) return;
+                const res = await fetch('checklist-manifest.json', { cache: 'no-cache' });
+                if (!res.ok) return;
+                const urls = (await res.json()).map(u => new URL(u, document.baseURI).href);
+                const cache = await caches.open('dbz-checklist-img-v1');
+                const cached = new Set((await cache.keys()).map(r => r.url));
+                const queue = urls.filter(u => !cached.has(u));
+                if (!queue.length) return;
+
+                const banner = document.getElementById('preload-banner');
+                const fill = document.getElementById('preload-fill');
+                const pct = document.getElementById('preload-pct');
+                const total = queue.length;
+                let done = 0;
+                banner.hidden = false;
+                const update = () => {
+                    const p = Math.round((done / total) * 100);
+                    fill.style.width = p + '%';
+                    pct.textContent = p + ' %';
+                };
+                update();
+
+                const worker = async () => {
+                    while (queue.length) {
+                        const url = queue.shift();
+                        try { await cache.add(url); } catch (e) { /* image absente : on passe à la suivante */ }
+                        done++;
+                        update();
+                    }
+                };
+                await Promise.all(Array.from({ length: 6 }, worker));
+                document.getElementById('preload-label').textContent = 'Images prêtes';
+                setTimeout(() => { banner.hidden = true; }, 1500);
+            } catch (e) { /* hors-ligne ou erreur : le site fonctionne sans préchargement */ }
+        }
+
         window.addEventListener('DOMContentLoaded', async () => {
             applyColorTheme(appState.themeColor, true); updateSoundButtonUI();
             document.getElementById('webhook-url-input').value = appState.webhookUrl; document.getElementById('discord-client-id-input').value = appState.discordClientId;
@@ -2673,8 +2713,13 @@
             document.getElementById('discord-presence-api-input').value = appState.discordPresenceApiUrl;
             loadPersistentState(); initSupabaseClient(); await syncFromSupabase(); await handleDiscordOAuthCallback();
             startSupabaseRealtime(); startTradePolling(); updateChecklistGlobalProgress(); updateAuthUI(); updateAllNewsBadges(); renderShopsList();
+            preloadChecklistImages();
         });
     </script>
+  <div id="preload-banner" hidden style="position:fixed;left:0;right:0;bottom:0;z-index:60;padding:8px 16px max(10px, env(safe-area-inset-bottom));background:rgba(0,0,0,0.85);color:#fff;font-size:12px;">
+    <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span id="preload-label">Chargement des images de la checklist…</span><span id="preload-pct">0 %</span></div>
+    <div style="height:6px;border-radius:3px;background:rgba(255,255,255,0.2);overflow:hidden;"><div id="preload-fill" style="height:100%;width:0%;background:#FF8C00;transition:width .2s;"></div></div>
+  </div>
   <script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }</script>
 </body>
 </html>
