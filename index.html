@@ -728,11 +728,13 @@
                     <div class="p-3 shrink-0">
                         <button type="button" onclick="dmTogglePicker()" class="w-full py-2.5 rounded-xl bg-dbz-discord text-white text-sm font-bold"><i class="fa-solid fa-plus mr-1"></i> Nouveau message</button>
                     </div>
+                    <div class="px-3 pb-2 shrink-0"><input id="dm-search" type="search" oninput="renderDmThreadsList()" placeholder="Rechercher une discussion..." class="w-full px-3.5 py-2 rounded-full bg-dbz-dark border border-dbz-border text-sm text-white focus:outline-none focus:border-dbz-discord"></div>
                     <div id="dm-new-picker" class="hidden px-3 pb-3 space-y-1.5 max-h-60 overflow-y-auto shrink-0 border-b border-white/10"></div>
                     <div id="dm-threads-list" class="flex-1 min-h-0 overflow-y-auto p-2 space-y-1.5"></div>
                 </aside>
                 <section id="dm-chat-pane" class="min-h-0 flex flex-col">
-                    <div id="dm-messages-list" class="flex-1 min-h-0 overflow-y-auto p-3 space-y-2"></div>
+                    <div id="dm-messages-list" class="flex-1 min-h-0 overflow-y-auto p-3 space-y-2" style="background:radial-gradient(circle at 15% 8%,rgba(88,101,242,.14),transparent 45%),radial-gradient(circle at 85% 92%,rgba(0,200,255,.10),transparent 40%);"></div>
+                    <div id="dm-reply-bar" class="hidden px-3 py-2 border-t border-white/10 items-center gap-2 shrink-0 bg-dbz-dark/60"><div class="w-1 self-stretch rounded bg-dbz-cyan"></div><div class="flex-1 min-w-0 text-xs text-gray-300"><div class="text-dbz-cyan font-bold">Réponse</div><div id="dm-reply-text" class="truncate"></div></div><button type="button" onclick="dmCancelReply()" aria-label="Annuler la réponse" class="w-7 h-7 shrink-0 rounded-full text-gray-400 hover:text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button></div>
                     <form onsubmit="handleSendDmMessage(event)" class="px-2.5 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] border-t border-white/10 flex items-center gap-2 shrink-0 bg-dbz-card">
                         <input id="dm-message-input" type="text" autocomplete="off" enterkeyhint="send" placeholder="Écrire un message..." class="flex-1 min-w-0 px-4 py-2.5 rounded-full bg-dbz-dark border border-dbz-border text-sm text-white focus:outline-none focus:border-dbz-discord">
                         <button type="submit" aria-label="Envoyer" class="w-11 h-11 shrink-0 rounded-full bg-dbz-discord text-white flex items-center justify-center active:scale-95 transition-transform"><i class="fa-solid fa-paper-plane"></i></button>
@@ -1602,49 +1604,132 @@
             const b = document.getElementById('dm-fab-badge');
             if (b) { b.textContent = total > 99 ? '99+' : String(total); b.classList.toggle('hidden', total === 0); b.classList.toggle('flex', total > 0); }
         }
+        const DM_REACTIONS = ['👍', '❤️', '😂', '🔥', '😮', '😢'];
+        const dmUi = { threadId: null, actionIdx: null, replyIdx: null };
+        function dmActiveThread() { return (appState.trades || []).find(t => t.id === appState.activeDmId) || null; }
+        function dmOtherName(t, me) { return t.proposerShopId === me.shopId ? t.targetName : t.proposerName; }
+        function dmHue(name) { let h = 0; for (const c of String(name || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 360; }
         function dmAvatar(name, size = 'w-11 h-11 text-base') {
             const ch = String(name || '?').trim().charAt(0).toUpperCase() || '?';
-            return `<div class="${size} shrink-0 rounded-full bg-gradient-to-br from-dbz-discord to-dbz-cyan text-white font-black flex items-center justify-center">${escapeHtml(ch)}</div>`;
+            const h = dmHue(name);
+            return `<div class="${size} shrink-0 rounded-full text-white font-black flex items-center justify-center shadow-lg" style="background:linear-gradient(135deg,hsl(${h} 75% 55%),hsl(${(h + 50) % 360} 80% 42%))">${escapeHtml(ch)}</div>`;
+        }
+        function dmDayKey(ts) { const d = new Date(ts); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); }
+        function dmDayLabel(ts) {
+            const d = new Date(ts), now = new Date();
+            const diff = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+            if (diff === 0) return "Aujourd'hui";
+            if (diff === 1) return 'Hier';
+            return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
         }
         function renderDmThreadsList() {
             const list = document.getElementById('dm-threads-list'); if (!list || !appState.currentUser) return;
             const me = appState.currentUser;
+            const q = (document.getElementById('dm-search')?.value || '').trim().toLowerCase();
             const threads = getMyDmThreads().slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-            list.innerHTML = threads.length ? threads.map(t => {
-                const otherName = t.proposerShopId === me.shopId ? t.targetName : t.proposerName;
+            const shown = q ? threads.filter(t => String(dmOtherName(t, me) || '').toLowerCase().includes(q)) : threads;
+            list.innerHTML = shown.length ? shown.map(t => {
+                const otherName = dmOtherName(t, me);
                 const last = t.messages?.[t.messages.length - 1];
                 const preview = last ? `${last.sender === me.discordName ? 'Toi : ' : ''}${last.text}` : 'Nouvelle discussion';
                 const unread = dmUnreadCount(t);
                 const active = t.id === appState.activeDmId;
-                return `<button type="button" onclick="dmOpenThread('${escapeHtml(t.id)}')" class="w-full text-left p-3 rounded-2xl flex items-center gap-3 ${active ? 'bg-dbz-discord/20' : 'hover:bg-white/5'} active:bg-white/10">
+                return `<button type="button" onclick="dmOpenThread('${escapeHtml(t.id)}')" class="w-full text-left p-3 rounded-2xl flex items-center gap-3 transition-colors ${active ? 'bg-dbz-discord/20' : 'hover:bg-white/5'} active:bg-white/10">
                     ${dmAvatar(otherName)}
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center justify-between gap-2"><span class="text-sm font-bold text-white truncate">${escapeHtml(otherName || 'Membre')}</span>${last?.time ? `<span class="text-[10px] text-gray-400 shrink-0">${escapeHtml(last.time)}</span>` : ''}</div>
-                        <div class="flex items-center justify-between gap-2"><span class="text-xs ${unread ? 'text-white font-semibold' : 'text-gray-400'} truncate">${escapeHtml(preview)}</span>${unread ? `<span class="shrink-0 min-w-[20px] h-5 px-1.5 rounded-full bg-red-500 text-white text-[11px] font-black flex items-center justify-center">${unread}</span>` : ''}</div>
+                        <div class="flex items-center justify-between gap-2 mt-0.5"><span class="text-xs ${unread ? 'text-white font-semibold' : 'text-gray-400'} truncate">${escapeHtml(preview)}</span>${unread ? `<span class="shrink-0 min-w-[20px] h-5 px-1.5 rounded-full text-white text-[11px] font-black flex items-center justify-center" style="background:linear-gradient(135deg,#FF4D6D,#FF8C00)">${unread}</span>` : ''}</div>
                     </div>
                 </button>`;
-            }).join('') : `<div class="text-sm text-gray-400 p-6 text-center">Aucune discussion pour le moment.<br><span class="text-xs">Touche « Nouveau message » pour commencer.</span></div>`;
+            }).join('') : (q
+                ? `<div class="text-sm text-gray-400 p-6 text-center">Aucun résultat pour « ${escapeHtml(q)} ».</div>`
+                : `<div class="text-sm text-gray-400 p-6 text-center">Aucune discussion pour le moment.<br><span class="text-xs">Touche « Nouveau message » pour commencer.</span></div>`);
             updateDmFab();
         }
-        function renderDmMessages() {
+        function dmBubbleHtml(m, i, msgs, me) {
+            const mine = m.sender === me;
+            const next = msgs[i + 1];
+            const lastOfGroup = !next || next.sender !== m.sender || (m.ts && next.ts && dmDayKey(m.ts) !== dmDayKey(next.ts));
+            const radius = mine ? 'rounded-2xl rounded-br-md' : 'rounded-2xl rounded-bl-md';
+            const quote = m.replyTo
+                ? `<div class="mb-1.5 px-2.5 py-1.5 rounded-lg border-l-2 border-dbz-cyan bg-black/25 text-[12px] text-gray-200"><div class="font-bold text-dbz-cyan truncate">${escapeHtml(m.replyTo.sender)}</div><div class="truncate opacity-80">${escapeHtml(m.replyTo.text)}</div></div>`
+                : '';
+            const reactEntries = Object.entries(m.reactions || {}).filter(([, users]) => users && users.length);
+            const reacts = reactEntries.length
+                ? `<div class="flex flex-wrap gap-1 mt-1 ${mine ? 'justify-end' : ''}">${reactEntries.map(([e, users]) => `<button type="button" onclick="dmReact(${i},'${e}')" class="px-2 py-0.5 rounded-full text-xs border ${users.includes(me) ? 'border-dbz-cyan bg-dbz-cyan/15' : 'border-white/10 bg-dbz-dark'} text-white">${e} ${users.length}</button>`).join('')}</div>`
+                : '';
+            const acts = dmUi.actionIdx === i
+                ? `<div class="flex items-center gap-0.5 mt-1 p-1 rounded-full bg-dbz-dark border border-white/10 shadow-xl w-fit ${mine ? 'ml-auto' : ''}">${DM_REACTIONS.map(e => `<button type="button" onclick="dmReact(${i},'${e}')" class="w-8 h-8 rounded-full hover:bg-white/10 text-base">${e}</button>`).join('')}<button type="button" onclick="dmStartReply(${i})" class="h-8 px-2.5 rounded-full text-xs font-bold text-dbz-cyan hover:bg-white/10"><i class="fa-solid fa-reply mr-1"></i>Répondre</button></div>`
+                : '';
+            const bubbleStyle = mine ? 'background:linear-gradient(135deg,#5865F2,#00C8FF);' : '';
+            return `<div class="flex ${mine ? 'justify-end' : 'justify-start'} ${lastOfGroup ? 'mb-2.5' : 'mb-0.5'}">
+                <div class="max-w-[80%] min-w-0 flex flex-col ${mine ? 'items-end' : 'items-start'}">
+                    <div onclick="dmToggleActions(${i})" class="px-3.5 py-2 ${radius} text-[15px] leading-snug break-words whitespace-pre-wrap shadow-md ${mine ? 'text-white' : 'bg-dbz-dark text-gray-100 border border-white/10'}" style="${bubbleStyle}cursor:pointer;">${quote}${escapeHtml(m.text)}</div>
+                    ${reacts}
+                    ${acts}
+                    ${lastOfGroup ? `<div class="text-[10px] text-gray-400 mt-1 px-1">${escapeHtml(m.time || '')}</div>` : ''}
+                </div>
+            </div>`;
+        }
+        function renderDmMessages(opts = {}) {
             const title = document.getElementById('dm-title'), sub = document.getElementById('dm-subtitle'), box = document.getElementById('dm-messages-list');
+            const replyBar = document.getElementById('dm-reply-bar');
             if (!box || !appState.currentUser) return;
-            const thread = (appState.trades || []).find(t => t.id === appState.activeDmId);
-            if (!thread) { if (title) title.textContent = 'Messages privés'; if (sub) sub.textContent = ''; box.innerHTML = `<div class="text-sm text-gray-400 p-6 text-center">Choisis une discussion, ou crée un nouveau message.</div>`; return; }
-            const otherName = thread.proposerShopId === appState.currentUser.shopId ? thread.targetName : thread.proposerName;
-            if (title) title.textContent = otherName || 'Membre';
-            if (sub) sub.textContent = '@' + (otherName || 'membre');
-            const me = appState.currentUser.discordName;
+            const thread = dmActiveThread();
+            if (!thread) {
+                if (title) title.textContent = 'Messages privés';
+                if (sub) sub.textContent = '';
+                box.innerHTML = `<div class="text-sm text-gray-400 p-6 text-center">Choisis une discussion, ou crée un nouveau message.</div>`;
+                if (replyBar) { replyBar.classList.add('hidden'); replyBar.classList.remove('flex'); }
+                dmUi.replyIdx = null;
+                return;
+            }
+            if (dmUi.threadId !== thread.id) { dmUi.threadId = thread.id; dmUi.actionIdx = null; dmUi.replyIdx = null; }
+            const me = appState.currentUser;
+            const otherName = dmOtherName(thread, me);
             const msgs = thread.messages || [];
-            box.innerHTML = msgs.length ? msgs.map((m, i) => {
-                const mine = m.sender === me;
-                const next = msgs[i + 1], lastOfGroup = !next || next.sender !== m.sender;
-                const radius = mine ? 'rounded-2xl rounded-br-md' : 'rounded-2xl rounded-bl-md';
-                return `<div class="flex ${mine ? 'justify-end' : 'justify-start'} ${lastOfGroup ? 'mb-2' : ''}"><div class="max-w-[78%]"><div class="px-3.5 py-2 ${radius} text-[15px] leading-snug break-words whitespace-pre-wrap ${mine ? 'bg-dbz-discord text-white' : 'bg-dbz-dark text-gray-100 border border-white/10'}">${escapeHtml(m.text)}</div>${lastOfGroup ? `<div class="text-[10px] text-gray-400 mt-1 px-1 ${mine ? 'text-right' : ''}">${escapeHtml(m.time || '')}</div>` : ''}</div></div>`;
-            }).join('') : `<div class="text-sm text-gray-400 p-6 text-center">Pas encore de message. Écris le premier.</div>`;
-            box.scrollTop = box.scrollHeight;
+            if (title) title.textContent = otherName || 'Membre';
+            if (sub) sub.textContent = '@' + (otherName || 'membre') + ' · ' + msgs.length + ' message' + (msgs.length > 1 ? 's' : '');
+            const prevTop = box.scrollTop;
+            let html = '', lastDay = null;
+            msgs.forEach((m, i) => {
+                if (m.ts) {
+                    const k = dmDayKey(m.ts);
+                    if (k !== lastDay) { lastDay = k; html += `<div class="flex justify-center my-3"><span class="px-3 py-1 rounded-full bg-black/40 border border-white/10 text-[11px] text-gray-300">${dmDayLabel(m.ts)}</span></div>`; }
+                }
+                html += dmBubbleHtml(m, i, msgs, me.discordName);
+            });
+            box.innerHTML = html || `<div class="text-sm text-gray-400 p-6 text-center">Pas encore de message. Écris le premier.</div>`;
+            box.scrollTop = opts.keepScroll ? prevTop : box.scrollHeight;
+            if (replyBar) {
+                const r = dmUi.replyIdx != null ? msgs[dmUi.replyIdx] : null;
+                replyBar.classList.toggle('hidden', !r);
+                replyBar.classList.toggle('flex', !!r);
+                const rt = document.getElementById('dm-reply-text');
+                if (r && rt) rt.textContent = r.sender + ' : ' + r.text;
+            }
             markDmThreadRead(thread);
             updateDmFab();
+        }
+        function dmToggleActions(i) { dmUi.actionIdx = dmUi.actionIdx === i ? null : i; renderDmMessages({ keepScroll: true }); }
+        function dmStartReply(i) {
+            dmUi.replyIdx = i; dmUi.actionIdx = null;
+            renderDmMessages({ keepScroll: true });
+            document.getElementById('dm-message-input')?.focus();
+        }
+        function dmCancelReply() { dmUi.replyIdx = null; renderDmMessages({ keepScroll: true }); }
+        function dmReact(i, emoji) {
+            const t = dmActiveThread(); const m = t?.messages?.[i];
+            if (!m || !appState.currentUser) return;
+            const me = appState.currentUser.discordName;
+            m.reactions = m.reactions || {};
+            const users = m.reactions[emoji] = m.reactions[emoji] || [];
+            const k = users.indexOf(me);
+            if (k >= 0) users.splice(k, 1); else users.push(me);
+            if (!users.length) delete m.reactions[emoji];
+            dmUi.actionIdx = null;
+            savePersistentState(); renderDmMessages({ keepScroll: true });
+            upsertTradeInSupabase(t);
         }
         async function handleSendDmMessage(e) {
             e.preventDefault();
@@ -1652,10 +1737,14 @@
             const input = document.getElementById('dm-message-input'), text = (input?.value || '').trim();
             if (!text) return;
             if (!appState.activeDmId) return showToast("Ouvre d'abord une discussion.", "info");
-            const thread = (appState.trades || []).find(t => t.id === appState.activeDmId);
+            const thread = dmActiveThread();
             if (!thread) return;
             thread.messages = thread.messages || [];
-            thread.messages.push({ sender: appState.currentUser.discordName, text, time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) });
+            const msg = { sender: appState.currentUser.discordName, text, time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), ts: Date.now() };
+            const r = dmUi.replyIdx != null ? thread.messages[dmUi.replyIdx] : null;
+            if (r) msg.replyTo = { sender: r.sender, text: String(r.text).slice(0, 140) };
+            thread.messages.push(msg);
+            dmUi.replyIdx = null; dmUi.actionIdx = null;
             thread.updatedAt = Date.now(); input.value = '';
             savePersistentState(); renderDmThreadsList(); renderDmMessages(); updateTradeHeaderBadge();
             await upsertTradeInSupabase(thread);
