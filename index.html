@@ -12,10 +12,8 @@
     <title>DBZ Phantom Market - Boutique Communautaire</title>
     <!-- Tailwind CSS -->
     <style>.no-scrollbar{scrollbar-width:none;-ms-overflow-style:none}.no-scrollbar::-webkit-scrollbar{display:none}
-.rarity-fade{position:absolute;top:0;bottom:0;width:22px;display:flex;align-items:center;justify-content:center;z-index:2;color:#FFD43B;font-size:11px;background:rgba(0,0,0,.55);border:0;padding:0;cursor:pointer;transition:opacity .25s}
-.rarity-fade-l{left:0;border-radius:8px 0 0 8px}
-.rarity-fade-r{right:0;border-radius:0 8px 8px 0}
-.rarity-fade.hide{opacity:0;pointer-events:none}
+.rarity-fade{flex:0 0 22px;width:22px;display:flex;align-items:center;justify-content:center;color:#FFD43B;font-size:11px;background:rgba(0,0,0,.45);border:1px solid rgba(27,94,90,.7);border-radius:8px;padding:0;cursor:pointer}
+.rarity-fade.hide{visibility:hidden;pointer-events:none}
 .rarity-fade i{animation:rarity-nudge-r 1.4s ease-in-out infinite;text-shadow:0 0 8px rgba(255,212,59,.6)}
 .rarity-fade-l i{animation-name:rarity-nudge-l}
 @keyframes rarity-nudge-r{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
@@ -443,9 +441,10 @@
                 </div>
             </div>
 
-            <!-- Filtres rareté : glisser horizontalement -->
-            <div class="relative">
-              <div id="rarity-scroller" class="overflow-x-auto no-scrollbar snap-x snap-proximity scroll-smooth" style="margin:0;padding:0 26px;scroll-padding:0 26px;">
+            <!-- Filtres rareté : flèches sur les côtés, liste qui glisse au milieu -->
+            <div style="display:flex;align-items:stretch;gap:4px;">
+              <button type="button" id="rarity-fade-l" class="rarity-fade rarity-fade-l hide" onclick="rarityNudge(-1)" aria-label="Raretés précédentes"><i class="fa-solid fa-chevron-left"></i></button>
+              <div id="rarity-scroller" class="no-scrollbar snap-x snap-proximity scroll-smooth" style="flex:1 1 0;min-width:0;overflow-x:auto;margin:0;padding:2px 0;">
                 <div class="flex items-center gap-2 w-max py-1">
                   <button type="button" data-rarity="" onclick="selectRarityFilter('')" class="rarity-filter-btn snap-start shrink-0 px-3 py-1.5 rounded-lg bg-dbz-cyan text-black border border-white/60 text-xs font-phantom font-black">ALL</button>
                   <button type="button" data-rarity="NR" onclick="selectRarityFilter('NR')" class="rarity-filter-btn snap-start shrink-0 px-3 py-1.5 rounded-lg bg-dbz-card border border-dbz-cyan/55 text-xs font-phantom font-black text-dbz-cyan">NR</button>
@@ -481,8 +480,8 @@
                   <button type="button" data-rarity="SR" onclick="selectRarityFilter('SR')" class="rarity-filter-btn snap-start shrink-0 px-3 py-1.5 rounded-lg bg-dbz-card border border-dbz-cyan/55 text-xs font-phantom font-black text-dbz-cyan">SR</button>
                   <button type="button" data-rarity="RS" onclick="selectRarityFilter('RS')" class="rarity-filter-btn snap-start shrink-0 px-3 py-1.5 rounded-lg bg-dbz-card border border-dbz-cyan/55 text-xs font-phantom font-black text-dbz-cyan">RS</button>
                 </div>
+
               </div>
-              <button type="button" id="rarity-fade-l" class="rarity-fade rarity-fade-l hide" onclick="rarityNudge(-1)" aria-label="Raretés précédentes"><i class="fa-solid fa-chevron-left"></i></button>
               <button type="button" id="rarity-fade-r" class="rarity-fade rarity-fade-r" onclick="rarityNudge(1)" aria-label="Raretés suivantes"><i class="fa-solid fa-chevron-right"></i></button>
             </div>
 
@@ -500,7 +499,7 @@
                         <option value="stock">Plus de stock</option>
                         <option value="sales">Meilleures ventes</option>
                     </select>
-                    <button type="button" onclick="markAllNewsAsRead()" title="Tout marquer lu" aria-label="Tout marquer lu" style="flex:0 0 auto;padding:5px 8px;font-size:11px;white-space:nowrap;" class="rounded-xl bg-dbz-dark border border-dbz-border hover:border-dbz-gold font-semibold text-dbz-gold flex items-center gap-1.5">
+                    <button type="button" onclick="markAllNewsAsRead()" title="Tout marquer lu" aria-label="Tout marquer lu" style="flex:0 0 auto;padding:5px 8px;font-size:11px;white-space:nowrap;background:#061114 !important;color:#FFD43B !important;border:1px solid #1B5E5A !important;opacity:1 !important;filter:none !important;transition:none;" class="rounded-xl flex items-center gap-1.5 font-semibold">
                         <i class="fa-solid fa-check-double text-dbz-cyan"></i><span>Marquer lu</span>
                     </button>
                 </div>
