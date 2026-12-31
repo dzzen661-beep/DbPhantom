@@ -149,6 +149,8 @@
         body.view-checklist #dm-fab { z-index: 300 !important; }
         /* Fenêtre messages privés opaque sur mobile (le fond bg-dbz-card n'était pas appliqué : la checklist se voyait à travers) */
         #dm-modal { background: #0C1E24; z-index: 120; }
+        /* Quand la fenêtre messages privés est ouverte, la checklist est masquée derrière (elle ne peut plus passer devant) */
+        body:has(#dm-modal:not(.hidden)) #checklist-modal { display: none !important; }
         @media (min-width: 768px) { #dm-modal { background: rgba(0,0,0,.85); } }
         @keyframes namekAtmospherePulse { 0% { opacity: 0.85; } 100% { opacity: 1; } }
 
@@ -965,7 +967,7 @@
                 <div class="flex items-center justify-between gap-2 text-[11px] font-bold"><span class="text-gray-300">Progression</span><span id="checklist-global-progress-text" class="text-dbz-cyan font-phantom">0 / 0 (0%)</span></div>
                 <div class="w-full h-2 mt-1.5 bg-black/60 rounded-full overflow-hidden border border-white/10"><div id="checklist-global-progress-bar" class="h-full bg-gradient-to-r from-dbz-cyan via-emerald-400 to-dbz-gold transition-all" style="width: 0%"></div></div>
             </div>
-            <button id="checklist-back-btn" type="button" onclick="checklistBack()" class="w-full py-2 rounded-xl bg-dbz-dark border-2 border-dbz-cyan text-dbz-cyan font-bold text-sm shrink-0"><i class="fa-solid fa-arrow-left mr-2"></i>Back</button>
+            <button id="checklist-back-btn" type="button" onclick="checklistBack()" class="px-3.5 py-2 rounded-xl bg-dbz-card border border-dbz-border text-xs font-semibold text-gray-200 hover:border-dbz-cyan flex items-center gap-2 self-start" style="width:auto"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button>
             <div id="checklist-tabs-bar" class="flex flex-col gap-2 shrink-0"></div>
             <div class="flex items-center gap-2 shrink-0">
                 <div class="relative flex-1 min-w-0">
@@ -1778,6 +1780,8 @@
         }
         function openDirectMessageModal(targetShopId = null) {
             if (!appState.currentUser) { openModal('discord-login-modal'); return showToast("Connecte-toi avec Discord pour envoyer un MP.", "info"); }
+            // Par défaut, la fenêtre s'ouvre sur le salon ; les MP ne s'ouvrent que pour une boutique précise
+            if (!targetShopId) { openSalon(); return; }
             renderDmThreadsList();
             document.getElementById('dm-new-picker')?.classList.add('hidden');
             openModal('dm-modal');
