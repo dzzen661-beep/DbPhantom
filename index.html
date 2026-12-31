@@ -318,6 +318,10 @@
   .fp-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .fp-grid2 > div { min-width:0; }
   .fp-toggle { display:block; width:100%; min-height:42px; border:0; border-top:1px solid #1B5E5A; background:rgba(0,0,0,.2); color:#18F2B2; font:700 12px "Russo One",Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; }
+  #fed-cl-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:8px; max-height:260px; overflow-y:auto; margin-top:8px; }
+  #fed-cl-grid button { padding:0; border:1px solid #1B5E5A; border-radius:10px; background:#061114; overflow:hidden; cursor:pointer; }
+  #fed-cl-grid img { width:100%; aspect-ratio:3/4; object-fit:cover; display:block; }
+  #fed-cl-grid span { display:block; font-size:10px; color:#7FA8A2; padding:3px; text-align:center; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   .fp-label { display:block; font:700 10px "Russo One",Inter,sans-serif; letter-spacing:.1em; text-transform:uppercase; color:#18F2B2; margin:12px 0 6px; }
   .fp-seg { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; }
   .fp-seg button { flex-shrink:0; min-height:38px; padding:0 14px; border-radius:8px; border:1px solid #1B5E5A; background:#09171B; color:#7FA8A2; font:700 11px "Russo One",Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; }
@@ -1994,7 +1998,7 @@
                         const r = pl.new; if (!r) return;
                         const i = filPosts.findIndex(x => x.id === r.id);
                         if (r.deleted_at) { if (i >= 0) filPosts.splice(i, 1); }
-                        else if (i >= 0) Object.assign(filPosts[i], { title: r.title, body: r.body, edited_at: r.edited_at, image_url: r.image_url });
+                        else if (i >= 0) Object.assign(filPosts[i], { type: r.type, title: r.title, body: r.body, image_url: r.image_url, qty: r.qty, card_state: r.card_state, price: r.price, est_value: r.est_value, edited_at: r.edited_at });
                         filRefresh();
                     })
                     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'post_comments' }, pl => {
@@ -2026,15 +2030,139 @@
         function filOwnLine(p) {
             return `<div style="display:flex;gap:6px;padding:0 14px 10px;"><button type="button" onclick="filEditPost('${p.id}')" style="${FIL_BTN}">Modifier</button><button type="button" onclick="filDeletePost('${p.id}')" style="${FIL_BTN}color:#FF5C5C;">Supprimer</button></div>`;
         }
-        function filPostEditForm(p) {
-            return `<form onsubmit="filSavePost(event,'${p.id}')" style="padding:10px 14px;display:flex;flex-direction:column;gap:6px;"><input name="title" maxlength="120" required value="${escapeHtml(p.title)}" class="fp-input" style="width:100%;"><textarea name="body" maxlength="2000" rows="4" class="fp-input" style="width:100%;resize:vertical;">${escapeHtml(p.body || '')}</textarea><div style="display:flex;gap:6px;"><button type="submit" style="${FIL_BTN}color:#18F2B2;">Enregistrer</button><button type="button" onclick="filCancel()" style="${FIL_BTN}">Annuler</button></div></form>`;
+        const FED_DEF = { qty: 'Quantité', state: 'État', price: 'Prix (€)', value: 'Valeur estimée (€)' };
+        function filEditForm(p) {
+            const ed = filUi.ed, c = PUB_CFG[ed.type] || PUB_CFG.article;
+            const L = k => (c.fields[k] && c.fields[k].label) || FED_DEF[k];
+            const show = k => (c.fields[k] ? '' : 'display:none;');
+            const typeOpts = PUB_ORDER.map(k => `<option value="${k}"${k === ed.type ? ' selected' : ''}>${PUB_CFG[k].label}</option>`).join('');
+            const stateOpts = ['', 'Neuf', 'Comme neuf', 'Très bon état', 'Bon état', 'État moyen', 'Abîmé'].map(s => `<option value="${s}"${s === (ed.state || '') ? ' selected' : ''}>${s || '—'}</option>`).join('');
+            const photo = ed.photoSrc ? `<img src="${escapeHtml(ed.photoSrc)}" alt="" class="fp-prev">` : '<p class="fp-hint" style="margin:6px 0;">Aucune photo.</p>';
+            return `<form id="fed-form" onsubmit="filSaveEdit(event,'${p.id}')" style="padding:10px 14px;display:flex;flex-direction:column;gap:6px;">
+                <label class="fp-label" for="fed-type">Type</label>
+                <select id="fed-type" name="type" class="fp-input" style="width:100%;" onchange="filEdType(this.value)">${typeOpts}</select>
+                <label class="fp-label" for="fed-title">Titre</label>
+                <input id="fed-title" name="title" maxlength="120" required value="${escapeHtml(ed.title)}" class="fp-input" style="width:100%;">
+                <label class="fp-label" for="fed-body">${escapeHtml(c.bodyLabel)}</label>
+                <textarea id="fed-body" name="body" maxlength="2000" rows="4" ${c.bodyReq ? 'required' : ''} class="fp-input" style="width:100%;resize:vertical;">${escapeHtml(ed.body || '')}</textarea>
+                <div class="fp-grid2">
+                    <div style="min-width:0;${show('qty')}"><label class="fp-label" for="fed-qty">${L('qty')}</label><input id="fed-qty" name="qty" type="number" min="1" max="999" value="${escapeHtml(String(ed.qty || 1))}" class="fp-input" style="width:100%;"></div>
+                    <div style="min-width:0;${show('state')}"><label class="fp-label" for="fed-state">${L('state')}</label><select id="fed-state" name="state" class="fp-input" style="width:100%;">${stateOpts}</select></div>
+                    <div style="min-width:0;${show('price')}"><label class="fp-label" for="fed-price">${L('price')}</label><input id="fed-price" name="price" type="text" inputmode="decimal" placeholder="0,00" value="${escapeHtml(ed.price || '')}" class="fp-input" style="width:100%;"></div>
+                    <div style="min-width:0;${show('value')}"><label class="fp-label" for="fed-value">${L('value')}</label><input id="fed-value" name="value" type="text" inputmode="decimal" placeholder="0,00" value="${escapeHtml(ed.value || '')}" class="fp-input" style="width:100%;"></div>
+                </div>
+                <label class="fp-label">Photo</label>
+                ${photo}
+                <div class="fp-src">
+                    <button type="button" onclick="document.getElementById('fed-cam').click()">📷 Prendre</button>
+                    <button type="button" onclick="document.getElementById('fed-file').click()">🖼 Importer</button>
+                    <button type="button" onclick="filEdClToggle()">🃏 Checklist</button>
+                </div>
+                <input id="fed-cam" type="file" accept="image/*" capture="environment" onchange="filEdPick(this)" style="display:none;">
+                <input id="fed-file" type="file" accept="image/*" onchange="filEdPick(this)" style="display:none;">
+                ${ed.clOpen ? '<input id="fed-cl-search" type="search" placeholder="Chercher une carte (ex. NR001)" oninput="filEdClRender()" class="fp-input" style="width:100%;margin-top:8px;"><div id="fed-cl-grid"></div>' : ''}
+                ${ed.photoSrc ? `<button type="button" onclick="filEdRemove()" style="${FIL_BTN}color:#FF5C5C;align-self:flex-start;">Retirer la photo</button>` : ''}
+                <p id="fed-err" class="fp-err"></p>
+                <div style="display:flex;gap:6px;">
+                    <button type="submit" style="${FIL_BTN}color:#18F2B2;">Enregistrer</button>
+                    <button type="button" onclick="filCancel()" style="${FIL_BTN}">Annuler</button>
+                </div>
+            </form>`;
         }
-        function filCmtEditForm(c) {
-            return `<form onsubmit="filSaveCmt(event,'${c.id}')" class="fp-cform" style="margin:0;"><input name="c" maxlength="300" required value="${escapeHtml(c.body)}" autocomplete="off"><button type="submit">OK</button><button type="button" onclick="filCancel()">Annuler</button></form>`;
+        // Recopie les champs du formulaire ouvert dans filUi.ed (avant tout nouveau rendu)
+        function filEdCapture() {
+            const f = document.getElementById('fed-form'), ed = filUi.ed; if (!f || !ed) return;
+            const v = n => (f.elements[n] ? f.elements[n].value : undefined);
+            if (v('type') !== undefined) ed.type = v('type');
+            if (v('title') !== undefined) ed.title = v('title');
+            if (v('body') !== undefined) ed.body = v('body');
+            if (v('qty') !== undefined) ed.qty = v('qty');
+            if (v('state') !== undefined) ed.state = v('state');
+            if (v('price') !== undefined) ed.price = v('price');
+            if (v('value') !== undefined) ed.value = v('value');
         }
-        function filEditPost(id) { filUi.editPost = id; filUi.editCmt = null; renderFil(); }
-        function filEditCmt(id) { filUi.editCmt = id; filUi.editPost = null; renderFil(); }
-        function filCancel() { filUi.editPost = null; filUi.editCmt = null; renderFil(); }
+        function filEditPost(id) {
+            const p = filPosts.find(x => x.id === id); if (!p) return;
+            filUi.editPost = id; filUi.editCmt = null;
+            filUi.ed = {
+                type: PUB_CFG[p.type] ? p.type : 'article', title: p.title, body: p.body || '',
+                qty: p.qty || 1, state: p.card_state || '',
+                price: p.price != null ? String(p.price).replace('.', ',') : '',
+                value: p.est_value != null ? String(p.est_value).replace('.', ',') : '',
+                blob: null, imgUrl: null, removeImg: false, photoSrc: p.image_url || null, clOpen: false
+            };
+            renderFil();
+        }
+        function filEdType(t) { filEdCapture(); if (filUi.ed) filUi.ed.type = t; renderFil(); }
+        async function filEdPick(input) {
+            const file = input.files && input.files[0]; if (!file) return;
+            filEdCapture();
+            try {
+                const blob = await compressImage(file, 800), ed = filUi.ed; if (!ed) return;
+                ed.blob = blob; ed.imgUrl = null; ed.removeImg = false; ed.photoSrc = URL.createObjectURL(blob);
+                renderFil();
+            } catch (err) { showToast('Photo impossible à lire : ' + err.message, 'error'); }
+        }
+        function filEdRemove() {
+            filEdCapture(); const ed = filUi.ed; if (!ed) return;
+            ed.blob = null; ed.imgUrl = null; ed.removeImg = true; ed.photoSrc = null;
+            renderFil();
+        }
+        async function filEdClToggle() {
+            filEdCapture(); const ed = filUi.ed; if (!ed) return;
+            ed.clOpen = !ed.clOpen;
+            if (ed.clOpen) await loadChecklistIndex();
+            renderFil();
+        }
+        function filEdClRender() {
+            const grid = document.getElementById('fed-cl-grid'); if (!grid) return;
+            const q = (document.getElementById('fed-cl-search')?.value || '').trim().toLowerCase();
+            const list = (clCards || []).filter(c => !q || c.name.toLowerCase().includes(q) || c.folder.toLowerCase().includes(q)).slice(0, 120);
+            grid.innerHTML = list.length ? list.map(c => `<button type="button" data-src="${escapeHtml(c.src)}" onclick="filEdPickCl(this.dataset.src)"><img src="${escapeHtml(c.mini)}" alt="" loading="lazy"><span>${escapeHtml(c.name)}</span></button>`).join('') : '<div class="fp-empty" style="grid-column:1/-1;padding:12px;">Aucune carte trouvée.</div>';
+        }
+        function filEdPickCl(src) {
+            filEdCapture(); const ed = filUi.ed; if (!ed) return;
+            ed.imgUrl = src; ed.blob = null; ed.removeImg = false; ed.photoSrc = src; ed.clOpen = false;
+            renderFil();
+        }
+        function filCancel() { filUi.editPost = null; filUi.editCmt = null; filUi.ed = null; renderFil(); }
+        async function filSaveEdit(e, id) {
+            e.preventDefault();
+            filEdCapture();
+            const ed = filUi.ed, p = filPosts.find(x => x.id === id); if (!ed || !p) return;
+            const err = msg => { const el = document.getElementById('fed-err'); if (el) el.textContent = msg; return null; };
+            const c = PUB_CFG[ed.type] || PUB_CFG.article;
+            const num = v => { const n = parseFloat(String(v || '').replace(',', '.')); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null; };
+            const title = (ed.title || '').trim(), body = (ed.body || '').trim();
+            if (!title) return err('Indique un titre.');
+            if (c.bodyReq && !body) return err('Remplis le champ « ' + c.bodyLabel + ' ».');
+            if (c.fields.state && c.fields.state.req && !ed.state) return err('Indique l’état de la carte.');
+            if (c.fields.price && c.fields.price.req && !(ed.price || '').trim()) return err('Indique le prix de vente.');
+            if (c.fields.price && (ed.price || '').trim() && num(ed.price) === null) return err('Prix invalide (ex. 12,50).');
+            if (c.fields.value && (ed.value || '').trim() && num(ed.value) === null) return err('Valeur invalide (ex. 12,50).');
+            if (!supabaseClient) return err('Pas de connexion au serveur.');
+            err('');
+            let image_url = p.image_url;
+            if (ed.removeImg) image_url = null;
+            if (ed.imgUrl) image_url = ed.imgUrl;
+            if (ed.blob) {
+                const path = `${appState.currentUser.discordId || 'anon'}/${Date.now()}.jpg`;
+                const up = await supabaseClient.storage.from('post-images').upload(path, ed.blob, { contentType: 'image/jpeg', upsert: false });
+                if (up.error) return err('Photo non envoyée : ' + up.error.message);
+                image_url = supabaseClient.storage.from('post-images').getPublicUrl(path).data.publicUrl;
+            }
+            const patch = {
+                type: ed.type, title: title.slice(0, 120), body: body.slice(0, 2000), image_url,
+                qty: c.fields.qty ? Math.max(1, parseInt(ed.qty, 10) || 1) : null,
+                card_state: c.fields.state ? (ed.state || null) : null,
+                price: c.fields.price ? num(ed.price) : null,
+                est_value: c.fields.value ? num(ed.value) : null
+            };
+            const data = await filUpdate('posts', id, patch);
+            if (!data) return;
+            Object.assign(p, { type: data.type, title: data.title, body: data.body, image_url: data.image_url, qty: data.qty, card_state: data.card_state, price: data.price, est_value: data.est_value, edited_at: data.edited_at });
+            filUi.editPost = null; filUi.ed = null; filRefresh();
+        }
         async function filUpdate(table, id, patch) {
             if (!supabaseClient) { showToast('Pas de connexion au serveur.', 'error'); return null; }
             const { data, error } = await supabaseClient.from(table).update(patch).eq('id', id).select().single();
@@ -2092,9 +2220,9 @@
                 const tools = own ? ` <button type="button" onclick="filEditCmt('${c.id}')" style="${FIL_BTN}height:22px;font-size:10px;">Modifier</button> <button type="button" onclick="filDeleteCmt('${c.id}')" style="${FIL_BTN}height:22px;font-size:10px;color:#FF5C5C;">Supprimer</button>` : '';
                 return `<div class="fp-cmt"><b>${escapeHtml(c.author_name)}</b>${escapeHtml(c.body)}${c.edited_at ? ' <small style="color:#7FA8A2;">(modifié)</small>' : ''}${tools}</div>`;
             }).join('');
-            const bodyBlock = editing ? filPostEditForm(p)
+            const bodyBlock = editing ? filEditForm(p)
                 : `<div class="fp-body"><h3>${escapeHtml(p.title)}</h3>${open && p.body ? `<p>${escapeHtml(p.body)}</p>` : ''}${p.edited_at ? '<small style="color:#7FA8A2;">(modifié)</small>' : ''}</div>`;
-            const details = open ? `${img}${metaHtml(p)}
+            const details = open && !editing ? `${img}${metaHtml(p)}
                 <div class="fp-ft"><button type="button" onclick="toggleLike('${p.id}')" class="${liked ? 'on' : ''}">${liked ? '❤️' : '🤍'} ${p.likes.length}</button><span>💬 ${p.comments.length}</span>${isTrade && !mine ? `<button type="button" onclick="proposeTradeFromPost('${p.id}')">Proposer un échange</button>` : ''}</div>
                 ${mine && !editing ? filOwnLine(p) : ''}
                 ${cmts}
@@ -2109,8 +2237,10 @@
         }
         function renderFil() {
             const box = document.getElementById('dm-fil-list'); if (!box) return;
+            filEdCapture();
             const me = appState.currentUser?.discordName || '';
             box.innerHTML = filPosts.length ? filPosts.map(p => postHtml(p, me)).join('') : '<div class="fp-empty">Aucune publication pour le moment. Sois le premier !</div>';
+            if (filUi.ed && filUi.ed.clOpen) filEdClRender();
             if (!box.dataset.focusHook) {
                 box.dataset.focusHook = '1';
                 box.addEventListener('focusout', () => { if (filPending) { filPending = false; setTimeout(renderFil, 0); } });
@@ -2119,7 +2249,7 @@
         function filRefresh() {
             const box = document.getElementById('dm-fil-list'); if (!box) return;
             const a = document.activeElement;
-            if (a && box.contains(a) && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) { filPending = true; return; }
+            if (a && box.contains(a) && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT')) { filPending = true; return; }
             renderFil();
         }
         async function toggleLike(postId) {
