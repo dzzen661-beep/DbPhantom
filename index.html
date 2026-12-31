@@ -308,6 +308,15 @@
   .fp-cform input { flex:1; min-width:0; min-height:44px; padding:10px 12px; border-radius:10px; background:#061114; border:1px solid #1B5E5A; color:#ECFDF5; font-size:16px; outline:none; }
   .fp-cform button, .fp-btn-primary { min-height:44px; padding:0 16px; border-radius:10px; border:0; background:linear-gradient(135deg,#FFD43B,#FF7A00); color:#1a0d00; font:700 12px "Russo One",Inter,sans-serif; letter-spacing:.05em; text-transform:uppercase; cursor:pointer; }
   .fp-btn-primary { width:100%; margin-top:10px; }
+  .fp-typegrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .fp-typegrid button { text-align:left; min-height:60px; padding:10px 12px; border-radius:10px; border:1px solid #1B5E5A; background:#09171B; color:#ECFDF5; cursor:pointer; font:inherit; }
+  .fp-typegrid button b { display:block; font:700 12px "Russo One",Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:#7FA8A2; }
+  .fp-typegrid button small { display:block; margin-top:4px; font-size:11px; line-height:1.3; color:#7FA8A2; }
+  .fp-typegrid button.on { background:#0F2A31; border-color:#18F2B2; box-shadow:0 0 14px rgba(24,242,178,.25); }
+  .fp-typegrid button.on b { color:#18F2B2; }
+  .fp-hint { font-size:12px; line-height:1.4; color:#7FA8A2; margin:10px 0 0; }
+  .fp-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .fp-grid2 > div { min-width:0; }
   .fp-label { display:block; font:700 10px "Russo One",Inter,sans-serif; letter-spacing:.1em; text-transform:uppercase; color:#18F2B2; margin:12px 0 6px; }
   .fp-seg { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; }
   .fp-seg button { flex-shrink:0; min-height:38px; padding:0 14px; border-radius:8px; border:1px solid #1B5E5A; background:#09171B; color:#7FA8A2; font:700 11px "Russo One",Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; }
@@ -834,12 +843,21 @@
                 <div id="dm-fil-list"></div>
             </section>
             <section id="dm-publish-view">
-                <div class="fp-seg" id="pub-types"></div>
+                <div class="fp-typegrid" id="pub-types"></div>
+                <p id="pub-hint" class="fp-hint"></p>
                 <form id="pub-form" onsubmit="publishPost(event)">
-                    <label class="fp-label" for="pub-title">Titre</label>
+                    <label class="fp-label" for="pub-title" id="pub-title-label">Titre</label>
                     <input id="pub-title" name="title" maxlength="120" required autocomplete="off" class="fp-input" style="width:100%;">
-                    <div id="pub-photo-wrap" style="display:none;">
-                        <label class="fp-label">Photo (optionnelle)</label>
+                    <label class="fp-label" for="pub-body" id="pub-body-label">Texte</label>
+                    <textarea id="pub-body" name="body" maxlength="2000" rows="5" class="fp-input" style="width:100%;min-height:110px;resize:vertical;"></textarea>
+                    <div id="pub-fields" class="fp-grid2">
+                        <div data-pf="qty"><label class="fp-label" for="pub-qty" id="pub-lbl-qty">Quantité</label><input id="pub-qty" name="qty" type="number" min="1" max="999" value="1" class="fp-input" style="width:100%;"></div>
+                        <div data-pf="state"><label class="fp-label" for="pub-state" id="pub-lbl-state">État</label><select id="pub-state" name="state" class="fp-input" style="width:100%;"><option value="">—</option><option>Neuf</option><option>Comme neuf</option><option>Très bon état</option><option>Bon état</option><option>État moyen</option><option>Abîmé</option></select></div>
+                        <div data-pf="price"><label class="fp-label" for="pub-price" id="pub-lbl-price">Prix (€)</label><input id="pub-price" name="price" type="text" inputmode="decimal" placeholder="0,00" class="fp-input" style="width:100%;"></div>
+                        <div data-pf="value"><label class="fp-label" for="pub-value" id="pub-lbl-value">Valeur estimée (€)</label><input id="pub-value" name="value" type="text" inputmode="decimal" placeholder="0,00" class="fp-input" style="width:100%;"></div>
+                    </div>
+                    <div id="pub-photo-wrap">
+                        <label class="fp-label" id="pub-photo-label">Photo (optionnelle)</label>
                         <div class="fp-src">
                             <button type="button" onclick="document.getElementById('pub-cam').click()">📷 Prendre</button>
                             <button type="button" onclick="document.getElementById('pub-file').click()">🖼 Importer</button>
@@ -852,17 +870,10 @@
                             <div id="pub-cl-grid"></div>
                         </div>
                         <img id="pub-preview" class="fp-prev" alt="Aperçu" style="display:none;">
-                    </div>
-                    <label class="fp-label" for="pub-body" id="pub-body-label">Texte</label>
-                    <textarea id="pub-body" name="body" maxlength="2000" rows="5" class="fp-input" style="width:100%;min-height:110px;resize:vertical;"></textarea>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                        <div><label class="fp-label" for="pub-qty">Quantité</label><input id="pub-qty" name="qty" type="number" min="1" max="999" value="1" class="fp-input" style="width:100%;"></div>
-                        <div><label class="fp-label" for="pub-state">État</label><select id="pub-state" name="state" class="fp-input" style="width:100%;"><option value="">—</option><option>Neuf</option><option>Comme neuf</option><option>Très bon état</option><option>Bon état</option><option>État moyen</option><option>Abîmé</option></select></div>
-                        <div><label class="fp-label" for="pub-price">Prix (€)</label><input id="pub-price" name="price" type="text" inputmode="decimal" placeholder="0,00" class="fp-input" style="width:100%;"></div>
-                        <div><label class="fp-label" for="pub-value">Valeur estimée (€)</label><input id="pub-value" name="value" type="text" inputmode="decimal" placeholder="0,00" class="fp-input" style="width:100%;"></div>
+                    
                     </div>
                     <p id="pub-err" class="fp-err"></p>
-                    <button type="submit" class="fp-btn-primary">Publier</button>
+                    <button type="submit" class="fp-btn-primary" id="pub-submit">Publier</button>
                 </form>
             </section>
             <section id="dm-trades-view"><div id="dm-trades-list"></div></section>
@@ -1801,6 +1812,13 @@
             ['vente', 'Vente', 'Carte · prix', 'Décris l’état de la carte…'],
             ['recherche', 'Recherche', 'Ce que je cherche', 'Détaille ta recherche…']
         ];
+        const PUB_ORDER = ['article', 'vente', 'echange', 'recherche'];
+        const PUB_CFG = {
+            article: { label: 'Article', sub: 'Un texte à partager', titleLabel: 'Titre', titlePh: 'Titre de ton article', bodyLabel: 'Texte', bodyPh: 'Écris ton article…', bodyReq: true, photoLabel: 'Photo (optionnelle)', hint: 'Un texte pour la communauté. Une photo est optionnelle.', submit: 'Publier l’article', fields: {} },
+            vente: { label: 'Vente', sub: 'Je vends une carte', titleLabel: 'Carte à vendre', titlePh: 'Ex. Son Goku SSJ · NR001', bodyLabel: 'Détails', bodyPh: 'État, défauts, ce qui est inclus…', bodyReq: false, photoLabel: 'Photo de la carte (recommandée)', hint: 'Le prix de vente est obligatoire. La valeur estimée est facultative.', submit: 'Mettre en vente', fields: { qty: { label: 'Quantité', req: false }, state: { label: 'État', req: true }, price: { label: 'Prix de vente (€)', req: true }, value: { label: 'Valeur estimée (€)', req: false } } },
+            echange: { label: 'Échange', sub: 'Une carte contre une autre', titleLabel: 'Carte que je propose', titlePh: 'Ex. Vegeta SSJ Blue · NR012', bodyLabel: 'Ce que je veux en retour', bodyPh: 'Ex. Gohan SSJ2, ou une carte de ta liste…', bodyReq: true, photoLabel: 'Photo de ma carte (recommandée)', hint: 'Décris ce que tu veux recevoir. La valeur de ta carte aide à équilibrer l’échange.', submit: 'Proposer l’échange', fields: { qty: { label: 'Quantité', req: false }, state: { label: 'État', req: false }, value: { label: 'Valeur de ma carte (€)', req: false } } },
+            recherche: { label: 'Recherche', sub: 'Je cherche une carte', titleLabel: 'Carte recherchée', titlePh: 'Ex. Piccolo SR · JR045', bodyLabel: 'Précisions', bodyPh: 'Édition, état minimum, variante…', bodyReq: false, photoLabel: 'Photo de référence (optionnelle)', hint: 'Le budget max est facultatif, mais il aide les vendeurs à te répondre.', submit: 'Publier ma recherche', fields: { qty: { label: 'Quantité voulue', req: false }, state: { label: 'État souhaité', req: false }, price: { label: 'Budget max (€)', req: false } } }
+        };
         function dmSetMode(mode) {
             const shell = document.getElementById('dm-shell'); if (!shell) return;
             ['fil', 'publier', 'echanges'].forEach(m => shell.classList.toggle('mode-' + m, mode === m));
@@ -1921,10 +1939,11 @@
         function metaHtml(p) {
             const eur = v => Number(v).toFixed(2).replace('.', ',') + ' €';
             const items = [];
-            if (p.qty) items.push('Qté ×' + p.qty);
-            if (p.card_state) items.push('État : ' + p.card_state);
-            if (p.price != null && p.price !== '') items.push('Prix : ' + eur(p.price));
-            if (p.est_value != null && p.est_value !== '') items.push('Valeur : ' + eur(p.est_value));
+            const rech = p.type === 'recherche', ech = p.type === 'echange';
+            if (p.qty) items.push((rech ? 'Quantité voulue ×' : 'Qté ×') + p.qty);
+            if (p.card_state) items.push((rech ? 'État souhaité : ' : 'État : ') + p.card_state);
+            if (p.price != null && p.price !== '') items.push((rech ? 'Budget max : ' : 'Prix : ') + eur(p.price));
+            if (p.est_value != null && p.est_value !== '') items.push((ech ? 'Valeur de ma carte : ' : 'Valeur estimée : ') + eur(p.est_value));
             return items.length ? `<div class="fp-meta">${items.map(x => `<span>${escapeHtml(x)}</span>`).join('')}</div>` : '';
         }
         function postHtml(p, me) {
@@ -1995,13 +2014,25 @@
         }
         function renderPubForm() {
             const box = document.getElementById('pub-types'); if (!box) return;
-            box.innerHTML = PUB_TYPES.map(([k, l]) => `<button type="button" class="${pubState.type === k ? 'on' : ''}" onclick="pubSetType('${k}')">${l}</button>`).join('');
-            const cur = PUB_TYPES.find(t => t[0] === pubState.type) || PUB_TYPES[0];
-            document.getElementById('pub-title').placeholder = cur[2];
-            document.getElementById('pub-body').placeholder = cur[3];
-            document.getElementById('pub-body-label').textContent = pubState.type === 'photo' ? 'Légende' : 'Texte';
-            document.getElementById('pub-photo-wrap').style.display = 'block';
-            document.getElementById('pub-err').textContent = '';
+            const t = PUB_CFG[pubState.type] ? pubState.type : 'article';
+            pubState.type = t;
+            const c = PUB_CFG[t], $ = id => document.getElementById(id);
+            box.innerHTML = PUB_ORDER.map(k => `<button type="button" class="${k === t ? 'on' : ''}" onclick="pubSetType('${k}')"><b>${PUB_CFG[k].label}</b><small>${PUB_CFG[k].sub}</small></button>`).join('');
+            $('pub-title-label').textContent = c.titleLabel;
+            $('pub-title').placeholder = c.titlePh;
+            $('pub-body-label').textContent = c.bodyLabel;
+            $('pub-body').placeholder = c.bodyPh;
+            $('pub-body').required = !!c.bodyReq;
+            $('pub-photo-label').textContent = c.photoLabel;
+            $('pub-hint').textContent = c.hint;
+            $('pub-submit').textContent = c.submit;
+            ['qty', 'state', 'price', 'value'].forEach(k => {
+                const fc = c.fields[k];
+                const wrap = document.querySelector(`#pub-fields [data-pf="${k}"]`);
+                if (wrap) wrap.style.display = fc ? '' : 'none';
+                if (fc) $('pub-lbl-' + k).textContent = fc.label;
+            });
+            $('pub-err').textContent = '';
         }
         function pubSetType(t) { pubState.type = t; renderPubForm(); }
         function compressImage(file, maxSide) {
@@ -2061,12 +2092,18 @@
             e.preventDefault();
             const me = appState.currentUser; if (!me) return openModal('discord-login-modal');
             const f = e.target, err = document.getElementById('pub-err');
+            const t = PUB_CFG[pubState.type] ? pubState.type : 'article', c = PUB_CFG[t];
             const title = (f.elements.title.value || '').trim(), body = (f.elements.body.value || '').trim();
-            if (!title) return;
-            if (pubState.type === 'photo' && !pubState.blob && !pubState.imgUrl) { err.textContent = 'Ajoute une photo avant de publier.'; return; }
+            const priceTxt = (f.elements.price.value || '').trim(), valueTxt = (f.elements.value.value || '').trim();
+            const num = v => { const n = parseFloat(String(v || '').replace(',', '.')); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null; };
+            if (!title) { err.textContent = 'Indique un titre.'; return; }
+            if (c.bodyReq && !body) { err.textContent = 'Remplis le champ « ' + c.bodyLabel + ' ».'; return; }
+            if (c.fields.state && c.fields.state.req && !f.elements.state.value) { err.textContent = 'Indique l’état de la carte.'; return; }
+            if (c.fields.price && c.fields.price.req && !priceTxt) { err.textContent = 'Indique le prix de vente.'; return; }
+            if (c.fields.price && priceTxt && num(priceTxt) === null) { err.textContent = 'Prix invalide (ex. 12,50).'; return; }
+            if (c.fields.value && valueTxt && num(valueTxt) === null) { err.textContent = 'Valeur invalide (ex. 12,50).'; return; }
             if (!supabaseClient) { err.textContent = 'Publication indisponible : pas de connexion au serveur.'; return; }
             err.textContent = '';
-            const num = v => { const n = parseFloat(String(v || '').replace(',', '.')); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null; };
             try {
                 let image_url = pubState.imgUrl || null;
                 if (pubState.blob) {
@@ -2077,10 +2114,11 @@
                 }
                 const row = {
                     author_id: String(me.discordId || ''), author_name: me.discordName, author_avatar: me.avatarUrl || null,
-                    type: pubState.type, title: title.slice(0, 120), body: body.slice(0, 2000), image_url,
-                    qty: Math.max(1, parseInt(f.elements.qty.value, 10) || 1),
-                    card_state: f.elements.state.value || null,
-                    price: num(f.elements.price.value), est_value: num(f.elements.value.value)
+                    type: t, title: title.slice(0, 120), body: body.slice(0, 2000), image_url,
+                    qty: c.fields.qty ? Math.max(1, parseInt(f.elements.qty.value, 10) || 1) : null,
+                    card_state: c.fields.state ? (f.elements.state.value || null) : null,
+                    price: c.fields.price ? num(priceTxt) : null,
+                    est_value: c.fields.value ? num(valueTxt) : null
                 };
                 const { data, error } = await supabaseClient.from('posts').insert(row).select().single();
                 if (error) { err.textContent = 'Publication non envoyée : ' + error.message; return; }
