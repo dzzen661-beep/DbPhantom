@@ -317,6 +317,7 @@
   .fp-hint { font-size:12px; line-height:1.4; color:#7FA8A2; margin:10px 0 0; }
   .fp-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .fp-grid2 > div { min-width:0; }
+  .fp-toggle { display:block; width:100%; min-height:42px; border:0; border-top:1px solid #1B5E5A; background:rgba(0,0,0,.2); color:#18F2B2; font:700 12px "Russo One",Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; }
   .fp-label { display:block; font:700 10px "Russo One",Inter,sans-serif; letter-spacing:.1em; text-transform:uppercase; color:#18F2B2; margin:12px 0 6px; }
   .fp-seg { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; }
   .fp-seg button { flex-shrink:0; min-height:38px; padding:0 14px; border-radius:8px; border:1px solid #1B5E5A; background:#09171B; color:#7FA8A2; font:700 11px "Russo One",Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; }
@@ -347,7 +348,9 @@
   #fp-zoom .fz-bar { display:flex; gap:8px; justify-content:flex-end; padding:12px; }
   #fp-zoom .fz-bar button { min-width:44px; min-height:44px; border-radius:10px; border:1px solid #1B5E5A; background:#0F2A31; color:#18F2B2; font:700 18px sans-serif; cursor:pointer; }
   #fp-zoom .fz-stage { flex:1; overflow:auto; display:flex; align-items:center; justify-content:center; }
-  #fz-img { max-width:100%; max-height:100%; object-fit:contain; transition:transform .15s; transform-origin:center; touch-action:pan-x pan-y pinch-zoom; }
+  #fz-img { max-width:100%; max-height:100%; object-fit:contain; transform-origin:center; touch-action:none; user-select:none; -webkit-user-drag:none; cursor:zoom-in; }
+  #fp-zoom .fz-stage { touch-action:none; overflow:hidden; position:relative; }
+  #fp-zoom .fz-hint { text-align:center; color:#7FA8A2; font-size:12px; padding:8px; margin:0; }
 </style>
 </head>
 <body class="min-h-screen flex flex-col pb-6 font-sans antialiased selection:bg-dbz-orange selection:text-white">
@@ -1876,20 +1879,74 @@
             input.value = input.value.slice(0, pos) + e + input.value.slice(pos);
             try { input.setSelectionRange(pos + e.length, pos + e.length); } catch (_) {}
         }
-        let fpZoomLevel = 1;
+        const fpz = { s: 1, x: 0, y: 0, pinch: null, pan: null, lastTap: null };
+        function fpzApply() {
+            const i = document.getElementById('fz-img'); if (!i) return;
+            i.style.transform = `translate(${fpz.x}px, ${fpz.y}px) scale(${fpz.s})`;
+            i.style.cursor = fpz.s > 1 ? 'grab' : 'zoom-in';
+        }
+        function fpzSet(ns, cx, cy) {
+            const st = document.getElementById('fz-stage'); if (!st) return;
+            const r = st.getBoundingClientRect();
+            const px = cx - r.left - r.width / 2, py = cy - r.top - r.height / 2;
+            ns = Math.min(5, Math.max(1, ns));
+            const k = ns / fpz.s;
+            fpz.x = px - (px - fpz.x) * k;
+            fpz.y = py - (py - fpz.y) * k;
+            fpz.s = ns;
+            if (fpz.s === 1) { fpz.x = 0; fpz.y = 0; }
+            fpzApply();
+        }
+        function fpzReset() { fpz.s = 1; fpz.x = 0; fpz.y = 0; fpz.pan = null; fpzApply(); }
+        function fpzBind() {
+            const st = document.getElementById('fz-stage'); if (!st || st.dataset.bound) return;
+            st.dataset.bound = '1';
+            const d2 = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+            st.addEventListener('wheel', e => { e.preventDefault(); fpzSet(fpz.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY); }, { passive: false });
+            st.addEventListener('dblclick', e => { if (fpz.s > 1) fpzReset(); else fpzSet(2.5, e.clientX, e.clientY); });
+            st.addEventListener('mousedown', e => { if (fpz.s > 1) fpz.pan = { x: e.clientX, y: e.clientY, ox: fpz.x, oy: fpz.y }; });
+            st.addEventListener('mousemove', e => { if (fpz.pan && e.buttons === 1) { fpz.x = fpz.pan.ox + (e.clientX - fpz.pan.x); fpz.y = fpz.pan.oy + (e.clientY - fpz.pan.y); fpzApply(); } });
+            st.addEventListener('mouseup', () => { fpz.pan = null; });
+            st.addEventListener('touchstart', e => {
+                if (e.touches.length === 2) { fpz.pinch = { d: d2(e.touches), s: fpz.s }; fpz.pan = null; fpz.lastTap = null; return; }
+                if (e.touches.length !== 1) return;
+                const t = e.touches[0], now = Date.now(), lt = fpz.lastTap;
+                if (lt && now - lt.time < 300 && Math.hypot(t.clientX - lt.x, t.clientY - lt.y) < 30) {
+                    fpz.lastTap = null; fpz.pan = null;
+                    if (fpz.s > 1) fpzReset(); else fpzSet(2.5, t.clientX, t.clientY);
+                    return;
+                }
+                fpz.lastTap = { time: now, x: t.clientX, y: t.clientY, moved: false };
+                fpz.pan = fpz.s > 1 ? { x: t.clientX, y: t.clientY, ox: fpz.x, oy: fpz.y } : null;
+            }, { passive: true });
+            st.addEventListener('touchmove', e => {
+                e.preventDefault();
+                if (e.touches.length === 2 && fpz.pinch) {
+                    const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2, my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+                    fpzSet(fpz.pinch.s * d2(e.touches) / fpz.pinch.d, mx, my);
+                } else if (e.touches.length === 1) {
+                    const t = e.touches[0];
+                    if (fpz.lastTap && Math.hypot(t.clientX - fpz.lastTap.x, t.clientY - fpz.lastTap.y) > 10) fpz.lastTap.moved = true;
+                    if (fpz.pan && fpz.s > 1) { fpz.x = fpz.pan.ox + (t.clientX - fpz.pan.x); fpz.y = fpz.pan.oy + (t.clientY - fpz.pan.y); fpzApply(); }
+                }
+            }, { passive: false });
+            st.addEventListener('touchend', e => {
+                if (e.touches.length === 0) { fpz.pinch = null; fpz.pan = null; if (fpz.lastTap && fpz.lastTap.moved) fpz.lastTap = null; }
+            }, { passive: true });
+        }
         function openFpZoom(src) {
             if (!src) return;
             let o = document.getElementById('fp-zoom');
             if (!o) {
                 o = document.createElement('div'); o.id = 'fp-zoom';
-                o.innerHTML = '<div class="fz-bar"><button type="button" onclick="fpZoomStep(-0.5)" aria-label="Dézoomer">−</button><button type="button" onclick="fpZoomStep(0.5)" aria-label="Zoomer">+</button><button type="button" onclick="fpZoomStep(0,true)" aria-label="Taille normale">1:1</button><button type="button" onclick="closeFpZoom()" aria-label="Fermer">✕</button></div><div class="fz-stage"><img id="fz-img" alt=""></div>';
+                o.innerHTML = '<div class="fz-bar"><button type="button" onclick="closeFpZoom()" aria-label="Fermer">✕</button></div><div class="fz-stage" id="fz-stage"><img id="fz-img" alt=""></div><p class="fz-hint">Pince ou molette pour zoomer · double-tap pour revenir</p>';
                 document.body.appendChild(o);
+                document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFpZoom(); });
             }
+            fpzBind();
             document.getElementById('fz-img').src = src;
-            fpZoomLevel = 1; applyFpZoom(); o.style.display = 'flex';
+            fpzReset(); o.style.display = 'flex';
         }
-        function fpZoomStep(d, reset) { fpZoomLevel = reset ? 1 : Math.min(4, Math.max(1, fpZoomLevel + d)); applyFpZoom(); }
-        function applyFpZoom() { const i = document.getElementById('fz-img'); if (i) i.style.transform = 'scale(' + fpZoomLevel + ')'; }
         function closeFpZoom() { const o = document.getElementById('fp-zoom'); if (o) o.style.display = 'none'; }
         function setDmTitle(t, s) {
             const a = document.getElementById('dm-title'), b = document.getElementById('dm-subtitle');
@@ -1904,9 +1961,9 @@
                         supabaseClient.from('post_likes').select('*').limit(1000)
                     ]);
                     if (!p.error && Array.isArray(p.data)) {
-                        filPosts = p.data.map(x => ({ ...x, comments: [], likes: [] }));
+                        filPosts = p.data.filter(x => !x.deleted_at).map(x => ({ ...x, comments: [], likes: [] }));
                         const byId = new Map(filPosts.map(x => [x.id, x]));
-                        (c.data || []).forEach(x => byId.get(x.post_id)?.comments.push(x));
+                        (c.data || []).filter(x => !x.deleted_at).forEach(x => byId.get(x.post_id)?.comments.push(x));
                         (l.data || []).forEach(x => byId.get(x.post_id)?.likes.push(x.user_name));
                     }
                 } catch (_) {}
@@ -1933,6 +1990,24 @@
                         const r = pl.old, p = filPosts.find(x => x.id === r?.post_id);
                         if (p && r.user_name) { p.likes = p.likes.filter(u => u !== r.user_name); filRefresh(); }
                     })
+                    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'posts' }, pl => {
+                        const r = pl.new; if (!r) return;
+                        const i = filPosts.findIndex(x => x.id === r.id);
+                        if (r.deleted_at) { if (i >= 0) filPosts.splice(i, 1); }
+                        else if (i >= 0) Object.assign(filPosts[i], { title: r.title, body: r.body, edited_at: r.edited_at, image_url: r.image_url });
+                        filRefresh();
+                    })
+                    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'post_comments' }, pl => {
+                        const r = pl.new; if (!r) return;
+                        for (const p of filPosts) {
+                            const i = p.comments.findIndex(x => x.id === r.id);
+                            if (i >= 0) {
+                                if (r.deleted_at) p.comments.splice(i, 1);
+                                else Object.assign(p.comments[i], { body: r.body, edited_at: r.edited_at });
+                                filRefresh(); break;
+                            }
+                        }
+                    })
                     .subscribe();
             } catch (_) {}
         }
@@ -1946,20 +2021,90 @@
             if (p.est_value != null && p.est_value !== '') items.push((ech ? 'Valeur de ma carte : ' : 'Valeur estimée : ') + eur(p.est_value));
             return items.length ? `<div class="fp-meta">${items.map(x => `<span>${escapeHtml(x)}</span>`).join('')}</div>` : '';
         }
+        const filUi = { editPost: null, editCmt: null, open: new Set() };
+        const FIL_BTN = 'height:28px;padding:0 10px;border-radius:999px;font:700 11px sans-serif;cursor:pointer;border:1px solid #1B5E5A;background:#0F2A31;color:#ECFDF5;';
+        function filOwnLine(p) {
+            return `<div style="display:flex;gap:6px;padding:0 14px 10px;"><button type="button" onclick="filEditPost('${p.id}')" style="${FIL_BTN}">Modifier</button><button type="button" onclick="filDeletePost('${p.id}')" style="${FIL_BTN}color:#FF5C5C;">Supprimer</button></div>`;
+        }
+        function filPostEditForm(p) {
+            return `<form onsubmit="filSavePost(event,'${p.id}')" style="padding:10px 14px;display:flex;flex-direction:column;gap:6px;"><input name="title" maxlength="120" required value="${escapeHtml(p.title)}" class="fp-input" style="width:100%;"><textarea name="body" maxlength="2000" rows="4" class="fp-input" style="width:100%;resize:vertical;">${escapeHtml(p.body || '')}</textarea><div style="display:flex;gap:6px;"><button type="submit" style="${FIL_BTN}color:#18F2B2;">Enregistrer</button><button type="button" onclick="filCancel()" style="${FIL_BTN}">Annuler</button></div></form>`;
+        }
+        function filCmtEditForm(c) {
+            return `<form onsubmit="filSaveCmt(event,'${c.id}')" class="fp-cform" style="margin:0;"><input name="c" maxlength="300" required value="${escapeHtml(c.body)}" autocomplete="off"><button type="submit">OK</button><button type="button" onclick="filCancel()">Annuler</button></form>`;
+        }
+        function filEditPost(id) { filUi.editPost = id; filUi.editCmt = null; renderFil(); }
+        function filEditCmt(id) { filUi.editCmt = id; filUi.editPost = null; renderFil(); }
+        function filCancel() { filUi.editPost = null; filUi.editCmt = null; renderFil(); }
+        async function filUpdate(table, id, patch) {
+            if (!supabaseClient) { showToast('Pas de connexion au serveur.', 'error'); return null; }
+            const { data, error } = await supabaseClient.from(table).update(patch).eq('id', id).select().single();
+            if (error) { showToast('Non enregistré : ' + error.message, 'error'); return null; }
+            return data;
+        }
+        async function filSavePost(e, id) {
+            e.preventDefault();
+            const f = e.target, title = (f.elements.title.value || '').trim(), body = (f.elements.body.value || '').trim();
+            if (!title) return;
+            const data = await filUpdate('posts', id, { title: title.slice(0, 120), body: body.slice(0, 2000) });
+            if (!data) return;
+            const p = filPosts.find(x => x.id === id);
+            if (p) { p.title = data.title; p.body = data.body; p.edited_at = data.edited_at; }
+            filUi.editPost = null; filRefresh();
+        }
+        async function filDeletePost(id) {
+            if (!confirm('Supprimer cette publication ?')) return;
+            const data = await filUpdate('posts', id, { deleted_at: new Date().toISOString() });
+            if (!data) return;
+            const i = filPosts.findIndex(x => x.id === id); if (i >= 0) filPosts.splice(i, 1);
+            filRefresh();
+        }
+        async function filSaveCmt(e, id) {
+            e.preventDefault();
+            const text = (e.target.elements.c.value || '').trim(); if (!text) return;
+            const data = await filUpdate('post_comments', id, { body: text.slice(0, 300) });
+            if (!data) return;
+            for (const p of filPosts) { const c = p.comments.find(x => x.id === id); if (c) { c.body = data.body; c.edited_at = data.edited_at; } }
+            filUi.editCmt = null; filRefresh();
+        }
+        async function filDeleteCmt(id) {
+            if (!confirm('Supprimer ce commentaire ?')) return;
+            const data = await filUpdate('post_comments', id, { deleted_at: new Date().toISOString() });
+            if (!data) return;
+            for (const p of filPosts) { const i = p.comments.findIndex(x => x.id === id); if (i >= 0) p.comments.splice(i, 1); }
+            filRefresh();
+        }
+        function filDateTime(ts) {
+            return ts ? new Date(ts).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+        }
+        function filToggle(id) { if (filUi.open.has(id)) filUi.open.delete(id); else filUi.open.add(id); renderFil(); }
         function postHtml(p, me) {
             const isTrade = p.type === 'echange' || p.type === 'recherche';
             const mine = p.author_name === me;
             const liked = p.likes.includes(me);
             const label = (PUB_TYPES.find(t => t[0] === p.type) || [, p.type])[1];
             const col = p.type === 'vente' ? '#FFD43B' : (p.type === 'echange' ? '#FF7A00' : '#18F2B2');
+            const editing = filUi.editPost === p.id;
+            const open = editing || filUi.open.has(p.id) || (!!filUi.editCmt && p.comments.some(c => c.id === filUi.editCmt));
             const img = p.image_url ? `<img src="${escapeHtml(p.image_url)}" data-src="${escapeHtml(p.image_url)}" onclick="openFpZoom(this.dataset.src)" alt="" loading="lazy" class="fp-img">` : '';
-            const cmts = p.comments.map(c => `<div class="fp-cmt"><b>${escapeHtml(c.author_name)}</b>${escapeHtml(c.body)}</div>`).join('');
-            return `<article class="fp-card">
-                <div class="fp-hd">${salonAvatarHtml(p.author_name, p.author_avatar)}<div><b>${escapeHtml(p.author_name)}</b><small>${salonTime(p.created_at)} · <span class="fp-pill" style="color:${col};">${escapeHtml(label)}</span></small></div></div>
-                <div class="fp-body"><h3>${escapeHtml(p.title)}</h3>${p.body ? `<p>${escapeHtml(p.body)}</p>` : ''}</div>${img}${metaHtml(p)}
+            const cmts = p.comments.map(c => {
+                if (filUi.editCmt === c.id) return filCmtEditForm(c);
+                const own = c.author_name === me;
+                const tools = own ? ` <button type="button" onclick="filEditCmt('${c.id}')" style="${FIL_BTN}height:22px;font-size:10px;">Modifier</button> <button type="button" onclick="filDeleteCmt('${c.id}')" style="${FIL_BTN}height:22px;font-size:10px;color:#FF5C5C;">Supprimer</button>` : '';
+                return `<div class="fp-cmt"><b>${escapeHtml(c.author_name)}</b>${escapeHtml(c.body)}${c.edited_at ? ' <small style="color:#7FA8A2;">(modifié)</small>' : ''}${tools}</div>`;
+            }).join('');
+            const bodyBlock = editing ? filPostEditForm(p)
+                : `<div class="fp-body"><h3>${escapeHtml(p.title)}</h3>${open && p.body ? `<p>${escapeHtml(p.body)}</p>` : ''}${p.edited_at ? '<small style="color:#7FA8A2;">(modifié)</small>' : ''}</div>`;
+            const details = open ? `${img}${metaHtml(p)}
                 <div class="fp-ft"><button type="button" onclick="toggleLike('${p.id}')" class="${liked ? 'on' : ''}">${liked ? '❤️' : '🤍'} ${p.likes.length}</button><span>💬 ${p.comments.length}</span>${isTrade && !mine ? `<button type="button" onclick="proposeTradeFromPost('${p.id}')">Proposer un échange</button>` : ''}</div>
+                ${mine && !editing ? filOwnLine(p) : ''}
                 ${cmts}
-                <form class="fp-cform" onsubmit="sendComment(event,'${p.id}')"><input name="c" maxlength="300" placeholder="Commenter…" autocomplete="off"><button type="submit">Envoyer</button></form>
+                <form class="fp-cform" onsubmit="sendComment(event,'${p.id}')"><input name="c" maxlength="300" placeholder="Commenter…" autocomplete="off"><button type="submit">Envoyer</button></form>` : '';
+            const toggle = editing ? '' : `<button type="button" class="fp-toggle" onclick="filToggle('${p.id}')" aria-expanded="${open}">${open ? 'Rouler ▴' : 'Dérouler ▾'}</button>`;
+            return `<article class="fp-card">
+                <div class="fp-hd">${salonAvatarHtml(p.author_name, p.author_avatar)}<div><b>${escapeHtml(p.author_name)}</b><small>${filDateTime(p.created_at)} · <span class="fp-pill" style="color:${col};">${escapeHtml(label)}</span></small></div></div>
+                ${bodyBlock}
+                ${details}
+                ${toggle}
             </article>`;
         }
         function renderFil() {
@@ -1974,7 +2119,7 @@
         function filRefresh() {
             const box = document.getElementById('dm-fil-list'); if (!box) return;
             const a = document.activeElement;
-            if (a && box.contains(a) && a.tagName === 'INPUT') { filPending = true; return; }
+            if (a && box.contains(a) && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) { filPending = true; return; }
             renderFil();
         }
         async function toggleLike(postId) {
@@ -1995,7 +2140,7 @@
             const f = e.target, text = (f.elements.c.value || '').trim(); if (!text) return;
             const p = filPosts.find(x => x.id === postId); if (!p) return;
             f.reset();
-            const row = { post_id: postId, author_name: me.discordName, author_avatar: me.avatarUrl || null, body: text.slice(0, 300) };
+            const row = { post_id: postId, author_id: String(me.discordId || ''), author_name: me.discordName, author_avatar: me.avatarUrl || null, body: text.slice(0, 300) };
             if (!supabaseClient) { p.comments.push({ ...row, id: 'local' + Date.now(), created_at: new Date().toISOString() }); return filRefresh(); }
             try {
                 const { data, error } = await supabaseClient.from('post_comments').insert(row).select().single();
