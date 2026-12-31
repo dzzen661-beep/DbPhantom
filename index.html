@@ -147,6 +147,9 @@
         body > #toast-container { position: fixed; z-index: 200; }
         /* Bouton messages privés : toujours visible au-dessus des cartes de la checklist */
         body.view-checklist #dm-fab { z-index: 300 !important; }
+        /* Fenêtre messages privés opaque sur mobile (le fond bg-dbz-card n'était pas appliqué : la checklist se voyait à travers) */
+        #dm-modal { background: #0C1E24; z-index: 120; }
+        @media (min-width: 768px) { #dm-modal { background: rgba(0,0,0,.85); } }
         @keyframes namekAtmospherePulse { 0% { opacity: 0.85; } 100% { opacity: 1; } }
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
