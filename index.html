@@ -1506,7 +1506,6 @@
             if (activeBtn) { const sc = document.getElementById('rarity-scroller'); if (sc) sc.scrollTo({ left: Math.max(0, activeBtn.offsetLeft - sc.clientWidth / 2 + activeBtn.offsetWidth / 2), behavior: 'smooth' }); }
             renderShopsList();
         }
-        function onRaritySelectChange() { selectRarityFilter(document.getElementById('filter-rarity')?.value || ''); }
         function getDiscordStatusMeta(shop) {
             const s = String(shop?.sellerDiscordId ? (discordPresencesMap[String(shop.sellerDiscordId)] || 'online') : 'online').toLowerCase();
             if (s === 'idle') return { label: 'Absent', dotClass: 'bg-amber-400' };
@@ -2093,6 +2092,7 @@
             };
             renderFil();
         }
+        function filEditCmt(id) { filUi.editCmt = id; filUi.editPost = null; filUi.ed = null; renderFil(); }
         function filEdType(t) { filEdCapture(); if (filUi.ed) filUi.ed.type = t; renderFil(); }
         async function filEdPick(input) {
             const file = input.files && input.files[0]; if (!file) return;
@@ -2124,6 +2124,9 @@
             filEdCapture(); const ed = filUi.ed; if (!ed) return;
             ed.imgUrl = src; ed.blob = null; ed.removeImg = false; ed.photoSrc = src; ed.clOpen = false;
             renderFil();
+        }
+        function filCmtEditForm(c) {
+            return `<form onsubmit="filSaveCmt(event,'${c.id}')" class="fp-cform" style="margin:0;"><input name="c" maxlength="300" required value="${escapeHtml(c.body)}" autocomplete="off"><button type="submit">OK</button><button type="button" onclick="filCancel()">Annuler</button></form>`;
         }
         function filCancel() { filUi.editPost = null; filUi.editCmt = null; filUi.ed = null; renderFil(); }
         async function filSaveEdit(e, id) {
@@ -2168,16 +2171,6 @@
             const { data, error } = await supabaseClient.from(table).update(patch).eq('id', id).select().single();
             if (error) { showToast('Non enregistré : ' + error.message, 'error'); return null; }
             return data;
-        }
-        async function filSavePost(e, id) {
-            e.preventDefault();
-            const f = e.target, title = (f.elements.title.value || '').trim(), body = (f.elements.body.value || '').trim();
-            if (!title) return;
-            const data = await filUpdate('posts', id, { title: title.slice(0, 120), body: body.slice(0, 2000) });
-            if (!data) return;
-            const p = filPosts.find(x => x.id === id);
-            if (p) { p.title = data.title; p.body = data.body; p.edited_at = data.edited_at; }
-            filUi.editPost = null; filRefresh();
         }
         async function filDeletePost(id) {
             if (!confirm('Supprimer cette publication ?')) return;
@@ -2408,7 +2401,6 @@
         const SALON_ID = '__salon__';
         let salonMessages = [];
         let salonChannel = null;
-        function salonTime(ts) { return new Date(ts || Date.now()).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
         function salonAvatarHtml(name, url) {
             const shop = (appState.shops || []).find(s => s.sellerDiscord === name);
             const src = url || shop?.avatarUrl || null;
@@ -3350,7 +3342,6 @@
             appState.checklistActiveFolder = null; renderChecklistModal();
         }
         function setChecklistFilter(filter) { appState.checklistFilter = filter || 'all'; renderChecklistModal(); }
-        function setChecklistCategoryFilter(category) { setChecklistTab(category || 'all'); }
         function setChecklistRarityFilter(rarity) { appState.checklistRarityFilter = rarity || ''; renderChecklistModal(); }
         /* Clic sur une carte SUR (ex. SUR001) : ouvre le livre du tome correspondant */
         /* Ferme le livre et vide le cadre : évite que le 3D tourne en arrière-plan */
