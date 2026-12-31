@@ -141,8 +141,10 @@
                 linear-gradient(180deg, var(--theme-bg-top) 0%, var(--theme-bg-bottom) 100%);
             animation: namekAtmospherePulse 9s ease-in-out infinite alternate;
         }
-        body > header, body > main, body > #toast-container { position: relative; z-index: 1; }
+        body > header, body > main { position: relative; z-index: 1; }
         body > header { position: sticky; z-index: 40; }
+        /* Notifications toujours au-dessus de tout (modales z-50/z-[65], barre du bas, etc.) */
+        body > #toast-container { position: fixed; z-index: 200; }
         @keyframes namekAtmospherePulse { 0% { opacity: 0.85; } 100% { opacity: 1; } }
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
