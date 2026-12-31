@@ -3315,8 +3315,10 @@
                         : (digitsFirst
                             ? [`checklist/${folder.prefix}/${shortCode}_2`, `checklist/${shortCode}_2`, `checklist/${folder.prefix}/${code}_2`, `checklist/${code}_2`]
                             : [`checklist/${folder.prefix}/${code}_2`, `checklist/${code}_2`, `checklist/${folder.prefix}/${shortCode}_2`, `checklist/${shortCode}_2`]));
+                // Verso commun à toute la série (ex. checklist/NR/backNR.webp), comme backFR pour FR
+                const sharedBackBases = isAr ? [] : [`checklist/${folder.prefix}/back${folder.prefix}`, `checklist/back${folder.prefix}`];
                 const frontCandidates = buildCandidates(frontBases);
-                const backCandidates = buildCandidates(backBases);
+                const backCandidates = buildCandidates([...backBases, ...sharedBackBases]);
                 const dryCandidates = isSg ? buildCandidates([`checklist/SG/SG${sgNum}`, `checklist/SG${sgNum}`, `checklist/SG/${code}`, `checklist/${code}`]) : [];
                 const wetCandidates = isSg ? buildCandidates([`checklist/SG/SG${sgNum}N`, `checklist/SG${sgNum}N`, `checklist/SG/${code}_2`, `checklist/${code}_2`]) : [];
                 const placeholderFront = `https://placehold.co/300x420/0C1E24/FFD43B?text=${encodeURIComponent(displayCode)}`;
