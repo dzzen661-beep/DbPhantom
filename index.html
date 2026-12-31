@@ -1179,6 +1179,13 @@
             const toast = document.createElement('div');
             const s = { success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200', error: 'bg-red-950/95 border-red-500/50 text-red-200', info: 'bg-dbz-card/95 border-dbz-orange/50 text-gray-100' };
             toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl text-xs font-medium ${s[type] || s.info}`;
+            // Couleurs en style inline : les classes Tailwind de fond ne sont pas toutes compilées, le message restait transparent
+            const look = {
+                success: { bg: '#052e22', border: 'rgba(16,185,129,.6)', fg: '#a7f3d0' },
+                error:   { bg: '#450a0a', border: 'rgba(239,68,68,.6)', fg: '#fecaca' },
+                info:    { bg: '#0C1E24', border: 'rgba(255,122,0,.6)', fg: '#f3f4f6' }
+            }[type] || { bg: '#0C1E24', border: 'rgba(255,122,0,.6)', fg: '#f3f4f6' };
+            toast.style.background = look.bg; toast.style.borderColor = look.border; toast.style.color = look.fg; toast.style.opacity = '1';
             toast.innerHTML = `<i class="fa-solid fa-bell text-base"></i><span>${escapeHtml(message)}</span>`;
             c.appendChild(toast); setTimeout(() => toast.remove(), 3500);
         }
