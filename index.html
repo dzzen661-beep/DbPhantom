@@ -327,6 +327,10 @@
   .fp-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .fp-grid2 > div { min-width:0; }
   .fp-toggle { display:block; width:100%; min-height:42px; border:0; border-top:1px solid #1B5E5A; background:rgba(0,0,0,.2); color:#18F2B2; font:700 12px "Russo One",Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; }
+  .cc-cl-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(70px,1fr)); gap:6px; max-height:220px; overflow-y:auto; margin-top:6px; }
+  .cc-cl-grid button { padding:0; border:1px solid #1B5E5A; border-radius:8px; background:#061114; overflow:hidden; cursor:pointer; }
+  .cc-cl-grid img { width:100%; aspect-ratio:3/4; object-fit:cover; display:block; }
+  .cc-cl-grid span { display:block; font-size:9px; color:#7FA8A2; padding:2px; text-align:center; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   #fed-cl-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:8px; max-height:260px; overflow-y:auto; margin-top:8px; }
   #fed-cl-grid button { padding:0; border:1px solid #1B5E5A; border-radius:10px; background:#061114; overflow:hidden; cursor:pointer; }
   #fed-cl-grid img { width:100%; aspect-ratio:3/4; object-fit:cover; display:block; }
@@ -580,11 +584,15 @@
                         </div>
                         <input id="input-camera-front" type="file" accept="image/*" capture="environment" onchange="processCardImage(this, 'front')" class="hidden">
                         <input id="input-file-front" type="file" accept="image/*" onchange="processCardImage(this, 'front')" class="hidden">
-                        <div class="grid grid-cols-2 gap-1.5">
+                        <div class="grid gap-1.5" style="grid-template-columns:repeat(3,1fr);">
                             <button type="button" onclick="document.getElementById('input-camera-front').click()" class="py-1.5 px-2 rounded-lg bg-dbz-dark border border-dbz-border text-[11px] font-semibold text-white"><i class="fa-solid fa-camera text-dbz-cyan"></i> Photo</button>
                             <button type="button" onclick="document.getElementById('input-file-front').click()" class="py-1.5 px-2 rounded-lg bg-dbz-dark border border-dbz-border text-[11px] font-semibold text-white"><i class="fa-solid fa-upload text-dbz-gold"></i> Fichier</button>
+                            <button type="button" onclick="openCardChecklistPicker('front')" class="py-1.5 px-2 rounded-lg bg-dbz-dark border border-dbz-border text-[11px] font-semibold text-white"><i class="fa-solid fa-list-check text-dbz-cyan"></i> Checklist</button>
                         </div>
-                        <input id="input-url-front" type="url" oninput="handleCardImageUrl(this.value, 'front')" placeholder="Lien image..." class="w-full px-2.5 py-1.5 rounded-lg bg-dbz-dark border border-dbz-border text-[11px] text-white">
+                        <div id="cc-picker-front" hidden style="margin-top:4px;">
+                            <input id="cc-search-front" type="search" oninput="renderCardChecklistGrid('front')" placeholder="Chercher une carte (ex. NR001)" class="w-full px-2.5 py-1.5 rounded-lg bg-dbz-dark border border-dbz-border text-[11px] text-white">
+                            <div id="cc-grid-front" class="cc-cl-grid"></div>
+                        </div>
                     </div>
                     <div class="space-y-2">
                         <label class="block text-xs font-bold text-dbz-gold">Photo Verso *</label>
@@ -594,11 +602,15 @@
                         </div>
                         <input id="input-camera-back" type="file" accept="image/*" capture="environment" onchange="processCardImage(this, 'back')" class="hidden">
                         <input id="input-file-back" type="file" accept="image/*" onchange="processCardImage(this, 'back')" class="hidden">
-                        <div class="grid grid-cols-2 gap-1.5">
+                        <div class="grid gap-1.5" style="grid-template-columns:repeat(3,1fr);">
                             <button type="button" onclick="document.getElementById('input-camera-back').click()" class="py-1.5 px-2 rounded-lg bg-dbz-dark border border-dbz-border text-[11px] font-semibold text-white"><i class="fa-solid fa-camera text-dbz-cyan"></i> Photo</button>
                             <button type="button" onclick="document.getElementById('input-file-back').click()" class="py-1.5 px-2 rounded-lg bg-dbz-dark border border-dbz-border text-[11px] font-semibold text-white"><i class="fa-solid fa-upload text-dbz-gold"></i> Fichier</button>
+                            <button type="button" onclick="openCardChecklistPicker('back')" class="py-1.5 px-2 rounded-lg bg-dbz-dark border border-dbz-border text-[11px] font-semibold text-white"><i class="fa-solid fa-list-check text-dbz-cyan"></i> Checklist</button>
                         </div>
-                        <input id="input-url-back" type="url" oninput="handleCardImageUrl(this.value, 'back')" placeholder="Lien image..." class="w-full px-2.5 py-1.5 rounded-lg bg-dbz-dark border border-dbz-border text-[11px] text-white">
+                        <div id="cc-picker-back" hidden style="margin-top:4px;">
+                            <input id="cc-search-back" type="search" oninput="renderCardChecklistGrid('back')" placeholder="Chercher une carte (ex. NR001)" class="w-full px-2.5 py-1.5 rounded-lg bg-dbz-dark border border-dbz-border text-[11px] text-white">
+                            <div id="cc-grid-back" class="cc-cl-grid"></div>
+                        </div>
                     </div>
                 </div>
                 <div>
@@ -3017,12 +3029,39 @@
                 if (p) { p.src = url; p.classList.remove('hidden'); } ph?.classList.add('hidden');
             } catch (_) { showToast("Impossible de charger l'image.", "error"); }
         }
-        function handleCardImageUrl(url, side) {
-            const trimmed = (url || '').trim();
-            const safeUrl = trimmed ? sanitizeImageUrl(trimmed, '') : '';
-            appState.tempImages[side] = safeUrl || null;
-            const p = document.getElementById(`preview-${side}`), ph = document.getElementById(`placeholder-${side}`);
-            if (safeUrl && p) { p.src = safeUrl; p.classList.remove('hidden'); ph?.classList.add('hidden'); } else { p?.classList.add('hidden'); ph?.classList.remove('hidden'); }
+        // Choix d'une carte depuis la checklist (recto ou verso)
+        let ccPickerSide = null;
+        async function openCardChecklistPicker(side) {
+            const box = document.getElementById('cc-picker-' + side); if (!box) return;
+            if (!box.hidden && ccPickerSide === side) { box.hidden = true; ccPickerSide = null; return; }
+            if (ccPickerSide && ccPickerSide !== side) { const old = document.getElementById('cc-picker-' + ccPickerSide); if (old) old.hidden = true; }
+            ccPickerSide = side; box.hidden = false;
+            await loadChecklistIndex();
+            renderCardChecklistGrid(side);
+        }
+        function renderCardChecklistGrid(side) {
+            const grid = document.getElementById('cc-grid-' + side), search = document.getElementById('cc-search-' + side);
+            if (!grid) return;
+            const q = ((search && search.value) || '').trim().toLowerCase();
+            const list = (clCards || []).filter(c => !q || c.name.toLowerCase().includes(q) || c.folder.toLowerCase().includes(q)).slice(0, 120);
+            grid.innerHTML = list.length
+                ? list.map(c => `<button type="button" data-src="${escapeHtml(c.src)}" data-side="${side}" onclick="pickCardFromChecklist(this.dataset.side, this.dataset.src)"><img src="${escapeHtml(c.mini)}" alt="" loading="lazy"><span>${escapeHtml(c.name)}</span></button>`).join('')
+                : '<div style="grid-column:1/-1;padding:10px;text-align:center;color:#7FA8A2;font-size:12px;">Aucune carte trouvée.</div>';
+        }
+        async function pickCardFromChecklist(side, src) {
+            try {
+                const r = await fetch(src, { cache: 'force-cache' });
+                if (!r.ok) throw new Error('image introuvable');
+                const blob = await r.blob();
+                const file = new File([blob], src.split('/').pop(), { type: blob.type || 'image/webp' });
+                const url = await compressImageFile(file, { maxWidth: 720, quality: 0.78 });
+                appState.tempImages[side] = url;
+                const p = document.getElementById(`preview-${side}`), ph = document.getElementById(`placeholder-${side}`);
+                if (p) { p.src = url; p.classList.remove('hidden'); }
+                ph?.classList.add('hidden');
+                const box = document.getElementById('cc-picker-' + side); if (box) box.hidden = true;
+                ccPickerSide = null;
+            } catch (_) { showToast("Impossible de charger cette carte.", "error"); }
         }
         async function handleAddCardSubmit(e) {
             e.preventDefault(); if (!appState.currentUser) return openModal('discord-login-modal');
@@ -3032,8 +3071,8 @@
                 const currentCount = (appState.cards || []).filter(c => c.shopId === shopId).length;
                 if (currentCount >= limit) return showToast(`Limite atteinte (${limit} cartes max par vendeur).`, "error");
             }
-            const rawFront = appState.tempImages.front || document.getElementById('input-url-front')?.value.trim();
-            const rawBack = appState.tempImages.back || document.getElementById('input-url-back')?.value.trim() || rawFront;
+            const rawFront = appState.tempImages.front;
+            const rawBack = appState.tempImages.back || rawFront;
             const frontImg = sanitizeImageUrl(rawFront, '');
             const backImg = sanitizeImageUrl(rawBack, frontImg);
             if (!frontImg) return showToast("Ajoute au moins la photo Recto (URL ou fichier valide).", "error");
