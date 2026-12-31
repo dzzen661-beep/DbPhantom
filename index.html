@@ -239,7 +239,6 @@
             color: #061114;
             background: linear-gradient(135deg, var(--theme-gold, #FFD43B) 0%, var(--theme-orange, #FF7A00) 55%, var(--theme-cyan, #18F2B2) 100%);
             border: 1px solid rgba(255, 255, 255, 0.85);
-            animation: dbzNewsPulse 1.8s ease-in-out infinite;
         }
         @keyframes dbzNewsPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
         .dbz-voir-btn {
@@ -3221,7 +3220,9 @@
         }
         document.addEventListener('pointerdown', (e) => {
             const btn = e.target.closest('button, [role="button"]'); if (!btn || btn.disabled) return;
+            // L'effet de tap est retiré après l'animation : sinon il rejoue quand la page revient (Back) et fait clignoter les boutons
             btn.classList.remove('btn-click-fx'); void btn.offsetWidth; btn.classList.add('btn-click-fx');
+            btn.addEventListener('animationend', () => btn.classList.remove('btn-click-fx'), { once: true });
             if (btn.classList.contains('rarity-filter-btn')) { playUiSound('click'); return; }
             const label = (btn.textContent || btn.getAttribute('title') || '').toLowerCase();
             if (label.includes('annul') || label.includes('quitter') || label.includes('supprim') || label.includes('vider') || label.includes('refus') || label.includes('déconnect') || btn.querySelector('.fa-xmark, .fa-arrow-left, .fa-trash')) playUiSound('negative');
