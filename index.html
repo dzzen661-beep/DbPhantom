@@ -12,10 +12,10 @@
     <title>DBZ Phantom Market - Boutique Communautaire</title>
     <!-- Tailwind CSS -->
     <style>.no-scrollbar{scrollbar-width:none;-ms-overflow-style:none}.no-scrollbar::-webkit-scrollbar{display:none}
-.rarity-fade{position:absolute;top:0;bottom:0;width:36px;display:flex;align-items:center;pointer-events:none;z-index:2;color:#FFD43B;font-size:11px;transition:opacity .25s}
-.rarity-fade-l{left:0;justify-content:flex-start;padding-left:3px;background:linear-gradient(90deg,#061114 35%,rgba(6,17,20,0))}
-.rarity-fade-r{right:0;justify-content:flex-end;padding-right:3px;background:linear-gradient(270deg,#061114 35%,rgba(6,17,20,0))}
-.rarity-fade.hide{opacity:0}
+.rarity-fade{position:absolute;top:0;bottom:0;width:22px;display:flex;align-items:center;justify-content:center;z-index:2;color:#FFD43B;font-size:11px;background:rgba(0,0,0,.55);border:0;padding:0;cursor:pointer;transition:opacity .25s}
+.rarity-fade-l{left:0;border-radius:8px 0 0 8px}
+.rarity-fade-r{right:0;border-radius:0 8px 8px 0}
+.rarity-fade.hide{opacity:0;pointer-events:none}
 .rarity-fade i{animation:rarity-nudge-r 1.4s ease-in-out infinite;text-shadow:0 0 8px rgba(255,212,59,.6)}
 .rarity-fade-l i{animation-name:rarity-nudge-l}
 @keyframes rarity-nudge-r{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
@@ -445,7 +445,7 @@
 
             <!-- Filtres rareté : glisser horizontalement -->
             <div class="relative">
-              <div id="rarity-scroller" class="overflow-x-auto no-scrollbar snap-x snap-proximity scroll-smooth -mx-1 px-1">
+              <div id="rarity-scroller" class="overflow-x-auto no-scrollbar snap-x snap-proximity scroll-smooth" style="margin:0;padding:0 26px;scroll-padding:0 26px;">
                 <div class="flex items-center gap-2 w-max py-1">
                   <button type="button" data-rarity="" onclick="selectRarityFilter('')" class="rarity-filter-btn snap-start shrink-0 px-3 py-1.5 rounded-lg bg-dbz-cyan text-black border border-white/60 text-xs font-phantom font-black">ALL</button>
                   <button type="button" data-rarity="NR" onclick="selectRarityFilter('NR')" class="rarity-filter-btn snap-start shrink-0 px-3 py-1.5 rounded-lg bg-dbz-card border border-dbz-cyan/55 text-xs font-phantom font-black text-dbz-cyan">NR</button>
@@ -482,8 +482,8 @@
                   <button type="button" data-rarity="RS" onclick="selectRarityFilter('RS')" class="rarity-filter-btn snap-start shrink-0 px-3 py-1.5 rounded-lg bg-dbz-card border border-dbz-cyan/55 text-xs font-phantom font-black text-dbz-cyan">RS</button>
                 </div>
               </div>
-              <span id="rarity-fade-l" class="rarity-fade rarity-fade-l hide"><i class="fa-solid fa-chevron-left"></i></span>
-              <span id="rarity-fade-r" class="rarity-fade rarity-fade-r"><i class="fa-solid fa-chevron-right"></i></span>
+              <button type="button" id="rarity-fade-l" class="rarity-fade rarity-fade-l hide" onclick="rarityNudge(-1)" aria-label="Raretés précédentes"><i class="fa-solid fa-chevron-left"></i></button>
+              <button type="button" id="rarity-fade-r" class="rarity-fade rarity-fade-r" onclick="rarityNudge(1)" aria-label="Raretés suivantes"><i class="fa-solid fa-chevron-right"></i></button>
             </div>
 
             <!-- Recherche & Tri -->
@@ -1524,6 +1524,10 @@
             i.value = i.value === 'in_stock' ? 'all' : 'in_stock';
             syncStockChip(); renderShopsList();
         }
+        function rarityNudge(dir) {
+            const sc = document.getElementById('rarity-scroller'); if (!sc) return;
+            sc.scrollBy({ left: dir * 120, behavior: 'smooth' });
+        }
         function updateRarityFades() {
             const sc = document.getElementById('rarity-scroller'), l = document.getElementById('rarity-fade-l'), r = document.getElementById('rarity-fade-r');
             if (!sc || !l || !r) return;
@@ -2242,7 +2246,7 @@
                 if (filUi.editCmt === c.id) return filCmtEditForm(c);
                 const own = c.author_name === me;
                 const tools = own ? ` <button type="button" onclick="filEditCmt('${c.id}')" style="${FIL_BTN}height:22px;font-size:10px;">Modifier</button> <button type="button" onclick="filDeleteCmt('${c.id}')" style="${FIL_BTN}height:22px;font-size:10px;color:#FF5C5C;">Supprimer</button>` : '';
-                return `<div class="fp-cmt"><b>${escapeHtml(c.author_name)}</b>${escapeHtml(c.body)}${c.edited_at ? ' <small style="color:#7FA8A2;">(modifié)</small>' : ''}${tools}</div>`;
+                return `<div class="fp-cmt"><b>${escapeHtml(c.author_name)}</b>${escapeHtml(c.body)}<small style="display:block;color:#7FA8A2;font-size:10px;">${filDateTime(c.created_at)}${c.edited_at ? ' · modifié' : ''}</small>${tools}</div>`;
             }).join('');
             const bodyBlock = editing ? filEditForm(p)
                 : `<div class="fp-body"><h3>${escapeHtml(p.title)}</h3>${open && p.body ? `<p>${escapeHtml(p.body)}</p>` : ''}${p.edited_at ? '<small style="color:#7FA8A2;">(modifié)</small>' : ''}</div>`;
@@ -2466,7 +2470,7 @@
                     : 'background:#0F2A31;border:1px solid #1B5E5A;border-bottom-left-radius:4px;';
                 const edited = m.edited_at && !gone ? ' <span style="font-size:10px;opacity:.7;font-weight:500;">(modifié)</span>' : '';
                 const acts = own && salonUi.actionId === m.id ? `<div style="display:flex;gap:6px;margin-top:4px;${mine ? 'justify-content:flex-end;' : ''}"><button type="button" onclick="salonEditStart('${m.id}')" style="${SALON_BTN}">Modifier</button><button type="button" onclick="salonDelete('${m.id}')" style="${SALON_BTN}color:#FF5C5C;">Supprimer</button></div>` : '';
-                return `<div style="display:flex;gap:8px;align-items:flex-end;max-width:88%;${mine ? 'margin-left:auto;flex-direction:row-reverse;' : ''}">${avatar}<div style="min-width:0;display:flex;flex-direction:column;${mine ? 'align-items:flex-end;' : ''}">${name}<div ${own ? `onclick="salonToggleActions('${m.id}')"` : ''} style="padding:8px 12px;border-radius:14px;font-size:14px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;${own ? 'cursor:pointer;' : ''}${bubble}">${gone ? 'Message supprimé' : escapeHtml(m.text)}${edited}</div>${acts}</div></div>`;
+                return `<div style="display:flex;gap:8px;align-items:flex-end;max-width:88%;${mine ? 'margin-left:auto;flex-direction:row-reverse;' : ''}">${avatar}<div style="min-width:0;display:flex;flex-direction:column;${mine ? 'align-items:flex-end;' : ''}">${name}<div ${own ? `onclick="salonToggleActions('${m.id}')"` : ''} style="padding:8px 12px;border-radius:14px;font-size:14px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;${own ? 'cursor:pointer;' : ''}${bubble}">${gone ? 'Message supprimé' : escapeHtml(m.text)}${edited}</div><div style="font-size:10px;color:#7FA8A2;margin-top:2px;${mine ? 'text-align:right;' : ''}">${filDateTime(m.created_at)}</div>${acts}</div></div>`;
             }).join('');
             list.scrollTop = list.scrollHeight;
         }
@@ -2557,7 +2561,8 @@
             } catch (err) { showToast('Message non envoyé : ' + err.message, 'error'); }
         }
         const DM_STATUS_COL = { 'en attente': '#FFD43B', 'accepté': '#18F2B2', 'refusé': '#FF5C5C', 'contre-proposition': '#FF7A00', 'annulé': '#7FA8A2' };
-        function dmNowTime() { return new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
+        function stampNow() { return new Date().toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+        function dmNowTime() { return stampNow(); }
         function dmTouch(thread) {
             thread.updatedAt = Date.now(); savePersistentState();
             renderDmThreadsList(); renderDmMessages({ keepScroll: true }); updateTradeHeaderBadge();
@@ -2786,7 +2791,7 @@
             if (!thread) return;
             if (dmUi.editIdx != null) return dmSaveEdit(text);
             thread.messages = thread.messages || [];
-            const msg = { sender: appState.currentUser.discordName, text, time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), ts: Date.now() };
+            const msg = { sender: appState.currentUser.discordName, text, time: stampNow(), ts: Date.now() };
             const r = dmUi.replyIdx != null ? thread.messages[dmUi.replyIdx] : null;
             if (r) msg.replyTo = { sender: r.sender, text: String(r.text).slice(0, 140) };
             thread.messages.push(msg);
@@ -2842,7 +2847,7 @@
                 targetCard: { id: targetCard.id, name: targetCard.name, rarity: targetCard.rarity, price: targetCard.price, frontImg: targetCard.frontImg, backImg: targetCard.backImg },
                 offeredCards: offeredCards.map(c => ({ id: c.id, name: c.name, rarity: c.rarity, price: c.price, frontImg: c.frontImg, backImg: c.backImg })),
                 deadlineAt: Date.now() + hours * 3600000, proposerSignedAt: null, targetSignedAt: null,
-                messages: note ? [{ sender: appState.currentUser.discordName, text: note, time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) }] : [],
+                messages: note ? [{ sender: appState.currentUser.discordName, text: note, time: stampNow() }] : [],
                 _unsynced: true
             };
             appState.trades.unshift(trade); savePersistentState(); closeModal('trade-create-modal'); updateTradeHeaderBadge();
@@ -2881,7 +2886,7 @@
             e.preventDefault(); if (!appState.currentUser) return openModal('discord-login-modal');
             const t = (appState.trades || []).find(x => x.id === appState.activeTradeId), input = document.getElementById('trade-chat-input'), text = (input?.value || '').trim();
             if (!t || !text) return;
-            t.messages = t.messages || []; t.messages.push({ sender: appState.currentUser.discordName, text, time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) });
+            t.messages = t.messages || []; t.messages.push({ sender: appState.currentUser.discordName, text, time: stampNow() });
             input.value = ''; savePersistentState(); renderTradeRoom(); await upsertTradeInSupabase(t);
         }
         async function handleTradeChatImageUpload(input) {
@@ -2890,7 +2895,7 @@
             try {
                 const dataUrl = await compressImageFile(file, { maxWidth: 720, quality: 0.72 });
                 t.messages = t.messages || [];
-                t.messages.push({ sender: appState.currentUser.discordName, text: '', image: dataUrl, time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) });
+                t.messages.push({ sender: appState.currentUser.discordName, text: '', image: dataUrl, time: stampNow() });
                 savePersistentState(); renderTradeRoom(); await upsertTradeInSupabase(t);
             } catch (_) { showToast("Impossible de compresser l'image.", "error"); }
             input.value = '';
