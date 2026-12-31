@@ -736,8 +736,19 @@
                 <section id="dm-chat-pane" class="min-h-0 flex flex-col">
                     <div id="dm-messages-list" class="flex-1 min-h-0 overflow-y-auto p-3 space-y-2" style="background:radial-gradient(circle at 15% 8%,rgba(88,101,242,.14),transparent 45%),radial-gradient(circle at 85% 92%,rgba(0,200,255,.10),transparent 40%);"></div>
                     <div id="dm-reply-bar" class="hidden px-3 py-2 border-t border-white/10 items-center gap-2 shrink-0 bg-dbz-dark/60"><div class="w-1 self-stretch rounded bg-dbz-cyan"></div><div class="flex-1 min-w-0 text-xs text-gray-300"><div class="text-dbz-cyan font-bold">Réponse</div><div id="dm-reply-text" class="truncate"></div></div><button type="button" onclick="dmCancelReply()" aria-label="Annuler la réponse" class="w-7 h-7 shrink-0 rounded-full text-gray-400 hover:text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button></div>
+                    <form id="dm-trade-form" onsubmit="dmTradeCreate(event)" style="display:none;flex-direction:column;gap:8px;padding:12px;border-top:1px solid rgba(255,255,255,.1);background:#0C1E24;">
+                        <span style="font:700 10px sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#18F2B2;">Je donne</span>
+                        <select name="give" style="min-height:42px;padding:8px 12px;border-radius:10px;background:#061114;border:1px solid #1B5E5A;color:#ECFDF5;font-size:16px;"></select>
+                        <span style="font:700 10px sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#18F2B2;">Je demande</span>
+                        <input name="get" required autocomplete="off" placeholder="Ex. NR001 · Nami" style="min-height:42px;padding:8px 12px;border-radius:10px;background:#061114;border:1px solid #1B5E5A;color:#ECFDF5;font-size:16px;">
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="submit" style="flex:1 1 180px;min-height:42px;border-radius:10px;border:0;background:linear-gradient(135deg,#FFD43B,#FF7A00);color:#1a0d00;font:700 13px sans-serif;cursor:pointer;">Envoyer la proposition</button>
+                            <button type="button" onclick="dmTradeToggle(false)" style="min-height:42px;padding:0 14px;border-radius:10px;border:1px solid #1B5E5A;background:#0F2A31;color:#ECFDF5;font:700 13px sans-serif;cursor:pointer;">Annuler</button>
+                        </div>
+                    </form>
                     <form onsubmit="dmSubmit(event)" class="px-2.5 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] border-t border-white/10 flex items-center gap-2 shrink-0 bg-dbz-card">
                         <input id="dm-message-input" type="text" autocomplete="off" enterkeyhint="send" placeholder="Écrire un message..." class="flex-1 min-w-0 px-4 py-2.5 rounded-full bg-dbz-dark border border-dbz-border text-sm text-white focus:outline-none focus:border-dbz-discord">
+                        <button type="button" onclick="dmTradeToggle()" aria-label="Proposer un échange" style="height:44px;padding:0 12px;border-radius:999px;flex-shrink:0;font:700 12px sans-serif;cursor:pointer;border:1px solid rgba(255,212,59,.6);background:rgba(255,212,59,.1);color:#FFD43B;">⇄ Échange</button>
                         <button type="submit" aria-label="Envoyer" class="w-11 h-11 shrink-0 rounded-full bg-dbz-discord text-white flex items-center justify-center active:scale-95 transition-transform"><i class="fa-solid fa-paper-plane"></i></button>
                     </form>
                 </section>
@@ -1577,9 +1588,9 @@
                 thread = { id, type: 'dm', status: 'open', proposerShopId: appState.currentUser.shopId, proposerName: appState.currentUser.discordName, targetShopId: otherShopId, targetName: other?.sellerDiscord || 'Membre', messages: [], updatedAt: Date.now() };
                 appState.trades.unshift(thread); savePersistentState();
             }
-            appState.activeDmId = id; renderDmThreadsList(); renderDmMessages(); dmSetView(true);
+            appState.activeDmId = id; dmTradeToggle(false); renderDmThreadsList(); renderDmMessages(); dmSetView(true);
         }
-        function dmOpenThread(threadId) { appState.activeDmId = threadId; renderDmThreadsList(); renderDmMessages(); dmSetView(true); }
+        function dmOpenThread(threadId) { appState.activeDmId = threadId; dmTradeToggle(false); renderDmThreadsList(); renderDmMessages(); dmSetView(true); }
         const DM_READ_KEY = 'dbz_dm_read_v1';
         function getDmReadMap() { try { return JSON.parse(localStorage.getItem(DM_READ_KEY) || '{}') || {}; } catch (_) { return {}; } }
         function markDmThreadRead(thread) {
@@ -1591,7 +1602,7 @@
             const me = appState.currentUser?.discordName, msgs = thread.messages || [];
             const read = getDmReadMap()[thread.id];
             const base = typeof read === 'number' ? msgs.slice(read) : msgs;
-            return base.filter(m => m.sender !== me).length;
+            return base.filter(m => m.kind !== 'sys' && m.sender !== me).length;
         }
         function getMyDmThreads() {
             const me = appState.currentUser; if (!me) return [];
@@ -1705,6 +1716,7 @@
             appState.activeDmId = SALON_ID;
             dmUi.replyIdx = null; dmUi.actionIdx = null;
             document.getElementById('dm-reply-bar')?.classList.add('hidden'); document.getElementById('dm-reply-bar')?.classList.remove('flex');
+            dmTradeToggle(false);
             dmSetView(true);
             document.getElementById('dm-title').textContent = 'Salon général';
             document.getElementById('dm-subtitle').textContent = 'Chat public · tous les membres';
@@ -1734,7 +1746,87 @@
                 if (appState.activeDmId === SALON_ID) renderSalon();
             } catch (err) { showToast('Message non envoyé : ' + err.message, 'error'); }
         }
+        const DM_STATUS_COL = { 'en attente': '#FFD43B', 'accepté': '#18F2B2', 'refusé': '#FF5C5C', 'contre-proposition': '#FF7A00', 'annulé': '#7FA8A2' };
+        function dmNowTime() { return new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
+        function dmTouch(thread) {
+            thread.updatedAt = Date.now(); savePersistentState();
+            renderDmThreadsList(); renderDmMessages({ keepScroll: true }); updateTradeHeaderBadge();
+            upsertTradeInSupabase(thread);
+        }
+        function dmTradeHtml(m, i, me) {
+            const t = m.trade || {};
+            const mine = (t.lastBy || t.by) === me;
+            const closed = ['accepté', 'refusé', 'annulé'].includes(t.status);
+            const col = DM_STATUS_COL[t.status] || '#7FA8A2';
+            const btn = c => `font:700 12px sans-serif;min-height:40px;padding:0 10px;border-radius:10px;cursor:pointer;flex:1 1 30%;border:1px solid ${c}99;background:${c}1a;color:${c};`;
+            const ghost = 'font:700 12px sans-serif;min-height:40px;padding:0 10px;border-radius:10px;cursor:pointer;flex:1 1 30%;border:1px solid #1B5E5A;background:#0F2A31;color:#ECFDF5;';
+            let acts = '';
+            if (!closed) {
+                if (dmUi.counterIdx === i) acts = `<form onsubmit="dmTradeCounterSubmit(event,${i})" style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;"><input name="get" required autocomplete="off" placeholder="Ta contre-proposition…" style="flex:1 1 150px;min-width:0;min-height:40px;padding:8px 12px;border-radius:10px;background:#061114;border:1px solid #1B5E5A;color:#ECFDF5;font-size:16px;"><button type="submit" style="min-height:40px;padding:0 14px;border-radius:10px;border:0;background:linear-gradient(135deg,#FFD43B,#FF7A00);color:#1a0d00;font:700 12px sans-serif;cursor:pointer;">Envoyer</button></form>`;
+                else if (mine) acts = `<div style="margin-top:10px;"><button type="button" onclick="dmTradeSet(${i},'annulé')" style="${btn('#FF5C5C')}">Annuler la proposition</button></div>`;
+                else acts = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;"><button type="button" onclick="dmTradeSet(${i},'accepté')" style="${btn('#18F2B2')}">Accepter</button><button type="button" onclick="dmTradeSet(${i},'refusé')" style="${btn('#FF5C5C')}">Refuser</button><button type="button" onclick="dmTradeCounterOpen(${i})" style="${ghost}">Contre-proposer</button></div>`;
+            }
+            const box = 'min-width:0;padding:10px;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid #1B5E5A;font-weight:600;font-size:14px;overflow-wrap:anywhere;color:#ECFDF5;';
+            const lbl = 'display:block;font:700 9px sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#FFD43B;margin-bottom:3px;';
+            const initial = t.prevGet ? `<div style="font-size:12px;color:#7FA8A2;text-decoration:line-through;margin:6px 0 0;">Demande initiale : ${escapeHtml(t.prevGet)}</div>` : '';
+            const who = mine ? 'Envoyée par toi' : 'Reçue de ' + escapeHtml(m.sender || '');
+            const state = closed ? '' : (mine ? ' · en attente de sa réponse' : ' · à toi de répondre');
+            return `<div class="flex ${mine ? 'justify-end' : 'justify-start'} mb-2.5"><div style="width:88%;max-width:360px;padding:14px;border-radius:14px;background:linear-gradient(180deg,rgba(255,212,59,.10),rgba(255,122,0,.04));border:1px solid rgba(255,212,59,.45);box-shadow:0 0 18px rgba(255,212,59,.12);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><b style="color:#fff;font-size:14px;">Proposition d’échange</b><span style="font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:6px;color:${col};border:1px solid ${col}66;background:${col}1a;white-space:nowrap;">${escapeHtml(t.status || '')}</span></div>
+                <div style="display:grid;grid-template-columns:1fr 24px 1fr;gap:6px;align-items:center;margin:12px 0 8px;"><div style="${box}"><span style="${lbl}">Je donne</span>${escapeHtml(t.give || '')}</div><div style="text-align:center;color:#18F2B2;">⇄</div><div style="${box}"><span style="${lbl}">Je demande</span>${escapeHtml(t.get || '')}</div></div>
+                ${initial}
+                <div style="font-size:11px;color:#7FA8A2;margin-top:4px;">${who} · ${escapeHtml(m.time || '')}${state}</div>${acts}
+            </div></div>`;
+        }
+        function dmTradeToggle(force) {
+            const f = document.getElementById('dm-trade-form'); if (!f) return;
+            const open = typeof force === 'boolean' ? force : f.style.display === 'none';
+            if (open) {
+                const me = appState.currentUser;
+                const mine = (appState.cards || []).filter(c => me && c.shopId === me.shopId && c.stock > 0);
+                f.elements.give.innerHTML = mine.length ? mine.map(c => `<option>${escapeHtml(c.name)} (${escapeHtml(c.rarity)})</option>`).join('') : '<option value="">Aucune carte en stock</option>';
+                f.style.display = 'flex'; f.elements.get.focus();
+            } else { f.style.display = 'none'; dmUi.counterIdx = null; }
+        }
+        function dmTradeCreate(e) {
+            e.preventDefault();
+            const f = e.target, me = appState.currentUser, thread = dmActiveThread();
+            if (!me || !thread) return;
+            const sel = f.elements.give;
+            const give = sel.value ? sel.options[sel.selectedIndex].text : '';
+            const get = f.elements.get.value.trim();
+            if (!give || !get) return showToast('Choisis une carte à donner et tape la carte demandée.', 'info');
+            thread.messages = thread.messages || [];
+            thread.messages.push({ sender: me.discordName, kind: 'trade', text: 'Proposition d’échange', time: dmNowTime(), ts: Date.now(), trade: { give, get, status: 'en attente', by: me.discordName, lastBy: me.discordName, t: dmNowTime() } });
+            f.reset(); dmTradeToggle(false);
+            dmTouch(thread);
+        }
+        function dmTradeSet(i, status) {
+            const thread = dmActiveThread(), m = thread?.messages?.[i]; if (!m || !m.trade || !appState.currentUser) return;
+            const me = appState.currentUser.discordName;
+            m.trade.status = status; m.trade.lastBy = me;
+            const label = { 'accepté': 'Proposition acceptée', 'refusé': 'Proposition refusée', 'annulé': 'Proposition annulée' }[status] || ('Statut : ' + status);
+            thread.messages.push({ kind: 'sys', text: label, ts: Date.now(), time: dmNowTime() });
+            dmUi.counterIdx = null;
+            dmTouch(thread);
+        }
+        function dmTradeCounterOpen(i) {
+            dmUi.counterIdx = i; renderDmMessages({ keepScroll: true });
+            setTimeout(() => document.querySelector('#dm-messages-list form input[name=get]')?.focus(), 30);
+        }
+        function dmTradeCounterSubmit(e, i) {
+            e.preventDefault();
+            const thread = dmActiveThread(), m = thread?.messages?.[i]; if (!m || !m.trade || !appState.currentUser) return;
+            const get = e.target.elements.get.value.trim(); if (!get) return;
+            const me = appState.currentUser.discordName;
+            m.trade.prevGet = m.trade.prevGet || m.trade.get; m.trade.get = get; m.trade.status = 'contre-proposition'; m.trade.lastBy = me; m.trade.t = dmNowTime();
+            thread.messages.push({ kind: 'sys', text: 'Contre-proposition : ' + get, ts: Date.now(), time: dmNowTime() });
+            dmUi.counterIdx = null;
+            dmTouch(thread);
+        }
         function dmBubbleHtml(m, i, msgs, me) {
+            if (m.kind === 'sys') return `<div style="display:flex;justify-content:center;margin:8px 0;"><span style="font:700 9px sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#18F2B2;border:1px dashed rgba(24,242,178,.35);padding:5px 12px;border-radius:6px;">${escapeHtml(m.text)}</span></div>`;
+            if (m.kind === 'trade') return dmTradeHtml(m, i, me);
             const mine = m.sender === me;
             const next = msgs[i + 1];
             const lastOfGroup = !next || next.sender !== m.sender || (m.ts && next.ts && dmDayKey(m.ts) !== dmDayKey(next.ts));
@@ -1749,10 +1841,10 @@
             const acts = dmUi.actionIdx === i
                 ? `<div class="flex items-center gap-0.5 mt-1 p-1 rounded-full bg-dbz-dark border border-white/10 shadow-xl w-fit ${mine ? 'ml-auto' : ''}">${DM_REACTIONS.map(e => `<button type="button" onclick="dmReact(${i},'${e}')" class="w-8 h-8 rounded-full hover:bg-white/10 text-base">${e}</button>`).join('')}<button type="button" onclick="dmStartReply(${i})" class="h-8 px-2.5 rounded-full text-xs font-bold text-dbz-cyan hover:bg-white/10"><i class="fa-solid fa-reply mr-1"></i>Répondre</button></div>`
                 : '';
-            const bubbleStyle = mine ? 'background:linear-gradient(135deg,#5865F2,#00C8FF);' : '';
+            const bubbleStyle = mine ? 'background:linear-gradient(135deg,#FFD43B,#FF7A00);color:#1a0d00;font-weight:600;' : 'background:#0F2A31;border:1px solid #1B5E5A;color:#ECFDF5;';
             return `<div class="flex ${mine ? 'justify-end' : 'justify-start'} ${lastOfGroup ? 'mb-2.5' : 'mb-0.5'}">
                 <div class="max-w-[80%] min-w-0 flex flex-col ${mine ? 'items-end' : 'items-start'}">
-                    <div onclick="dmToggleActions(${i})" class="px-3.5 py-2 ${radius} text-[15px] leading-snug break-words whitespace-pre-wrap shadow-md ${mine ? 'text-white' : 'bg-dbz-dark text-gray-100 border border-white/10'}" style="${bubbleStyle}cursor:pointer;">${quote}${escapeHtml(m.text)}</div>
+                    <div onclick="dmToggleActions(${i})" class="px-3.5 py-2 ${radius} text-[15px] leading-snug break-words whitespace-pre-wrap shadow-md" style="${bubbleStyle}cursor:pointer;">${quote}${escapeHtml(m.text)}</div>
                     ${reacts}
                     ${acts}
                     ${lastOfGroup ? `<div class="text-[10px] text-gray-400 mt-1 px-1">${escapeHtml(m.time || '')}</div>` : ''}
