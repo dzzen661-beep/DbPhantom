@@ -1757,7 +1757,7 @@
             if (b) { b.textContent = total > 99 ? '99+' : String(total); b.classList.toggle('hidden', total === 0); b.classList.toggle('flex', total > 0); }
         }
         const DM_REACTIONS = ['👍', '❤️', '😂', '🔥', '😮', '😢'];
-        const dmUi = { threadId: null, actionIdx: null, replyIdx: null };
+        const dmUi = { threadId: null, actionIdx: null, replyIdx: null, editIdx: null };
         function dmActiveThread() { return (appState.trades || []).find(t => t.id === appState.activeDmId) || null; }
         function dmOtherName(t, me) { return t.proposerShopId === me.shopId ? t.targetName : t.proposerName; }
         function dmHue(name) { let h = 0; for (const c of String(name || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 360; }
@@ -2141,22 +2141,59 @@
             const h = dmHue(name), ch = escapeHtml(String(name || '?').trim().charAt(0).toUpperCase() || '?');
             return `<div style="width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:13px;background:linear-gradient(135deg,hsl(${h} 75% 55%),hsl(${(h + 50) % 360} 80% 42%))">${ch}</div>`;
         }
+        const SALON_BTN = 'height:30px;padding:0 10px;border-radius:999px;font:700 11px sans-serif;cursor:pointer;border:1px solid #1B5E5A;background:#0F2A31;color:#ECFDF5;';
+        const salonUi = { editId: null, actionId: null };
+        function applySalonRow(row) {
+            if (!row || !row.id) return;
+            const i = salonMessages.findIndex(x => x.id === row.id);
+            if (i >= 0) salonMessages[i] = row; else salonMessages.push(row);
+        }
         function renderSalon() {
             const list = document.getElementById('dm-messages-list'); if (!list) return;
             const me = appState.currentUser?.discordName;
+            const sub = document.getElementById('dm-subtitle');
+            if (sub && appState.activeDmId === SALON_ID) sub.innerHTML = salonUi.editId ? 'Modification d’un message · <button type="button" onclick="salonCancelEdit()" style="color:#18F2B2;font-weight:700;text-decoration:underline;background:none;border:0;padding:0;cursor:pointer;">annuler</button>' : 'Chat public · tous les membres';
             if (!salonMessages.length) { list.innerHTML = '<div class="text-sm text-gray-400 p-6 text-center">Le salon est vide. Lance la discussion !</div>'; return; }
             list.innerHTML = salonMessages.map((m, i) => {
                 const mine = m.author_name === me;
+                const gone = !!m.deleted_at;
+                const own = mine && !gone;
                 const prev = salonMessages[i - 1];
                 const head = !prev || prev.author_name !== m.author_name;
                 const avatar = mine ? '' : (head ? salonAvatarHtml(m.author_name, m.author_avatar) : '<div style="width:32px;flex-shrink:0"></div>');
                 const name = !mine && head ? `<span style="font-size:11px;font-weight:700;color:#18F2B2;margin:0 2px 2px">${escapeHtml(m.author_name)}</span>` : '';
-                const bubble = mine
-                    ? 'background:linear-gradient(135deg,#FFD43B,#FF7A00);color:#1a0d00;font-weight:600;border-bottom-right-radius:4px;'
+                const bubble = gone ? 'background:transparent;border:1px dashed #1B5E5A;color:#7FA8A2;font-style:italic;'
+                    : mine ? 'background:linear-gradient(135deg,#FFD43B,#FF7A00);color:#1a0d00;font-weight:600;border-bottom-right-radius:4px;'
                     : 'background:#0F2A31;border:1px solid #1B5E5A;border-bottom-left-radius:4px;';
-                return `<div style="display:flex;gap:8px;align-items:flex-end;max-width:88%;${mine ? 'margin-left:auto;flex-direction:row-reverse;' : ''}">${avatar}<div style="min-width:0;display:flex;flex-direction:column;${mine ? 'align-items:flex-end;' : ''}">${name}<div style="padding:8px 12px;border-radius:14px;font-size:14px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;${bubble}">${escapeHtml(m.text)}</div><span style="font-size:10px;color:#7FA8A2;margin:2px 2px 0">${salonTime(m.created_at)}</span></div></div>`;
+                const edited = m.edited_at && !gone ? ' <span style="font-size:10px;opacity:.7;font-weight:500;">(modifié)</span>' : '';
+                const acts = own && salonUi.actionId === m.id ? `<div style="display:flex;gap:6px;margin-top:4px;${mine ? 'justify-content:flex-end;' : ''}"><button type="button" onclick="salonEditStart('${m.id}')" style="${SALON_BTN}">Modifier</button><button type="button" onclick="salonDelete('${m.id}')" style="${SALON_BTN}color:#FF5C5C;">Supprimer</button></div>` : '';
+                return `<div style="display:flex;gap:8px;align-items:flex-end;max-width:88%;${mine ? 'margin-left:auto;flex-direction:row-reverse;' : ''}">${avatar}<div style="min-width:0;display:flex;flex-direction:column;${mine ? 'align-items:flex-end;' : ''}">${name}<div ${own ? `onclick="salonToggleActions('${m.id}')"` : ''} style="padding:8px 12px;border-radius:14px;font-size:14px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;${own ? 'cursor:pointer;' : ''}${bubble}">${gone ? 'Message supprimé' : escapeHtml(m.text)}${edited}</div>${acts}</div></div>`;
             }).join('');
             list.scrollTop = list.scrollHeight;
+        }
+        function salonToggleActions(id) { salonUi.actionId = salonUi.actionId === id ? null : id; renderSalon(); }
+        function salonEditStart(id) {
+            const m = salonMessages.find(x => x.id === id); if (!m) return;
+            salonUi.editId = id; salonUi.actionId = null;
+            const input = document.getElementById('dm-message-input'); input.value = m.text; renderSalon(); input.focus();
+        }
+        function salonCancelEdit() {
+            salonUi.editId = null;
+            const input = document.getElementById('dm-message-input'); if (input) input.value = '';
+            renderSalon();
+        }
+        async function salonUpdateText(id, text) {
+            if (!supabaseClient) return showToast('Salon indisponible : pas de connexion au serveur.', 'error');
+            const { data, error } = await supabaseClient.from('salon_messages').update({ text }).eq('id', id).select().single();
+            if (error) return showToast('Modification non enregistrée : ' + error.message, 'error');
+            applySalonRow(data); renderSalon();
+        }
+        async function salonDelete(id) {
+            if (!confirm('Supprimer ce message ?')) return;
+            if (!supabaseClient) return showToast('Salon indisponible : pas de connexion au serveur.', 'error');
+            const { data, error } = await supabaseClient.from('salon_messages').update({ deleted_at: new Date().toISOString() }).eq('id', id).select().single();
+            if (error) return showToast('Suppression non enregistrée : ' + error.message, 'error');
+            salonUi.actionId = null; applySalonRow(data); renderSalon();
         }
         async function loadSalon() {
             if (supabaseClient) {
@@ -2174,6 +2211,10 @@
                     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'salon_messages' }, payload => {
                         const row = payload.new; if (!row || salonMessages.some(m => m.id === row.id)) return;
                         salonMessages.push(row);
+                        if (appState.activeDmId === SALON_ID) renderSalon();
+                    })
+                    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'salon_messages' }, payload => {
+                        applySalonRow(payload.new);
                         if (appState.activeDmId === SALON_ID) renderSalon();
                     })
                     .subscribe();
@@ -2200,6 +2241,7 @@
             e.preventDefault();
             const input = document.getElementById('dm-message-input'); const text = (input?.value || '').trim();
             if (!text) return;
+            if (salonUi.editId) { const id = salonUi.editId; salonUi.editId = null; input.value = ''; return salonUpdateText(id, text.slice(0, 300)); }
             input.value = '';
             sendSalonMessage(text.slice(0, 300));
         }
@@ -2293,6 +2335,51 @@
             dmUi.counterIdx = null;
             dmTouch(thread);
         }
+        function dmOwnBtns(m, i, mine) {
+            if (!mine || m.deleted) return '';
+            const b = 'height:32px;padding:0 10px;border-radius:999px;font:700 11px sans-serif;cursor:pointer;border:1px solid #1B5E5A;background:#0F2A31;';
+            return `<button type="button" onclick="dmEditStart(${i})" style="${b}color:#ECFDF5;">Modifier</button><button type="button" onclick="dmDelete(${i})" style="${b}color:#FF5C5C;">Supprimer</button>`;
+        }
+        function dmAuditLog(entry) {
+            // Trace admin (table message_audit). Renvoie une erreur texte ou null.
+            if (!supabaseClient) return Promise.resolve('pas de connexion au serveur');
+            return supabaseClient.from('message_audit').insert({
+                source: 'mp', message_ref: entry.ref, action: entry.action,
+                actor_id: String(appState.currentUser?.discordId || ''), author_name: entry.author,
+                old_text: entry.old, new_text: entry.new ?? null
+            }).then(({ error }) => error ? error.message : null, e => e.message);
+        }
+        function dmEditStart(i) {
+            const thread = dmActiveThread(); const m = thread?.messages?.[i];
+            if (!m || m.kind || m.deleted) return;
+            dmUi.editIdx = i; dmUi.actionIdx = null; dmUi.replyIdx = null;
+            const input = document.getElementById('dm-message-input'); input.value = m.text;
+            renderDmMessages({ keepScroll: true }); input.focus();
+        }
+        function dmCancelEdit() {
+            dmUi.editIdx = null;
+            const input = document.getElementById('dm-message-input'); if (input) input.value = '';
+            renderDmMessages({ keepScroll: true });
+        }
+        async function dmSaveEdit(text) {
+            const thread = dmActiveThread(); const i = dmUi.editIdx; const m = thread?.messages?.[i];
+            const input = document.getElementById('dm-message-input'); input.value = ''; dmUi.editIdx = null;
+            if (!m || m.deleted || text === m.text) return renderDmMessages({ keepScroll: true });
+            const err = await dmAuditLog({ ref: thread.id + ':' + (m.ts || i), action: 'modif', author: m.sender, old: m.text, new: text });
+            if (err) return showToast('Modification annulée, trace non enregistrée : ' + err, 'error');
+            m.text = text; m.edited = true; m.editedAt = Date.now();
+            dmTouch(thread);
+        }
+        async function dmDelete(i) {
+            const thread = dmActiveThread(); const m = thread?.messages?.[i];
+            if (!m || m.deleted) return;
+            if (!confirm('Supprimer ce message ?')) return;
+            const err = await dmAuditLog({ ref: thread.id + ':' + (m.ts || i), action: 'suppression', author: m.sender, old: m.text, new: null });
+            if (err) return showToast('Suppression annulée, trace non enregistrée : ' + err, 'error');
+            m.deleted = true; m.deletedAt = Date.now(); m.text = '(message supprimé)';
+            dmUi.actionIdx = null; if (dmUi.editIdx === i) dmUi.editIdx = null;
+            dmTouch(thread);
+        }
         function dmBubbleHtml(m, i, msgs, me) {
             if (m.kind === 'sys') return `<div style="display:flex;justify-content:center;margin:8px 0;"><span style="font:700 9px sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#18F2B2;border:1px dashed rgba(24,242,178,.35);padding:5px 12px;border-radius:6px;">${escapeHtml(m.text)}</span></div>`;
             if (m.kind === 'trade') return dmTradeHtml(m, i, me);
@@ -2307,13 +2394,13 @@
             const reacts = reactEntries.length
                 ? `<div class="flex flex-wrap gap-1 mt-1 ${mine ? 'justify-end' : ''}">${reactEntries.map(([e, users]) => `<button type="button" onclick="dmReact(${i},'${e}')" class="px-2 py-0.5 rounded-full text-xs border ${users.includes(me) ? 'border-dbz-cyan bg-dbz-cyan/15' : 'border-white/10 bg-dbz-dark'} text-white">${e} ${users.length}</button>`).join('')}</div>`
                 : '';
-            const acts = dmUi.actionIdx === i
-                ? `<div class="flex items-center gap-0.5 mt-1 p-1 rounded-full bg-dbz-dark border border-white/10 shadow-xl w-fit ${mine ? 'ml-auto' : ''}">${DM_REACTIONS.map(e => `<button type="button" onclick="dmReact(${i},'${e}')" class="w-8 h-8 rounded-full hover:bg-white/10 text-base">${e}</button>`).join('')}<button type="button" onclick="dmStartReply(${i})" class="h-8 px-2.5 rounded-full text-xs font-bold text-dbz-cyan hover:bg-white/10"><i class="fa-solid fa-reply mr-1"></i>Répondre</button></div>`
+            const acts = dmUi.actionIdx === i && !m.deleted
+                ? `<div class="flex items-center gap-0.5 mt-1 p-1 rounded-full bg-dbz-dark border border-white/10 shadow-xl w-fit ${mine ? 'ml-auto' : ''}">${DM_REACTIONS.map(e => `<button type="button" onclick="dmReact(${i},'${e}')" class="w-8 h-8 rounded-full hover:bg-white/10 text-base">${e}</button>`).join('')}<button type="button" onclick="dmStartReply(${i})" class="h-8 px-2.5 rounded-full text-xs font-bold text-dbz-cyan hover:bg-white/10"><i class="fa-solid fa-reply mr-1"></i>Répondre</button>${dmOwnBtns(m, i, mine)}</div>`
                 : '';
-            const bubbleStyle = mine ? 'background:linear-gradient(135deg,#FFD43B,#FF7A00);color:#1a0d00;font-weight:600;' : 'background:#0F2A31;border:1px solid #1B5E5A;color:#ECFDF5;';
+            const bubbleStyle = m.deleted ? 'background:transparent;border:1px dashed #1B5E5A;color:#7FA8A2;font-style:italic;' : mine ? 'background:linear-gradient(135deg,#FFD43B,#FF7A00);color:#1a0d00;font-weight:600;' : 'background:#0F2A31;border:1px solid #1B5E5A;color:#ECFDF5;';
             return `<div class="flex ${mine ? 'justify-end' : 'justify-start'} ${lastOfGroup ? 'mb-2.5' : 'mb-0.5'}">
                 <div class="max-w-[80%] min-w-0 flex flex-col ${mine ? 'items-end' : 'items-start'}">
-                    <div onclick="dmToggleActions(${i})" class="px-3.5 py-2 ${radius} text-[15px] leading-snug break-words whitespace-pre-wrap shadow-md" style="${bubbleStyle}cursor:pointer;">${quote}${escapeHtml(m.text)}</div>
+                    <div onclick="dmToggleActions(${i})" class="px-3.5 py-2 ${radius} text-[15px] leading-snug break-words whitespace-pre-wrap shadow-md" style="${bubbleStyle}cursor:pointer;">${quote}${m.deleted ? 'Message supprimé' : escapeHtml(m.text)}${m.edited && !m.deleted ? ' <span style="font-size:10px;opacity:.7;">(modifié)</span>' : ''}</div>
                     ${reacts}
                     ${acts}
                     ${lastOfGroup ? `<div class="text-[10px] text-gray-400 mt-1 px-1">${escapeHtml(m.time || '')}</div>` : ''}
@@ -2334,12 +2421,13 @@
                 dmUi.replyIdx = null;
                 return;
             }
-            if (dmUi.threadId !== thread.id) { dmUi.threadId = thread.id; dmUi.actionIdx = null; dmUi.replyIdx = null; }
+            if (dmUi.threadId !== thread.id) { dmUi.threadId = thread.id; dmUi.actionIdx = null; dmUi.replyIdx = null; dmUi.editIdx = null; }
             const me = appState.currentUser;
             const otherName = dmOtherName(thread, me);
             const msgs = thread.messages || [];
             if (title) title.textContent = otherName || 'Membre';
             if (sub) sub.textContent = '@' + (otherName || 'membre') + ' · ' + msgs.length + ' message' + (msgs.length > 1 ? 's' : '');
+            if (sub && dmUi.editIdx != null) sub.innerHTML = 'Modification d’un message · <button type="button" onclick="dmCancelEdit()" style="color:#18F2B2;font-weight:700;text-decoration:underline;background:none;border:0;padding:0;cursor:pointer;">annuler</button>';
             const prevTop = box.scrollTop;
             let html = '', lastDay = null;
             msgs.forEach((m, i) => {
@@ -2389,6 +2477,7 @@
             if (!appState.activeDmId) return showToast("Ouvre d'abord une discussion.", "info");
             const thread = dmActiveThread();
             if (!thread) return;
+            if (dmUi.editIdx != null) return dmSaveEdit(text);
             thread.messages = thread.messages || [];
             const msg = { sender: appState.currentUser.discordName, text, time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), ts: Date.now() };
             const r = dmUi.replyIdx != null ? thread.messages[dmUi.replyIdx] : null;
