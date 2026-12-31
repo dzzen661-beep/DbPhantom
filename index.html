@@ -296,12 +296,14 @@
   #dm-messages-list { background:transparent !important; }
   #dm-chat-pane form:not(#dm-trade-form) { background:#0C1E24 !important; border-top:1px solid #1B5E5A !important; }
   #dm-shell .mp-nav { display:flex; flex-shrink:0; background:rgba(6,17,20,.94); border-top:1px solid #1B5E5A; padding:6px 4px max(6px, env(safe-area-inset-bottom)); }
-  #dm-shell .mp-nav button { flex:1; min-width:0; background:none; border:0; padding:4px 0 2px; color:#7FA8A2; cursor:pointer; font:700 9px "Russo One",Inter,sans-serif; letter-spacing:.05em; text-transform:uppercase; display:flex; flex-direction:column; align-items:center; gap:3px; }
+  #dm-shell .mp-nav button { flex:0 0 20%; width:20%; min-width:0; background:none; border:0; padding:4px 0 2px; color:#7FA8A2; cursor:pointer; font:700 9px "Russo One",Inter,sans-serif; letter-spacing:.05em; text-transform:uppercase; display:flex; flex-direction:column; align-items:center; gap:3px; }
   #dm-shell .mp-nav .ic { width:50px; height:30px; border-radius:8px; border:1px solid transparent; display:flex; align-items:center; justify-content:center; transition:all .2s; }
   #dm-shell .mp-nav svg { width:20px; height:20px; }
   #dm-shell .mp-nav button.on { color:#18F2B2; }
-  /* Onglet actif : pas de cadre ni de carré, seulement l'icône et le texte en couleur */
-  #dm-shell .mp-nav button.on .ic { border-color:transparent; background:none; box-shadow:none; }
+  /* Onglet actif : on retrouve le cadre arrondi de l'icône (version d'origine) */
+  #dm-shell .mp-nav button.on .ic { border-color:#18F2B2; background:rgba(24,242,178,.12); box-shadow:0 0 14px rgba(24,242,178,.35); }
+  /* Pas de carré de focus autour de l'onglet après un tap */
+  #dm-shell .mp-nav button, #dm-shell .mp-nav button:focus, #dm-shell .mp-nav button:focus-visible { outline:none; box-shadow:none; }
   /* Le bouton bleu messages ne chevauche pas la barre quand la fenêtre messages est ouverte */
   body:has(#dm-modal:not(.hidden)) #dm-fab { display:none !important; }
   #dm-fil-view, #dm-publish-view { display:none; flex:1 1 auto; min-height:0; overflow-y:auto; padding:12px; }
@@ -528,7 +530,7 @@
         <section id="view-shop" class="hidden space-y-6">
             <div class="flex items-center justify-between gap-3 flex-wrap">
                 <button type="button" onclick="navigateTo('home')" class="px-3.5 py-2 rounded-xl bg-dbz-card border border-dbz-border text-xs font-semibold text-gray-200 hover:border-dbz-cyan flex items-center gap-2">
-                    <i class="fa-solid fa-arrow-left"></i><span>Toutes les boutiques</span>
+                    <i class="fa-solid fa-arrow-left"></i><span>Back</span>
                 </button>
                 <div id="owner-toolbar" class="hidden flex items-center gap-2">
                     <button type="button" onclick="openRenameShopModal()" class="px-3.5 py-2.5 rounded-xl bg-dbz-card border border-dbz-gold/60 text-dbz-gold text-xs font-bold flex items-center gap-1.5">
@@ -970,7 +972,7 @@
                 <div class="flex items-center justify-between gap-2 text-[11px] font-bold"><span class="text-gray-300">Progression</span><span id="checklist-global-progress-text" class="text-dbz-cyan font-phantom">0 / 0 (0%)</span></div>
                 <div class="w-full h-2 mt-1.5 bg-black/60 rounded-full overflow-hidden border border-white/10"><div id="checklist-global-progress-bar" class="h-full bg-gradient-to-r from-dbz-cyan via-emerald-400 to-dbz-gold transition-all" style="width: 0%"></div></div>
             </div>
-            <button id="checklist-back-btn" type="button" onclick="checklistBack()" class="px-3.5 py-2 rounded-xl bg-dbz-card border border-dbz-border text-xs font-semibold text-gray-200 hover:border-dbz-cyan flex items-center gap-2 self-start" style="width:auto"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button>
+            <button id="checklist-back-btn" type="button" onclick="checklistBack()" class="px-3.5 py-2 rounded-xl bg-dbz-card border border-dbz-border text-xs font-semibold text-gray-200 hover:border-dbz-cyan inline-flex items-center gap-2" style="align-self:flex-start;width:auto"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button>
             <div id="checklist-tabs-bar" class="flex flex-col gap-2 shrink-0"></div>
             <div class="flex items-center gap-2 shrink-0">
                 <div class="relative flex-1 min-w-0">
