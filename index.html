@@ -300,7 +300,10 @@
   #dm-shell .mp-nav .ic { width:50px; height:30px; border-radius:8px; border:1px solid transparent; display:flex; align-items:center; justify-content:center; transition:all .2s; }
   #dm-shell .mp-nav svg { width:20px; height:20px; }
   #dm-shell .mp-nav button.on { color:#18F2B2; }
-  #dm-shell .mp-nav button.on .ic { border-color:#18F2B2; background:rgba(24,242,178,.12); box-shadow:0 0 14px rgba(24,242,178,.35); }
+  /* Onglet actif : pas de cadre ni de carré, seulement l'icône et le texte en couleur */
+  #dm-shell .mp-nav button.on .ic { border-color:transparent; background:none; box-shadow:none; }
+  /* Le bouton bleu messages ne chevauche pas la barre quand la fenêtre messages est ouverte */
+  body:has(#dm-modal:not(.hidden)) #dm-fab { display:none !important; }
   #dm-fil-view, #dm-publish-view { display:none; flex:1 1 auto; min-height:0; overflow-y:auto; padding:12px; }
   #dm-shell.mode-fil #dm-fil-view, #dm-shell.mode-publier #dm-publish-view { display:block; }
   #dm-shell.mode-fil #dm-list-pane, #dm-shell.mode-fil #dm-chat-pane, #dm-shell.mode-publier #dm-list-pane, #dm-shell.mode-publier #dm-chat-pane { display:none !important; }
