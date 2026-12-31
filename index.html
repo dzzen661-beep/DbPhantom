@@ -2417,6 +2417,7 @@
         }
         function renderSalon() {
             const list = document.getElementById('dm-messages-list'); if (!list) return;
+            list.dataset.mode = 'salon';
             const me = appState.currentUser?.discordName;
             const sub = document.getElementById('dm-subtitle');
             if (sub && appState.activeDmId === SALON_ID) sub.innerHTML = salonUi.editId ? 'Modification d’un message · <button type="button" onclick="salonCancelEdit()" style="color:#18F2B2;font-weight:700;text-decoration:underline;background:none;border:0;padding:0;cursor:pointer;">annuler</button>' : 'Chat public · tous les membres';
@@ -2679,6 +2680,14 @@
             const title = document.getElementById('dm-title'), sub = document.getElementById('dm-subtitle'), box = document.getElementById('dm-messages-list');
             const replyBar = document.getElementById('dm-reply-bar');
             if (!box || !appState.currentUser) return;
+            // Le salon n'est pas une conversation privée : les rafraîchissements automatiques ne doivent pas le remplacer
+            if (appState.activeDmId === SALON_ID) {
+                if (title) title.textContent = 'Salon général';
+                if (replyBar) { replyBar.classList.add('hidden'); replyBar.classList.remove('flex'); }
+                if (box.dataset.mode !== 'salon') renderSalon();
+                return;
+            }
+            box.dataset.mode = 'dm';
             const thread = dmActiveThread();
             if (!thread) {
                 if (title) title.textContent = 'Messages privés';
