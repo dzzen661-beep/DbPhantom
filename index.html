@@ -316,6 +316,29 @@
   .fp-file { color:#7FA8A2; font-size:14px; }
   .fp-err { color:#FF5C5C; font-size:13px; margin:8px 0 0; min-height:0; }
   .fp-empty { color:#7FA8A2; text-align:center; padding:32px 16px; font-size:14px; }
+  .fp-img { max-height:240px; object-fit:contain; background:#020708; cursor:zoom-in; }
+  .fp-meta { display:flex; flex-wrap:wrap; gap:6px; padding:10px 16px 0; }
+  .fp-meta span { font-size:12px; color:#ECFDF5; background:rgba(0,0,0,.35); border:1px solid #1B5E5A; border-radius:8px; padding:4px 8px; }
+  .fp-src { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:6px; }
+  .fp-src button { min-height:44px; border-radius:10px; border:1px solid #1B5E5A; background:#0F2A31; color:#ECFDF5; font:700 12px sans-serif; cursor:pointer; padding:0 4px; }
+  #pub-cl-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:8px; max-height:260px; overflow-y:auto; margin-top:8px; }
+  #pub-cl-grid button { padding:0; border:1px solid #1B5E5A; border-radius:10px; background:#061114; overflow:hidden; cursor:pointer; }
+  #pub-cl-grid img { width:100%; aspect-ratio:3/4; object-fit:cover; display:block; }
+  #pub-cl-grid span { display:block; font-size:10px; color:#7FA8A2; padding:3px; text-align:center; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  #dm-emoji-panel button { font-size:22px; min-height:40px; background:none; border:0; cursor:pointer; }
+  #dm-emoji-panel button:active { background:rgba(24,242,178,.12); border-radius:8px; }
+  #dm-trades-view { display:none; flex:1 1 auto; min-height:0; overflow-y:auto; padding:12px; }
+  #dm-shell.mode-echanges #dm-trades-view { display:block; }
+  #dm-shell.mode-echanges #dm-list-pane, #dm-shell.mode-echanges #dm-chat-pane, #dm-shell.mode-echanges #dm-fil-view, #dm-shell.mode-echanges #dm-publish-view { display:none !important; }
+  #dm-shell.mode-echanges #dm-body { grid-template-columns:1fr !important; }
+  .fp-trade-row { display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:12px; margin-bottom:10px; border-radius:14px; background:rgba(12,30,36,.7); border:1px solid rgba(27,94,90,.6); color:#ECFDF5; cursor:pointer; }
+  .fp-trade-row b { display:block; font-size:14px; overflow-wrap:anywhere; }
+  .fp-trade-row small { color:#7FA8A2; font-size:12px; }
+  #fp-zoom { position:fixed; inset:0; z-index:80; background:rgba(0,0,0,.94); display:none; flex-direction:column; }
+  #fp-zoom .fz-bar { display:flex; gap:8px; justify-content:flex-end; padding:12px; }
+  #fp-zoom .fz-bar button { min-width:44px; min-height:44px; border-radius:10px; border:1px solid #1B5E5A; background:#0F2A31; color:#18F2B2; font:700 18px sans-serif; cursor:pointer; }
+  #fp-zoom .fz-stage { flex:1; overflow:auto; display:flex; align-items:center; justify-content:center; }
+  #fz-img { max-width:100%; max-height:100%; object-fit:contain; transition:transform .15s; transform-origin:center; touch-action:pan-x pan-y pinch-zoom; }
 </style>
 </head>
 <body class="min-h-screen flex flex-col pb-6 font-sans antialiased selection:bg-dbz-orange selection:text-white">
@@ -392,10 +415,6 @@
                         <button type="button" onclick="openChecklistModal()" title="Checklist officielle 2025 (342 cartes)" class="relative px-6 py-3 rounded-xl bg-gradient-to-b from-dbz-card to-dbz-dark border-2 border-dbz-cyan/70 text-dbz-cyan hover:border-dbz-gold hover:text-dbz-gold font-display tracking-wider uppercase text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-95 shadow-md">
                             <i class="fa-solid fa-list-check text-dbz-gold"></i><span>CHECKLIST</span>
                             <span id="header-checklist-news-badge" class="hidden dbz-news-badge">NEWS</span>
-                        </button>
-                        <button type="button" onclick="openDirectMessageModal()" title="Messages Privés (MP en temps réel)" class="relative px-6 py-3 rounded-xl bg-gradient-to-b from-dbz-discord/30 to-dbz-dark border-2 border-dbz-discord/80 text-white hover:border-dbz-gold font-display tracking-wider uppercase text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-95 shadow-md">
-                            <i class="fa-solid fa-envelope text-dbz-cyan"></i><span>MP</span>
-                            <span id="dm-header-badge" class="hidden absolute -top-2 -right-2 min-w-[20px] h-[20px] px-1 rounded-full bg-dbz-cyan text-black text-[10px] font-black flex items-center justify-center border border-white">0</span>
                         </button>
                     </div>
                 </div>
@@ -802,9 +821,11 @@
                             <button type="button" onclick="dmTradeToggle(false)" style="min-height:42px;padding:0 14px;border-radius:10px;border:1px solid #1B5E5A;background:#0F2A31;color:#ECFDF5;font:700 13px sans-serif;cursor:pointer;">Annuler</button>
                         </div>
                     </form>
+                    <div id="dm-emoji-panel" style="display:none;grid-template-columns:repeat(8,1fr);gap:2px;padding:8px 10px;border-top:1px solid #1B5E5A;background:#0C1E24;max-height:150px;overflow-y:auto;"></div>
                     <form onsubmit="dmSubmit(event)" class="px-2.5 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] border-t border-white/10 flex items-center gap-2 shrink-0 bg-dbz-card">
+                        <button id="dm-emoji-btn" type="button" onclick="toggleEmojiPanel()" aria-label="Emoji" style="display:none;width:40px;height:44px;flex-shrink:0;border:0;background:none;font-size:22px;cursor:pointer;">😊</button>
                         <input id="dm-message-input" type="text" autocomplete="off" enterkeyhint="send" placeholder="Écrire un message..." class="flex-1 min-w-0 px-4 py-2.5 rounded-full bg-dbz-dark border border-dbz-border text-sm text-white focus:outline-none focus:border-dbz-discord">
-                        <button type="button" onclick="dmTradeToggle()" aria-label="Proposer un échange" style="height:44px;padding:0 12px;border-radius:999px;flex-shrink:0;font:700 12px sans-serif;cursor:pointer;border:1px solid rgba(255,212,59,.6);background:rgba(255,212,59,.1);color:#FFD43B;">⇄ Échange</button>
+                        <button id="dm-trade-btn" type="button" onclick="dmTradeToggle()" aria-label="Proposer un échange" style="height:44px;padding:0 12px;border-radius:999px;flex-shrink:0;font:700 12px sans-serif;cursor:pointer;border:1px solid rgba(255,212,59,.6);background:rgba(255,212,59,.1);color:#FFD43B;">⇄ Échange</button>
                         <button type="submit" aria-label="Envoyer" class="w-11 h-11 shrink-0 rounded-full bg-dbz-discord text-white flex items-center justify-center active:scale-95 transition-transform"><i class="fa-solid fa-paper-plane"></i></button>
                     </form>
                 </section>
@@ -818,22 +839,39 @@
                     <label class="fp-label" for="pub-title">Titre</label>
                     <input id="pub-title" name="title" maxlength="120" required autocomplete="off" class="fp-input" style="width:100%;">
                     <div id="pub-photo-wrap" style="display:none;">
-                        <label class="fp-label" for="pub-file">Photo</label>
-                        <input id="pub-file" type="file" accept="image/*" onchange="pubPickImage(this)" class="fp-file">
+                        <label class="fp-label">Photo (optionnelle)</label>
+                        <div class="fp-src">
+                            <button type="button" onclick="document.getElementById('pub-cam').click()">📷 Prendre</button>
+                            <button type="button" onclick="document.getElementById('pub-file').click()">🖼 Importer</button>
+                            <button type="button" onclick="pubToggleCl()">🃏 Checklist</button>
+                        </div>
+                        <input id="pub-cam" type="file" accept="image/*" capture="environment" onchange="pubPickImage(this)" style="display:none;">
+                        <input id="pub-file" type="file" accept="image/*" onchange="pubPickImage(this)" style="display:none;">
+                        <div id="pub-cl" style="display:none;">
+                            <input id="pub-cl-search" type="search" placeholder="Chercher une carte (ex. NR001)" oninput="renderPubClGrid()" class="fp-input" style="width:100%;margin-top:8px;">
+                            <div id="pub-cl-grid"></div>
+                        </div>
                         <img id="pub-preview" class="fp-prev" alt="Aperçu" style="display:none;">
                     </div>
                     <label class="fp-label" for="pub-body" id="pub-body-label">Texte</label>
                     <textarea id="pub-body" name="body" maxlength="2000" rows="5" class="fp-input" style="width:100%;min-height:110px;resize:vertical;"></textarea>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                        <div><label class="fp-label" for="pub-qty">Quantité</label><input id="pub-qty" name="qty" type="number" min="1" max="999" value="1" class="fp-input" style="width:100%;"></div>
+                        <div><label class="fp-label" for="pub-state">État</label><select id="pub-state" name="state" class="fp-input" style="width:100%;"><option value="">—</option><option>Neuf</option><option>Comme neuf</option><option>Très bon état</option><option>Bon état</option><option>État moyen</option><option>Abîmé</option></select></div>
+                        <div><label class="fp-label" for="pub-price">Prix (€)</label><input id="pub-price" name="price" type="text" inputmode="decimal" placeholder="0,00" class="fp-input" style="width:100%;"></div>
+                        <div><label class="fp-label" for="pub-value">Valeur estimée (€)</label><input id="pub-value" name="value" type="text" inputmode="decimal" placeholder="0,00" class="fp-input" style="width:100%;"></div>
+                    </div>
                     <p id="pub-err" class="fp-err"></p>
                     <button type="submit" class="fp-btn-primary">Publier</button>
                 </form>
             </section>
+            <section id="dm-trades-view"><div id="dm-trades-list"></div></section>
             <nav class="mp-nav" id="dm-nav">
                 <button type="button" data-dm-tab="fil" onclick="dmTab('fil')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></span>Fil</button>
                 <button type="button" data-dm-tab="salon" onclick="openSalon()"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-4 3v-3H5a2 2 0 0 1-2-2z"/></svg></span>Salon</button>
                 <button type="button" data-dm-tab="prive" onclick="dmGoPrive()"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span>Privé</button>
                 <button type="button" data-dm-tab="publier" onclick="dmTab('publier')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>Publier</button>
-                <button type="button" data-dm-tab="echanges" onclick="setDmNav('echanges');openTradeHubModal()"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></span>Échanges</button>
+                <button type="button" data-dm-tab="echanges" onclick="dmTab('echanges')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></span>Échanges</button>
             </nav>
         </div>
     </div>
@@ -1755,7 +1793,7 @@
         let filPosts = [];
         let feedChannel = null;
         let filPending = false;
-        let pubState = { type: 'article', blob: null };
+        let pubState = { type: 'article', blob: null, imgUrl: null };
         const PUB_TYPES = [
             ['article', 'Article', 'Titre de ton article', 'Écris ton article…'],
             ['photo', 'Photo', 'Titre de la photo', 'Légende (optionnel)'],
@@ -1765,8 +1803,7 @@
         ];
         function dmSetMode(mode) {
             const shell = document.getElementById('dm-shell'); if (!shell) return;
-            shell.classList.toggle('mode-fil', mode === 'fil');
-            shell.classList.toggle('mode-publier', mode === 'publier');
+            ['fil', 'publier', 'echanges'].forEach(m => shell.classList.toggle('mode-' + m, mode === m));
         }
         function dmTab(k) {
             setDmNav(k);
@@ -1774,12 +1811,68 @@
                 dmSetMode('fil'); dmSetView(false); dmTradeToggle(false);
                 setDmTitle('Fil public', 'Articles, photos et échanges');
                 loadFeed(); subscribeFeed();
+            } else if (k === 'echanges') {
+                dmSetMode('echanges'); dmSetView(false); dmTradeToggle(false);
+                setDmTitle('Échanges', 'Propositions dans tes messages privés');
+                renderDmTrades();
             } else if (k === 'publier') {
                 dmSetMode('publier'); dmSetView(false);
                 setDmTitle('Nouvelle publication', 'Partage avec la communauté');
                 renderPubForm();
             }
         }
+        let dmTradeFilter = 'tous';
+        function setDmTradeFilter(v) { dmTradeFilter = v; renderDmTrades(); }
+        function renderDmTrades() {
+            const box = document.getElementById('dm-trades-list'); if (!box || !appState.currentUser) return;
+            const me = appState.currentUser;
+            const rows = [];
+            getMyDmThreads().forEach(t => (t.messages || []).forEach(m => { if (m.kind === 'trade' && m.trade) rows.push({ thread: t, m }); }));
+            rows.sort((a, b) => (b.m.ts || 0) - (a.m.ts || 0));
+            const shown = rows.filter(r => dmTradeFilter === 'tous' || r.m.trade.status === dmTradeFilter);
+            const chips = ['tous', 'en attente', 'accepté', 'refusé', 'contre-proposition', 'annulé'].map(x => `<button type="button" class="${dmTradeFilter === x ? 'on' : ''}" onclick="setDmTradeFilter('${x}')">${x}</button>`).join('');
+            const list = shown.length ? shown.map(r => {
+                const t = r.m.trade, col = DM_STATUS_COL[t.status] || '#7FA8A2';
+                const other = dmOtherName(r.thread, me) || 'Membre';
+                return `<button type="button" class="fp-trade-row" onclick="dmOpenTradeRow('${escapeHtml(r.thread.id)}')"><div style="min-width:0;flex:1;"><b>${escapeHtml(t.give || '')} ⇄ ${escapeHtml(t.get || '')}</b><small>Avec ${escapeHtml(other)} · ${escapeHtml(r.m.time || '')}</small></div><span style="font-size:10px;font-weight:800;text-transform:uppercase;padding:4px 8px;border-radius:6px;color:${col};border:1px solid ${col}66;background:${col}1a;white-space:nowrap;">${escapeHtml(t.status || '')}</span></button>`;
+            }).join('') : '<div class="fp-empty">Aucune proposition dans ce statut.</div>';
+            box.innerHTML = `<div class="fp-seg">${chips}</div>${list}`;
+        }
+        function dmOpenTradeRow(threadId) { setDmNav('prive'); dmSetMode('chat'); dmOpenThread(threadId); }
+        function syncDmComposer() {
+            const salon = appState.activeDmId === SALON_ID;
+            const t = document.getElementById('dm-trade-btn'); if (t) t.style.display = salon ? 'none' : '';
+            const e = document.getElementById('dm-emoji-btn'); if (e) e.style.display = salon ? '' : 'none';
+            if (salon) dmTradeToggle(false); else toggleEmojiPanel(false);
+        }
+        const DM_EMOJIS = ['😀','😂','😍','🥰','😎','🤩','😅','😮','😢','😡','🤔','👀','🔥','✨','⚡','💯','🎉','🥳','👍','👏','🙏','🙌','💪','🤝','❤️','💎','🃏','🎴','🐉','👌','😏','🤗'];
+        function toggleEmojiPanel(force) {
+            const p = document.getElementById('dm-emoji-panel'); if (!p) return;
+            const open = typeof force === 'boolean' ? force : p.style.display === 'none';
+            if (open && !p.dataset.built) { p.innerHTML = DM_EMOJIS.map(e => `<button type="button" onclick="insertEmoji('${e}')">${e}</button>`).join(''); p.dataset.built = '1'; }
+            p.style.display = open ? 'grid' : 'none';
+        }
+        function insertEmoji(e) {
+            const input = document.getElementById('dm-message-input'); if (!input) return;
+            const pos = input.selectionStart ?? input.value.length;
+            input.value = input.value.slice(0, pos) + e + input.value.slice(pos);
+            try { input.setSelectionRange(pos + e.length, pos + e.length); } catch (_) {}
+        }
+        let fpZoomLevel = 1;
+        function openFpZoom(src) {
+            if (!src) return;
+            let o = document.getElementById('fp-zoom');
+            if (!o) {
+                o = document.createElement('div'); o.id = 'fp-zoom';
+                o.innerHTML = '<div class="fz-bar"><button type="button" onclick="fpZoomStep(-0.5)" aria-label="Dézoomer">−</button><button type="button" onclick="fpZoomStep(0.5)" aria-label="Zoomer">+</button><button type="button" onclick="fpZoomStep(0,true)" aria-label="Taille normale">1:1</button><button type="button" onclick="closeFpZoom()" aria-label="Fermer">✕</button></div><div class="fz-stage"><img id="fz-img" alt=""></div>';
+                document.body.appendChild(o);
+            }
+            document.getElementById('fz-img').src = src;
+            fpZoomLevel = 1; applyFpZoom(); o.style.display = 'flex';
+        }
+        function fpZoomStep(d, reset) { fpZoomLevel = reset ? 1 : Math.min(4, Math.max(1, fpZoomLevel + d)); applyFpZoom(); }
+        function applyFpZoom() { const i = document.getElementById('fz-img'); if (i) i.style.transform = 'scale(' + fpZoomLevel + ')'; }
+        function closeFpZoom() { const o = document.getElementById('fp-zoom'); if (o) o.style.display = 'none'; }
         function setDmTitle(t, s) {
             const a = document.getElementById('dm-title'), b = document.getElementById('dm-subtitle');
             if (a) a.textContent = t; if (b) b.textContent = s;
@@ -1825,17 +1918,26 @@
                     .subscribe();
             } catch (_) {}
         }
+        function metaHtml(p) {
+            const eur = v => Number(v).toFixed(2).replace('.', ',') + ' €';
+            const items = [];
+            if (p.qty) items.push('Qté ×' + p.qty);
+            if (p.card_state) items.push('État : ' + p.card_state);
+            if (p.price != null && p.price !== '') items.push('Prix : ' + eur(p.price));
+            if (p.est_value != null && p.est_value !== '') items.push('Valeur : ' + eur(p.est_value));
+            return items.length ? `<div class="fp-meta">${items.map(x => `<span>${escapeHtml(x)}</span>`).join('')}</div>` : '';
+        }
         function postHtml(p, me) {
             const isTrade = p.type === 'echange' || p.type === 'recherche';
             const mine = p.author_name === me;
             const liked = p.likes.includes(me);
             const label = (PUB_TYPES.find(t => t[0] === p.type) || [, p.type])[1];
             const col = p.type === 'vente' ? '#FFD43B' : (p.type === 'echange' ? '#FF7A00' : '#18F2B2');
-            const img = p.image_url ? `<img src="${escapeHtml(p.image_url)}" alt="" loading="lazy" class="fp-img">` : '';
+            const img = p.image_url ? `<img src="${escapeHtml(p.image_url)}" data-src="${escapeHtml(p.image_url)}" onclick="openFpZoom(this.dataset.src)" alt="" loading="lazy" class="fp-img">` : '';
             const cmts = p.comments.map(c => `<div class="fp-cmt"><b>${escapeHtml(c.author_name)}</b>${escapeHtml(c.body)}</div>`).join('');
             return `<article class="fp-card">
                 <div class="fp-hd">${salonAvatarHtml(p.author_name, p.author_avatar)}<div><b>${escapeHtml(p.author_name)}</b><small>${salonTime(p.created_at)} · <span class="fp-pill" style="color:${col};">${escapeHtml(label)}</span></small></div></div>
-                <div class="fp-body"><h3>${escapeHtml(p.title)}</h3>${p.body ? `<p>${escapeHtml(p.body)}</p>` : ''}</div>${img}
+                <div class="fp-body"><h3>${escapeHtml(p.title)}</h3>${p.body ? `<p>${escapeHtml(p.body)}</p>` : ''}</div>${img}${metaHtml(p)}
                 <div class="fp-ft"><button type="button" onclick="toggleLike('${p.id}')" class="${liked ? 'on' : ''}">${liked ? '❤️' : '🤍'} ${p.likes.length}</button><span>💬 ${p.comments.length}</span>${isTrade && !mine ? `<button type="button" onclick="proposeTradeFromPost('${p.id}')">Proposer un échange</button>` : ''}</div>
                 ${cmts}
                 <form class="fp-cform" onsubmit="sendComment(event,'${p.id}')"><input name="c" maxlength="300" placeholder="Commenter…" autocomplete="off"><button type="submit">Envoyer</button></form>
@@ -1898,7 +2000,7 @@
             document.getElementById('pub-title').placeholder = cur[2];
             document.getElementById('pub-body').placeholder = cur[3];
             document.getElementById('pub-body-label').textContent = pubState.type === 'photo' ? 'Légende' : 'Texte';
-            document.getElementById('pub-photo-wrap').style.display = pubState.type === 'photo' ? 'block' : 'none';
+            document.getElementById('pub-photo-wrap').style.display = 'block';
             document.getElementById('pub-err').textContent = '';
         }
         function pubSetType(t) { pubState.type = t; renderPubForm(); }
@@ -1918,10 +2020,42 @@
         async function pubPickImage(input) {
             const file = input.files && input.files[0]; if (!file) return;
             try {
-                pubState.blob = await compressImage(file, 1200);
+                pubState.blob = await compressImage(file, 800); pubState.imgUrl = null;
                 const prev = document.getElementById('pub-preview');
                 prev.src = URL.createObjectURL(pubState.blob); prev.style.display = 'block';
             } catch (err) { showToast('Photo impossible à lire : ' + err.message, 'error'); }
+        }
+        let clCards = null;
+        async function loadChecklistIndex() {
+            if (clCards) return clCards;
+            try {
+                const r = await fetch('checklist-manifest.json', { cache: 'no-cache' });
+                const arr = await r.json();
+                const set = new Set(arr.map(x => (typeof x === 'string' ? x : (x.path || ''))));
+                clCards = [...set].filter(x => /^checklist\/[^/]+\/[^/]+\.(webp|png|jpe?g)$/i.test(x) && !/_mini\.|_2\./i.test(x)).map(x => {
+                    const mini = x.replace(/\.(webp|png|jpe?g)$/i, '_mini.webp');
+                    return { src: x, mini: set.has(mini) ? mini : x, name: x.split('/').pop().replace(/\.[^.]+$/, ''), folder: x.split('/')[1] };
+                });
+            } catch (_) { clCards = []; }
+            return clCards;
+        }
+        async function pubToggleCl() {
+            const box = document.getElementById('pub-cl'); if (!box) return;
+            const open = box.style.display === 'none';
+            box.style.display = open ? 'block' : 'none';
+            if (open) { await loadChecklistIndex(); renderPubClGrid(); document.getElementById('pub-cl-search')?.focus(); }
+        }
+        function renderPubClGrid() {
+            const grid = document.getElementById('pub-cl-grid'); if (!grid) return;
+            const q = (document.getElementById('pub-cl-search')?.value || '').trim().toLowerCase();
+            const list = (clCards || []).filter(c => !q || c.name.toLowerCase().includes(q) || c.folder.toLowerCase().includes(q)).slice(0, 120);
+            grid.innerHTML = list.length ? list.map(c => `<button type="button" data-src="${escapeHtml(c.src)}" data-name="${escapeHtml(c.name)}" onclick="pubPickCard(this.dataset.src,this.dataset.name)"><img src="${escapeHtml(c.mini)}" alt="" loading="lazy"><span>${escapeHtml(c.name)}</span></button>`).join('') : '<div class="fp-empty" style="grid-column:1/-1;padding:12px;">Aucune carte trouvée.</div>';
+        }
+        function pubPickCard(src, name) {
+            pubState.imgUrl = src; pubState.blob = null;
+            const prev = document.getElementById('pub-preview'); prev.src = src; prev.style.display = 'block';
+            const t = document.getElementById('pub-title'); if (t && !t.value) t.value = name;
+            document.getElementById('pub-cl').style.display = 'none';
         }
         async function publishPost(e) {
             e.preventDefault();
@@ -1929,23 +2063,30 @@
             const f = e.target, err = document.getElementById('pub-err');
             const title = (f.elements.title.value || '').trim(), body = (f.elements.body.value || '').trim();
             if (!title) return;
-            if (pubState.type === 'photo' && !pubState.blob) { err.textContent = 'Ajoute une photo avant de publier.'; return; }
+            if (pubState.type === 'photo' && !pubState.blob && !pubState.imgUrl) { err.textContent = 'Ajoute une photo avant de publier.'; return; }
             if (!supabaseClient) { err.textContent = 'Publication indisponible : pas de connexion au serveur.'; return; }
             err.textContent = '';
+            const num = v => { const n = parseFloat(String(v || '').replace(',', '.')); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null; };
             try {
-                let image_url = null;
+                let image_url = pubState.imgUrl || null;
                 if (pubState.blob) {
                     const path = `${me.discordId || 'anon'}/${Date.now()}.jpg`;
                     const up = await supabaseClient.storage.from('post-images').upload(path, pubState.blob, { contentType: 'image/jpeg', upsert: false });
                     if (up.error) { err.textContent = 'Photo non envoyée : ' + up.error.message; return; }
                     image_url = supabaseClient.storage.from('post-images').getPublicUrl(path).data.publicUrl;
                 }
-                const row = { author_id: String(me.discordId || ''), author_name: me.discordName, author_avatar: me.avatarUrl || null, type: pubState.type, title: title.slice(0, 120), body: body.slice(0, 2000), image_url };
+                const row = {
+                    author_id: String(me.discordId || ''), author_name: me.discordName, author_avatar: me.avatarUrl || null,
+                    type: pubState.type, title: title.slice(0, 120), body: body.slice(0, 2000), image_url,
+                    qty: Math.max(1, parseInt(f.elements.qty.value, 10) || 1),
+                    card_state: f.elements.state.value || null,
+                    price: num(f.elements.price.value), est_value: num(f.elements.value.value)
+                };
                 const { data, error } = await supabaseClient.from('posts').insert(row).select().single();
                 if (error) { err.textContent = 'Publication non envoyée : ' + error.message; return; }
                 if (data && !filPosts.some(x => x.id === data.id)) filPosts.unshift({ ...data, comments: [], likes: [] });
-                f.reset(); pubState = { type: 'article', blob: null };
-                document.getElementById('pub-preview').style.display = 'none';
+                f.reset(); pubState = { type: 'article', blob: null, imgUrl: null };
+                const prev = document.getElementById('pub-preview'); prev.style.display = 'none'; prev.removeAttribute('src');
                 showToast('Publication envoyée', 'success');
                 dmTab('fil');
             } catch (ex) { err.textContent = 'Publication non envoyée : ' + ex.message; }
@@ -2014,7 +2155,7 @@
             renderSalon();
             loadSalon();
             subscribeSalon();
-            setTimeout(() => document.getElementById('dm-message-input')?.focus(), 50);
+            syncDmComposer();
         }
         function dmSubmit(e) {
             if (appState.activeDmId !== SALON_ID) return handleSendDmMessage(e);
@@ -2142,6 +2283,7 @@
             </div>`;
         }
         function renderDmMessages(opts = {}) {
+            syncDmComposer();
             const title = document.getElementById('dm-title'), sub = document.getElementById('dm-subtitle'), box = document.getElementById('dm-messages-list');
             const replyBar = document.getElementById('dm-reply-bar');
             if (!box || !appState.currentUser) return;
