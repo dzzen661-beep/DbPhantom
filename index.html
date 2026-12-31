@@ -145,6 +145,8 @@
         body > header { position: sticky; z-index: 40; }
         /* Notifications toujours au-dessus de tout (modales z-50/z-[65], barre du bas, etc.) */
         body > #toast-container { position: fixed; z-index: 200; }
+        /* Bouton messages privés : toujours visible au-dessus des cartes de la checklist */
+        body.view-checklist #dm-fab { z-index: 300 !important; }
         @keyframes namekAtmospherePulse { 0% { opacity: 0.85; } 100% { opacity: 1; } }
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
