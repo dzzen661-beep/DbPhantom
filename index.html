@@ -725,6 +725,7 @@
             </div>
             <div class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-[260px_1fr]">
                 <aside id="dm-list-pane" class="min-h-0 flex flex-col md:border-r border-white/10">
+                    <div class="px-3 pt-3 shrink-0"><button id="dm-salon-btn" type="button" onclick="openSalon()" style="width:100%;display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;text-align:left;border:1px solid rgba(24,242,178,.45);background:linear-gradient(135deg,rgba(24,242,178,.14),rgba(255,212,59,.05));color:#fff;cursor:pointer;"><span style="width:40px;height:40px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#18F2B2;color:#061114;"><i class="fa-solid fa-users"></i></span><span style="min-width:0;"><span style="display:block;font-weight:700;font-size:14px;">Salon général</span><span style="display:block;font-size:11px;color:#18F2B2;">Chat public · tous les membres</span></span></button></div>
                     <div class="p-3 shrink-0">
                         <button type="button" onclick="dmTogglePicker()" class="w-full py-2.5 rounded-xl bg-dbz-discord text-white text-sm font-bold"><i class="fa-solid fa-plus mr-1"></i> Nouveau message</button>
                     </div>
@@ -735,7 +736,7 @@
                 <section id="dm-chat-pane" class="min-h-0 flex flex-col">
                     <div id="dm-messages-list" class="flex-1 min-h-0 overflow-y-auto p-3 space-y-2" style="background:radial-gradient(circle at 15% 8%,rgba(88,101,242,.14),transparent 45%),radial-gradient(circle at 85% 92%,rgba(0,200,255,.10),transparent 40%);"></div>
                     <div id="dm-reply-bar" class="hidden px-3 py-2 border-t border-white/10 items-center gap-2 shrink-0 bg-dbz-dark/60"><div class="w-1 self-stretch rounded bg-dbz-cyan"></div><div class="flex-1 min-w-0 text-xs text-gray-300"><div class="text-dbz-cyan font-bold">Réponse</div><div id="dm-reply-text" class="truncate"></div></div><button type="button" onclick="dmCancelReply()" aria-label="Annuler la réponse" class="w-7 h-7 shrink-0 rounded-full text-gray-400 hover:text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button></div>
-                    <form onsubmit="handleSendDmMessage(event)" class="px-2.5 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] border-t border-white/10 flex items-center gap-2 shrink-0 bg-dbz-card">
+                    <form onsubmit="dmSubmit(event)" class="px-2.5 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] border-t border-white/10 flex items-center gap-2 shrink-0 bg-dbz-card">
                         <input id="dm-message-input" type="text" autocomplete="off" enterkeyhint="send" placeholder="Écrire un message..." class="flex-1 min-w-0 px-4 py-2.5 rounded-full bg-dbz-dark border border-dbz-border text-sm text-white focus:outline-none focus:border-dbz-discord">
                         <button type="submit" aria-label="Envoyer" class="w-11 h-11 shrink-0 rounded-full bg-dbz-discord text-white flex items-center justify-center active:scale-95 transition-transform"><i class="fa-solid fa-paper-plane"></i></button>
                     </form>
@@ -1610,6 +1611,8 @@
         function dmOtherName(t, me) { return t.proposerShopId === me.shopId ? t.targetName : t.proposerName; }
         function dmHue(name) { let h = 0; for (const c of String(name || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 360; }
         function dmAvatar(name, size = 'w-11 h-11 text-base') {
+            const shop = (appState.shops || []).find(s => s.sellerDiscord === name);
+            if (shop?.avatarUrl) return `<img src="${escapeHtml(shop.avatarUrl)}" alt="" class="${size} shrink-0 rounded-full object-cover shadow-lg">`;
             const ch = String(name || '?').trim().charAt(0).toUpperCase() || '?';
             const h = dmHue(name);
             return `<div class="${size} shrink-0 rounded-full text-white font-black flex items-center justify-center shadow-lg" style="background:linear-gradient(135deg,hsl(${h} 75% 55%),hsl(${(h + 50) % 360} 80% 42%))">${escapeHtml(ch)}</div>`;
@@ -1645,6 +1648,91 @@
                 ? `<div class="text-sm text-gray-400 p-6 text-center">Aucun résultat pour « ${escapeHtml(q)} ».</div>`
                 : `<div class="text-sm text-gray-400 p-6 text-center">Aucune discussion pour le moment.<br><span class="text-xs">Touche « Nouveau message » pour commencer.</span></div>`);
             updateDmFab();
+        }
+        // === SALON PUBLIC ===
+        const SALON_ID = '__salon__';
+        let salonMessages = [];
+        let salonChannel = null;
+        function salonTime(ts) { return new Date(ts || Date.now()).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
+        function salonAvatarHtml(name, url) {
+            const shop = (appState.shops || []).find(s => s.sellerDiscord === name);
+            const src = url || shop?.avatarUrl || null;
+            if (src) return `<img src="${escapeHtml(src)}" alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0">`;
+            const h = dmHue(name), ch = escapeHtml(String(name || '?').trim().charAt(0).toUpperCase() || '?');
+            return `<div style="width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:13px;background:linear-gradient(135deg,hsl(${h} 75% 55%),hsl(${(h + 50) % 360} 80% 42%))">${ch}</div>`;
+        }
+        function renderSalon() {
+            const list = document.getElementById('dm-messages-list'); if (!list) return;
+            const me = appState.currentUser?.discordName;
+            if (!salonMessages.length) { list.innerHTML = '<div class="text-sm text-gray-400 p-6 text-center">Le salon est vide. Lance la discussion !</div>'; return; }
+            list.innerHTML = salonMessages.map((m, i) => {
+                const mine = m.author_name === me;
+                const prev = salonMessages[i - 1];
+                const head = !prev || prev.author_name !== m.author_name;
+                const avatar = mine ? '' : (head ? salonAvatarHtml(m.author_name, m.author_avatar) : '<div style="width:32px;flex-shrink:0"></div>');
+                const name = !mine && head ? `<span style="font-size:11px;font-weight:700;color:#18F2B2;margin:0 2px 2px">${escapeHtml(m.author_name)}</span>` : '';
+                const bubble = mine
+                    ? 'background:linear-gradient(135deg,#FFD43B,#FF7A00);color:#1a0d00;font-weight:600;border-bottom-right-radius:4px;'
+                    : 'background:#0F2A31;border:1px solid #1B5E5A;border-bottom-left-radius:4px;';
+                return `<div style="display:flex;gap:8px;align-items:flex-end;max-width:88%;${mine ? 'margin-left:auto;flex-direction:row-reverse;' : ''}">${avatar}<div style="min-width:0;display:flex;flex-direction:column;${mine ? 'align-items:flex-end;' : ''}">${name}<div style="padding:8px 12px;border-radius:14px;font-size:14px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;${bubble}">${escapeHtml(m.text)}</div><span style="font-size:10px;color:#7FA8A2;margin:2px 2px 0">${salonTime(m.created_at)}</span></div></div>`;
+            }).join('');
+            list.scrollTop = list.scrollHeight;
+        }
+        async function loadSalon() {
+            if (supabaseClient) {
+                try {
+                    const { data, error } = await supabaseClient.from('salon_messages').select('*').order('created_at', { ascending: false }).limit(100);
+                    if (!error && Array.isArray(data)) salonMessages = data.slice().reverse();
+                } catch (_) {}
+            }
+            if (appState.activeDmId === SALON_ID) renderSalon();
+        }
+        function subscribeSalon() {
+            if (!supabaseClient || salonChannel) return;
+            try {
+                salonChannel = supabaseClient.channel('dbz-salon')
+                    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'salon_messages' }, payload => {
+                        const row = payload.new; if (!row || salonMessages.some(m => m.id === row.id)) return;
+                        salonMessages.push(row);
+                        if (appState.activeDmId === SALON_ID) renderSalon();
+                    })
+                    .subscribe();
+            } catch (_) {}
+        }
+        function openSalon() {
+            if (!appState.currentUser) { openModal('discord-login-modal'); return showToast('Connecte-toi avec Discord pour rejoindre le salon.', 'info'); }
+            openModal('dm-modal');
+            appState.activeDmId = SALON_ID;
+            dmUi.replyIdx = null; dmUi.actionIdx = null;
+            document.getElementById('dm-reply-bar')?.classList.add('hidden'); document.getElementById('dm-reply-bar')?.classList.remove('flex');
+            dmSetView(true);
+            document.getElementById('dm-title').textContent = 'Salon général';
+            document.getElementById('dm-subtitle').textContent = 'Chat public · tous les membres';
+            renderDmThreadsList();
+            renderSalon();
+            loadSalon();
+            subscribeSalon();
+            setTimeout(() => document.getElementById('dm-message-input')?.focus(), 50);
+        }
+        function dmSubmit(e) {
+            if (appState.activeDmId !== SALON_ID) return handleSendDmMessage(e);
+            e.preventDefault();
+            const input = document.getElementById('dm-message-input'); const text = (input?.value || '').trim();
+            if (!text) return;
+            input.value = '';
+            sendSalonMessage(text.slice(0, 300));
+        }
+        async function sendSalonMessage(text) {
+            const me = appState.currentUser;
+            if (!me) return openModal('discord-login-modal');
+            if (!supabaseClient) return showToast('Salon indisponible : pas de connexion au serveur.', 'error');
+            const row = { author_id: String(me.discordId || ''), author_name: me.discordName, author_avatar: me.avatarUrl || null, text };
+            try {
+                const { data, error } = await supabaseClient.from('salon_messages').insert(row).select().single();
+                if (error) return showToast('Message non envoyé : ' + error.message, 'error');
+                if (data && !salonMessages.some(m => m.id === data.id)) salonMessages.push(data);
+                if (appState.activeDmId === SALON_ID) renderSalon();
+            } catch (err) { showToast('Message non envoyé : ' + err.message, 'error'); }
         }
         function dmBubbleHtml(m, i, msgs, me) {
             const mine = m.sender === me;
