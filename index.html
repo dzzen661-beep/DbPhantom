@@ -261,6 +261,29 @@
             #dm-shell.dm-show-chat #dm-back { display: flex; }
         }
 </style>
+<style id="dm-proto-css">
+  #dm-shell { background: radial-gradient(circle at 18% 0%, rgba(24,242,178,.12), transparent 45%), linear-gradient(180deg, #061317 0%, #040C0F 100%) !important; }
+  #dm-shell .mp-top { display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid #1B5E5A; background:rgba(6,17,20,.92); flex-shrink:0; }
+  #dm-shell .mp-top-t { flex:1; min-width:0; }
+  #dm-title { font-family:Orbitron,sans-serif !important; font-weight:800 !important; font-size:15px !important; text-transform:uppercase; letter-spacing:.08em; color:#18F2B2 !important; text-shadow:0 0 14px rgba(24,242,178,.45); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #dm-subtitle { color:#7FA8A2 !important; font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #dm-shell .mp-pill { font:700 10px "Russo One",Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#18F2B2; border:1px solid rgba(24,242,178,.35); background:rgba(24,242,178,.08); padding:5px 9px; border-radius:6px; white-space:nowrap; }
+  #dm-shell .mp-back, #dm-shell .mp-close { width:36px; height:36px; flex-shrink:0; border-radius:10px; border:1px solid #1B5E5A; background:#0F2A31; color:#18F2B2; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  #dm-shell .mp-back { display:none; }
+  #dm-shell.dm-show-chat .mp-back { display:flex; }
+  #dm-shell .mp-close { color:#7FA8A2; background:transparent; border-color:transparent; }
+  #dm-list-pane, #dm-chat-pane { background:transparent; }
+  #dm-shell #dm-threads-list > button { background:rgba(12,30,36,.7); border:1px solid rgba(27,94,90,.6); border-radius:14px; }
+  #dm-shell #dm-threads-list > button:active { background:rgba(24,242,178,.08); }
+  #dm-messages-list { background:transparent !important; }
+  #dm-shell form:not(#dm-trade-form) { background:#0C1E24 !important; border-top:1px solid #1B5E5A !important; }
+  #dm-shell .mp-nav { display:flex; flex-shrink:0; background:rgba(6,17,20,.94); border-top:1px solid #1B5E5A; padding:6px 4px max(6px, env(safe-area-inset-bottom)); }
+  #dm-shell .mp-nav button { flex:1; min-width:0; background:none; border:0; padding:4px 0 2px; color:#7FA8A2; cursor:pointer; font:700 9px "Russo One",Inter,sans-serif; letter-spacing:.05em; text-transform:uppercase; display:flex; flex-direction:column; align-items:center; gap:3px; }
+  #dm-shell .mp-nav .ic { width:50px; height:30px; border-radius:8px; border:1px solid transparent; display:flex; align-items:center; justify-content:center; transition:all .2s; }
+  #dm-shell .mp-nav svg { width:20px; height:20px; }
+  #dm-shell .mp-nav button.on { color:#18F2B2; }
+  #dm-shell .mp-nav button.on .ic { border-color:#18F2B2; background:rgba(24,242,178,.12); box-shadow:0 0 14px rgba(24,242,178,.35); }
+</style>
 </head>
 <body class="min-h-screen flex flex-col pb-6 font-sans antialiased selection:bg-dbz-orange selection:text-white">
     <div id="namek-bg-layer" aria-hidden="true"></div>
@@ -715,17 +738,17 @@
     </button>
     <div id="dm-modal" class="hidden fixed inset-0 z-50 bg-dbz-card md:bg-black/85 md:backdrop-blur-sm md:flex md:items-center md:justify-center md:p-4">
         <div id="dm-shell" class="w-full h-full md:h-[80vh] md:max-w-4xl md:rounded-2xl md:border-2 md:border-dbz-discord md:shadow-2xl bg-dbz-card flex flex-col overflow-hidden">
-            <div class="flex items-center gap-2.5 px-3 py-3 border-b border-white/10 shrink-0">
-                <button id="dm-back" type="button" onclick="dmShowList()" aria-label="Retour" class="w-9 h-9 shrink-0 rounded-full bg-dbz-dark border border-dbz-border text-dbz-cyan items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
-                <div class="flex-1 min-w-0">
-                    <h3 id="dm-title" class="font-display text-base text-white truncate">Messages privés</h3>
-                    <p id="dm-subtitle" class="text-[11px] text-dbz-cyan truncate">Discussions en temps réel</p>
+            <div class="mp-top">
+                <button id="dm-back" type="button" onclick="dmShowList()" aria-label="Retour" class="mp-back"><i class="fa-solid fa-chevron-left"></i></button>
+                <div class="mp-top-t">
+                    <h3 id="dm-title">Messages</h3>
+                    <p id="dm-subtitle">Discussions en temps réel</p>
                 </div>
-                <button type="button" onclick="closeModal('dm-modal')" aria-label="Fermer" class="w-9 h-9 shrink-0 rounded-full text-gray-400 hover:text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+                <span class="mp-pill">En direct</span>
+                <button type="button" onclick="closeModal('dm-modal')" aria-label="Fermer" class="mp-close"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-[260px_1fr]">
                 <aside id="dm-list-pane" class="min-h-0 flex flex-col md:border-r border-white/10">
-                    <div class="px-3 pt-3 shrink-0"><button id="dm-salon-btn" type="button" onclick="openSalon()" style="width:100%;display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;text-align:left;border:1px solid rgba(24,242,178,.45);background:linear-gradient(135deg,rgba(24,242,178,.14),rgba(255,212,59,.05));color:#fff;cursor:pointer;"><span style="width:40px;height:40px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#18F2B2;color:#061114;"><i class="fa-solid fa-users"></i></span><span style="min-width:0;"><span style="display:block;font-weight:700;font-size:14px;">Salon général</span><span style="display:block;font-size:11px;color:#18F2B2;">Chat public · tous les membres</span></span></button></div>
                     <div class="p-3 shrink-0">
                         <button type="button" onclick="dmTogglePicker()" class="w-full py-2.5 rounded-xl bg-dbz-discord text-white text-sm font-bold"><i class="fa-solid fa-plus mr-1"></i> Nouveau message</button>
                     </div>
@@ -753,6 +776,11 @@
                     </form>
                 </section>
             </div>
+            <nav class="mp-nav" id="dm-nav">
+                <button type="button" data-dm-tab="salon" onclick="openSalon()"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-4 3v-3H5a2 2 0 0 1-2-2z"/></svg></span>Salon</button>
+                <button type="button" data-dm-tab="prive" onclick="dmGoPrive()"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span>Privé</button>
+                <button type="button" data-dm-tab="echanges" onclick="setDmNav('echanges');openTradeHubModal()"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></span>Échanges</button>
+            </nav>
         </div>
     </div>
 
@@ -1557,6 +1585,14 @@
             if (!showChat) { const t = document.getElementById('dm-title'), st = document.getElementById('dm-subtitle'); if (t) t.textContent = 'Messages privés'; if (st) st.textContent = 'Discussions en temps réel'; }
         }
         function dmShowList() { dmSetView(false); }
+        function setDmNav(k) { document.querySelectorAll('#dm-nav button').forEach(b => b.classList.toggle('on', b.dataset.dmTab === k)); }
+        function dmGoPrive() {
+            setDmNav('prive');
+            if (appState.activeDmId === SALON_ID) appState.activeDmId = null;
+            dmTradeToggle(false);
+            dmSetView(false);
+            renderDmThreadsList(); renderDmMessages();
+        }
         function dmTogglePicker() {
             const picker = document.getElementById('dm-new-picker'); if (!picker) return;
             if (picker.classList.contains('hidden')) renderDmNewPicker();
@@ -1576,6 +1612,7 @@
             renderDmThreadsList();
             document.getElementById('dm-new-picker')?.classList.add('hidden');
             openModal('dm-modal');
+            setDmNav('prive');
             if (targetShopId) openDmWithShop(targetShopId); else dmSetView(false);
             if (supabaseClient) syncTradesFromSupabase().then(() => { renderDmThreadsList(); if (appState.activeDmId) renderDmMessages(); });
         }
@@ -1712,7 +1749,7 @@
         }
         function openSalon() {
             if (!appState.currentUser) { openModal('discord-login-modal'); return showToast('Connecte-toi avec Discord pour rejoindre le salon.', 'info'); }
-            openModal('dm-modal');
+            openModal('dm-modal'); setDmNav('salon');
             appState.activeDmId = SALON_ID;
             dmUi.replyIdx = null; dmUi.actionIdx = null;
             document.getElementById('dm-reply-bar')?.classList.add('hidden'); document.getElementById('dm-reply-bar')?.classList.remove('flex');
