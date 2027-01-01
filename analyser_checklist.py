@@ -35,7 +35,7 @@ from pathlib import Path
 
 IMG_EXT = {".png", ".webp", ".jpg", ".jpeg"}
 # Modèle attendu : CODE + numéro (ex. NR001, AR01, GIFT_01_003) + éventuel _mini ; verso = back...
-NAME_OK = re.compile(r"^(?:[A-Za-z]{2,}[_-]?\d{1,4}|GIFT_[A-Za-z0-9]+|back[A-Za-z0-9_-]*)(?:_mini|_2)?$", re.I)
+NAME_OK = re.compile(r"^(?:[A-Za-z]{2,}[_-]?\d{1,4}|H[A-Z]|GIFT_[A-Za-z0-9]+|back[A-Za-z0-9_-]*)(?:_mini|_2)?$", re.I)
 
 
 def pause():
@@ -60,7 +60,9 @@ def image_info(path):
 def analyse(root, manifest_paths=None):
     rows = []                     # une ligne par fichier
     series = defaultdict(list)    # dossier -> fichiers
-    all_files = [p for p in root.rglob("*") if p.is_file()]
+    if (root / "checklist").is_dir():
+        root = root / "checklist"
+    all_files = [p for p in root.rglob("*") if p.is_file() and not any(part.startswith(".") for part in p.relative_to(root).parts)]
 
     for p in sorted(all_files):
         rel = p.relative_to(root)
@@ -91,7 +93,10 @@ def analyse(root, manifest_paths=None):
             if f.name != f.name.strip() or " " in f.name:
                 problem.append("espace dans le nom")
             if ext == ".png":
-                problem.append("PNG (à convertir en WebP)")
+                if (stem + ".webp").lower() in {x.name.lower() for x in files}:
+                    problem.append("PNG en double (WebP déjà créé)")
+                else:
+                    problem.append("PNG (à convertir en WebP)")
             w, h = image_info(f) if ext in IMG_EXT else (None, None)
             rows.append({
                 "dossier": folder,

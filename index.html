@@ -1553,6 +1553,7 @@
         }
 
         function selectRarityFilter(r) {
+            if (r === 'SG' && !sgAdultJustConfirmed) return sgAsk(() => selectRarityFilter('SG'));
             const s = document.getElementById('filter-rarity'); if (s) s.value = r;
             const ACT = 'rarity-filter-btn snap-start shrink-0 px-3 py-1.5 rounded-lg bg-dbz-cyan text-black border border-white/60 text-xs font-phantom font-black', INACT = 'rarity-filter-btn snap-start shrink-0 px-3 py-1.5 rounded-lg bg-dbz-card border border-dbz-cyan/55 text-xs font-phantom font-black text-dbz-cyan';
             let activeBtn = null;
@@ -2208,7 +2209,7 @@
             const grid = document.getElementById('fed-cl-grid'); if (!grid) return;
             const q = (document.getElementById('fed-cl-search')?.value || '').trim().toLowerCase();
             const list = (clCards || []).filter(c => !q || c.name.toLowerCase().includes(q) || c.folder.toLowerCase().includes(q)).slice(0, 120);
-            grid.innerHTML = list.length ? list.map(c => `<button type="button" data-src="${escapeHtml(c.src)}" onclick="filEdPickCl(this.dataset.src)"><img src="${escapeHtml(c.mini)}" alt="" loading="lazy"><span>${escapeHtml(c.name)}</span></button>`).join('') : '<div class="fp-empty" style="grid-column:1/-1;padding:12px;">Aucune carte trouvée.</div>';
+            grid.innerHTML = list.length ? list.map(c => `<button type="button" data-src="${escapeHtml(c.src)}" onclick="sgGuard(()=>filEdPickCl(this.dataset.src), this.dataset.src)"><img src="${escapeHtml(c.mini)}"${isSgSrc(c.src) ? ' style="filter:blur(14px)"' : ''} alt="" loading="lazy"><span>${escapeHtml(c.name)}</span></button>`).join('') : '<div class="fp-empty" style="grid-column:1/-1;padding:12px;">Aucune carte trouvée.</div>';
         }
         function filEdPickCl(src) {
             filEdCapture(); const ed = filUi.ed; if (!ed) return;
@@ -2438,7 +2439,7 @@
             const grid = document.getElementById('pub-cl-grid'); if (!grid) return;
             const q = (document.getElementById('pub-cl-search')?.value || '').trim().toLowerCase();
             const list = (clCards || []).filter(c => !q || c.name.toLowerCase().includes(q) || c.folder.toLowerCase().includes(q)).slice(0, 120);
-            grid.innerHTML = list.length ? list.map(c => `<button type="button" data-src="${escapeHtml(c.src)}" data-name="${escapeHtml(c.name)}" onclick="pubPickCard(this.dataset.src,this.dataset.name)"><img src="${escapeHtml(c.mini)}" alt="" loading="lazy"><span>${escapeHtml(c.name)}</span></button>`).join('') : '<div class="fp-empty" style="grid-column:1/-1;padding:12px;">Aucune carte trouvée.</div>';
+            grid.innerHTML = list.length ? list.map(c => `<button type="button" data-src="${escapeHtml(c.src)}" data-name="${escapeHtml(c.name)}" onclick="sgGuard(()=>pubPickCard(this.dataset.src,this.dataset.name), this.dataset.src)"><img src="${escapeHtml(c.mini)}"${isSgSrc(c.src) ? ' style="filter:blur(14px)"' : ''} alt="" loading="lazy"><span>${escapeHtml(c.name)}</span></button>`).join('') : '<div class="fp-empty" style="grid-column:1/-1;padding:12px;">Aucune carte trouvée.</div>';
         }
         function pubPickCard(src, name) {
             pubState.imgUrl = src; pubState.blob = null;
@@ -3089,7 +3090,7 @@
             const q = ((search && search.value) || '').trim().toLowerCase();
             const list = (clCards || []).filter(c => !q || c.name.toLowerCase().includes(q) || c.folder.toLowerCase().includes(q)).slice(0, 120);
             grid.innerHTML = list.length
-                ? list.map(c => `<button type="button" data-src="${escapeHtml(c.src)}" data-side="${side}" onclick="pickCardFromChecklist(this.dataset.side, this.dataset.src)"><img src="${escapeHtml(c.mini)}" alt="" loading="lazy"><span>${escapeHtml(c.name)}</span></button>`).join('')
+                ? list.map(c => `<button type="button" data-src="${escapeHtml(c.src)}" data-side="${side}" onclick="sgGuard(()=>pickCardFromChecklist(this.dataset.side, this.dataset.src), this.dataset.src)"><img src="${escapeHtml(c.mini)}"${isSgSrc(c.src) ? ' style="filter:blur(14px)"' : ''} alt="" loading="lazy"><span>${escapeHtml(c.name)}</span></button>`).join('')
                 : '<div style="grid-column:1/-1;padding:10px;text-align:center;color:#7FA8A2;font-size:12px;">Aucune carte trouvée.</div>';
         }
         async function pickCardFromChecklist(side, src) {
@@ -3463,11 +3464,21 @@
             else closeModal('checklist-modal');
         }
         // Dossier SG (contenu adulte) : avertissement demandé à chaque ouverture du dossier
-        function sgAdultCancel() { closeModal('sg-adult-modal'); }
         let sgAdultJustConfirmed = false;
-        function sgAdultConfirm() { closeModal('sg-adult-modal'); sgAdultJustConfirmed = true; setChecklistFolder('SG'); sgAdultJustConfirmed = false; }
+        let sgPending = null;
+        const isSgSrc = src => /(^|\/)SG\//i.test(String(src || ''));
+        // Ouvre la fenêtre 18+ puis exécute l'action seulement si l'utilisateur confirme
+        function sgAsk(fn) { sgPending = fn; openModal('sg-adult-modal'); }
+        function sgGuard(fn, src) { if (isSgSrc(src) && !sgAdultJustConfirmed) return sgAsk(fn); return fn(); }
+        function sgAdultCancel() { sgPending = null; closeModal('sg-adult-modal'); }
+        function sgAdultConfirm() {
+            const fn = sgPending; sgPending = null;
+            closeModal('sg-adult-modal');
+            sgAdultJustConfirmed = true;
+            try { if (fn) fn(); } finally { sgAdultJustConfirmed = false; }
+        }
         function setChecklistFolder(code) {
-            if (code === 'SG' && !sgAdultJustConfirmed) { openModal('sg-adult-modal'); return; }
+            if (code === 'SG' && !sgAdultJustConfirmed) return sgAsk(() => setChecklistFolder('SG'));
             if (code) {
                 // Entrer dans un dossier crée une étape de retour arrière
                 if (!appState.checklistActiveFolder) { try { history.pushState({ dbzFolder: true }, ''); } catch (_) {} }

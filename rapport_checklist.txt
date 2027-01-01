@@ -1,0 +1,1363 @@
+RAPPORT CHECKLIST : .
+Fichiers analysés : 1204   Sous-dossiers : 41
+
+Dossier         Cartes   _mini  Versos   PNG  Problèmes   Poids Mo
+AR                  24      12       3    13         13       32.5
+BR                  24      12       3    13         13       20.1
+DR                  30      15       0    15         15       39.7
+ER                  20      10       3    11         11       26.2
+FR                  12       6       3     7          7       19.8
+GIFT_HA              2       1       0     0          0        0.8
+GIFT_HB              2       1       0     0          0        0.6
+GIFT_HC              2       1       0     0          0        0.7
+GIFT_HD              2       1       0     0          0        0.5
+GIFT_HE              2       1       0     0          0        0.7
+GIFT_HF              2       1       0     0          0        0.5
+GIFT_HG              2       1       0     0          0        0.9
+GIFT_HH              2       1       0     0          0        0.5
+GIFT_HS              2       1       0     0          0        1.0
+GP                  16       8       3     9          9       28.9
+IR                  16       8       3     9          9       22.0
+JR                  36      18       3    19         19       45.9
+LR                  12       6       3     7          7       13.6
+MP                  16       8       3     9          9       23.3
+NR                  16       8       3     9          9       23.4
+PR                  16       8       3     9          9       23.2
+QR                  14       7       3     8          8       20.4
+RS                  32      16       3    17         17       34.3
+SAR                 12       6       3     7          7       16.9
+SER                 16       8       3     9          9       31.1
+SG                  56      28       3    29         57       64.0
+SR                  48      24       3    25         25       64.3
+SS                  36      18       3    19         19       46.6
+SSP                 24      12       3    13         13       27.4
+SSR                 30      15       3    16         16       39.4
+SUR                 32      16       0    16         32       25.0
+TR                  16       8       3     9          9       19.2
+USR                 16       8       3     9          9       21.9
+VR                  16       8       3     9          9       18.8
+VSR                 20      10       3    11         11       24.6
+WR                  19       9       0     9         10       13.0
+XR                  24      12       3    13         13       30.5
+YG                  16       8       3     9          9       35.5
+YP                  16       8       0     8          8       29.6
+YR                  24      12       3    13         13       38.4
+ZR                  24      12       3    13         13       32.1
+
+TOTAL : 957.9 Mo, 437 fichier(s) avec au moins un problème
+
+Problèmes détectés (10 premiers par type) :
+  [392] PNG en double (WebP déjà créé)
+      AR/AR01.png
+      AR/AR02.png
+      AR/AR03.png
+      AR/AR04.png
+      AR/AR05.png
+      AR/AR06.png
+      AR/AR07.png
+      AR/AR08.png
+      AR/AR09.png
+      AR/AR10.png
+  [67] nom hors modèle
+      SG/SG01N.png
+      SG/SG01N.webp
+      SG/SG01N_mini.webp
+      SG/SG02N.png
+      SG/SG02N.webp
+      SG/SG02N_mini.webp
+      SG/SG03N.png
+      SG/SG03N.webp
+      SG/SG03N_mini.webp
+      SG/SG04N.png
+  [1] pas de miniature _mini
+      WR/4541f7d1-e9d7-4fbe-8d7a-9a3adf8af5bf.webp
+
+Versos (back*) par dossier :
+  AR             backAR.png, backAR.webp, backAR_mini.webp
+  BR             backBR.png, backBR.webp, backBR_mini.webp
+  DR             AUCUN VERSO
+  ER             backER.png, backER.webp, backER_mini.webp
+  FR             backFR.png, backFR.webp, backFR_mini.webp
+  GIFT_HA        AUCUN VERSO
+  GIFT_HB        AUCUN VERSO
+  GIFT_HC        AUCUN VERSO
+  GIFT_HD        AUCUN VERSO
+  GIFT_HE        AUCUN VERSO
+  GIFT_HF        AUCUN VERSO
+  GIFT_HG        AUCUN VERSO
+  GIFT_HH        AUCUN VERSO
+  GIFT_HS        AUCUN VERSO
+  GP             backGP.png, backGP.webp, backGP_mini.webp
+  IR             backIR.png, backIR.webp, backIR_mini.webp
+  JR             backJR.png, backJR.webp, backJR_mini.webp
+  LR             backLR.png, backLR.webp, backLR_mini.webp
+  MP             backMP.png, backMP.webp, backMP_mini.webp
+  NR             backNR.png, backNR.webp, backNR_mini.webp
+  PR             backPR.png, backPR.webp, backPR_mini.webp
+  QR             backQR.png, backQR.webp, backQR_mini.webp
+  RS             backRS.png, backRS.webp, backRS_mini.webp
+  SAR            backSAR.png, backSAR.webp, backSAR_mini.webp
+  SER            backSER.png, backSER.webp, backSER_mini.webp
+  SG             backSG.png, backSG.webp, backSG_mini.webp
+  SR             backSR.png, backSR.webp, backSR_mini.webp
+  SS             backSS.png, backSS.webp, backSS_mini.webp
+  SSP            backSSP.png, backSSP.webp, backSSP_mini.webp
+  SSR            backSSR.png, backSSR.webp, backSSR_mini.webp
+  SUR            AUCUN VERSO
+  TR             backREDTR.png, backREDTR.webp, backREDTR_mini.webp
+  USR            backUSR.png, backUSR.webp, backUSR_mini.webp
+  VR             backVR.png, backVR.webp, backVR_mini.webp
+  VSR            backVSR.png, backVSR.webp, backVSR_mini.webp
+  WR             AUCUN VERSO
+  XR             backXR.png, backXR.webp, backXR_mini.webp
+  YG             backYG.png, backYG.webp, backYG_mini.webp
+  YP             AUCUN VERSO
+  YR             backYR.png, backYR.webp, backYR_mini.webp
+  ZR             backZR.png, backZR.webp, backZR_mini.webp
+
+Fichiers par dossier :
+  [AR] (39)
+      AR01.png
+      AR01.webp
+      AR01_mini.webp
+      AR02.png
+      AR02.webp
+      AR02_mini.webp
+      AR03.png
+      AR03.webp
+      AR03_mini.webp
+      AR04.png
+      AR04.webp
+      AR04_mini.webp
+      AR05.png
+      AR05.webp
+      AR05_mini.webp
+      AR06.png
+      AR06.webp
+      AR06_mini.webp
+      AR07.png
+      AR07.webp
+      AR07_mini.webp
+      AR08.png
+      AR08.webp
+      AR08_mini.webp
+      AR09.png
+      AR09.webp
+      AR09_mini.webp
+      AR10.png
+      AR10.webp
+      AR10_mini.webp
+      AR11.png
+      AR11.webp
+      AR11_mini.webp
+      AR12.png
+      AR12.webp
+      AR12_mini.webp
+      backAR.png
+      backAR.webp
+      backAR_mini.webp
+  [BR] (39)
+      backBR.png
+      backBR.webp
+      backBR_mini.webp
+      BR001.png
+      BR001.webp
+      BR001_mini.webp
+      BR002.png
+      BR002.webp
+      BR002_mini.webp
+      BR003.png
+      BR003.webp
+      BR003_mini.webp
+      BR004.png
+      BR004.webp
+      BR004_mini.webp
+      BR005.png
+      BR005.webp
+      BR005_mini.webp
+      BR006.png
+      BR006.webp
+      BR006_mini.webp
+      BR007.png
+      BR007.webp
+      BR007_mini.webp
+      BR008.png
+      BR008.webp
+      BR008_mini.webp
+      BR009.png
+      BR009.webp
+      BR009_mini.webp
+      BR010.png
+      BR010.webp
+      BR010_mini.webp
+      BR011.png
+      BR011.webp
+      BR011_mini.webp
+      BR012.png
+      BR012.webp
+      BR012_mini.webp
+  [DR] (45)
+      DR001.png
+      DR001.webp
+      DR001_mini.webp
+      DR002.png
+      DR002.webp
+      DR002_mini.webp
+      DR003.png
+      DR003.webp
+      DR003_mini.webp
+      DR004.png
+      DR004.webp
+      DR004_mini.webp
+      DR005.png
+      DR005.webp
+      DR005_mini.webp
+      DR006.png
+      DR006.webp
+      DR006_mini.webp
+      DR007.png
+      DR007.webp
+      DR007_mini.webp
+      DR008.png
+      DR008.webp
+      DR008_mini.webp
+      DR009.png
+      DR009.webp
+      DR009_mini.webp
+      DR010.png
+      DR010.webp
+      DR010_mini.webp
+      DR011.png
+      DR011.webp
+      DR011_mini.webp
+      DR012.png
+      DR012.webp
+      DR012_mini.webp
+      DR013.png
+      DR013.webp
+      DR013_mini.webp
+      DR014.png
+      DR014.webp
+      DR014_mini.webp
+      DR015.png
+      DR015.webp
+      DR015_mini.webp
+  [ER] (33)
+      backER.png
+      backER.webp
+      backER_mini.webp
+      ER001.png
+      ER001.webp
+      ER001_mini.webp
+      ER002.png
+      ER002.webp
+      ER002_mini.webp
+      ER003.png
+      ER003.webp
+      ER003_mini.webp
+      ER004.png
+      ER004.webp
+      ER004_mini.webp
+      ER005.png
+      ER005.webp
+      ER005_mini.webp
+      ER006.png
+      ER006.webp
+      ER006_mini.webp
+      ER007.png
+      ER007.webp
+      ER007_mini.webp
+      ER008.png
+      ER008.webp
+      ER008_mini.webp
+      ER009.png
+      ER009.webp
+      ER009_mini.webp
+      ER010.png
+      ER010.webp
+      ER010_mini.webp
+  [FR] (21)
+      backFR.png
+      backFR.webp
+      backFR_mini.webp
+      FR001.png
+      FR001.webp
+      FR001_mini.webp
+      FR002.png
+      FR002.webp
+      FR002_mini.webp
+      FR003.png
+      FR003.webp
+      FR003_mini.webp
+      FR004.png
+      FR004.webp
+      FR004_mini.webp
+      FR005.png
+      FR005.webp
+      FR005_mini.webp
+      FR006.png
+      FR006.webp
+      FR006_mini.webp
+  [GIFT_HA] (3)
+      HA.jpeg
+      HA.webp
+      HA_mini.webp
+  [GIFT_HB] (3)
+      HB.jpeg
+      HB.webp
+      HB_mini.webp
+  [GIFT_HC] (3)
+      HC.jpeg
+      HC.webp
+      HC_mini.webp
+  [GIFT_HD] (3)
+      HD.jpeg
+      HD.webp
+      HD_mini.webp
+  [GIFT_HE] (3)
+      HE.jpeg
+      HE.webp
+      HE_mini.webp
+  [GIFT_HF] (3)
+      HF.jpeg
+      HF.webp
+      HF_mini.webp
+  [GIFT_HG] (3)
+      HG.jpeg
+      HG.webp
+      HG_mini.webp
+  [GIFT_HH] (3)
+      HH.jpeg
+      HH.webp
+      HH_mini.webp
+  [GIFT_HS] (3)
+      HS.jpeg
+      HS.webp
+      HS_mini.webp
+  [GP] (27)
+      backGP.png
+      backGP.webp
+      backGP_mini.webp
+      GP001.png
+      GP001.webp
+      GP001_mini.webp
+      GP002.png
+      GP002.webp
+      GP002_mini.webp
+      GP003.png
+      GP003.webp
+      GP003_mini.webp
+      GP004.png
+      GP004.webp
+      GP004_mini.webp
+      GP005.png
+      GP005.webp
+      GP005_mini.webp
+      GP006.png
+      GP006.webp
+      GP006_mini.webp
+      GP007.png
+      GP007.webp
+      GP007_mini.webp
+      GP008.png
+      GP008.webp
+      GP008_mini.webp
+  [IR] (27)
+      backIR.png
+      backIR.webp
+      backIR_mini.webp
+      IR001.png
+      IR001.webp
+      IR001_mini.webp
+      IR002.png
+      IR002.webp
+      IR002_mini.webp
+      IR003.png
+      IR003.webp
+      IR003_mini.webp
+      IR004.png
+      IR004.webp
+      IR004_mini.webp
+      IR005.png
+      IR005.webp
+      IR005_mini.webp
+      IR006.png
+      IR006.webp
+      IR006_mini.webp
+      IR007.png
+      IR007.webp
+      IR007_mini.webp
+      IR008.png
+      IR008.webp
+      IR008_mini.webp
+  [JR] (57)
+      backJR.png
+      backJR.webp
+      backJR_mini.webp
+      JR01.png
+      JR01.webp
+      JR01_mini.webp
+      JR02.png
+      JR02.webp
+      JR02_mini.webp
+      JR03.png
+      JR03.webp
+      JR03_mini.webp
+      JR04.png
+      JR04.webp
+      JR04_mini.webp
+      JR05.png
+      JR05.webp
+      JR05_mini.webp
+      JR06.png
+      JR06.webp
+      JR06_mini.webp
+      JR07.png
+      JR07.webp
+      JR07_mini.webp
+      JR08.png
+      JR08.webp
+      JR08_mini.webp
+      JR09.png
+      JR09.webp
+      JR09_mini.webp
+      JR10.png
+      JR10.webp
+      JR10_mini.webp
+      JR11.png
+      JR11.webp
+      JR11_mini.webp
+      JR12.png
+      JR12.webp
+      JR12_mini.webp
+      JR13.png
+      JR13.webp
+      JR13_mini.webp
+      JR14.png
+      JR14.webp
+      JR14_mini.webp
+      JR15.png
+      JR15.webp
+      JR15_mini.webp
+      JR16.png
+      JR16.webp
+      JR16_mini.webp
+      JR17.png
+      JR17.webp
+      JR17_mini.webp
+      JR18.png
+      JR18.webp
+      JR18_mini.webp
+  [LR] (21)
+      backLR.png
+      backLR.webp
+      backLR_mini.webp
+      LR001.png
+      LR001.webp
+      LR001_mini.webp
+      LR002.png
+      LR002.webp
+      LR002_mini.webp
+      LR003.png
+      LR003.webp
+      LR003_mini.webp
+      LR004.png
+      LR004.webp
+      LR004_mini.webp
+      LR005.png
+      LR005.webp
+      LR005_mini.webp
+      LR006.png
+      LR006.webp
+      LR006_mini.webp
+  [MP] (27)
+      backMP.png
+      backMP.webp
+      backMP_mini.webp
+      MP001.png
+      MP001.webp
+      MP001_mini.webp
+      MP002.png
+      MP002.webp
+      MP002_mini.webp
+      MP003.png
+      MP003.webp
+      MP003_mini.webp
+      MP004.png
+      MP004.webp
+      MP004_mini.webp
+      MP005.png
+      MP005.webp
+      MP005_mini.webp
+      MP006.png
+      MP006.webp
+      MP006_mini.webp
+      MP007.png
+      MP007.webp
+      MP007_mini.webp
+      MP008.png
+      MP008.webp
+      MP008_mini.webp
+  [NR] (27)
+      backNR.png
+      backNR.webp
+      backNR_mini.webp
+      NR001.png
+      NR001.webp
+      NR001_mini.webp
+      NR002.png
+      NR002.webp
+      NR002_mini.webp
+      NR003.png
+      NR003.webp
+      NR003_mini.webp
+      NR004.png
+      NR004.webp
+      NR004_mini.webp
+      NR005.png
+      NR005.webp
+      NR005_mini.webp
+      NR006.png
+      NR006.webp
+      NR006_mini.webp
+      NR007.png
+      NR007.webp
+      NR007_mini.webp
+      NR008.png
+      NR008.webp
+      NR008_mini.webp
+  [PR] (27)
+      backPR.png
+      backPR.webp
+      backPR_mini.webp
+      PR001.png
+      PR001.webp
+      PR001_mini.webp
+      PR002.png
+      PR002.webp
+      PR002_mini.webp
+      PR003.png
+      PR003.webp
+      PR003_mini.webp
+      PR004.png
+      PR004.webp
+      PR004_mini.webp
+      PR005.png
+      PR005.webp
+      PR005_mini.webp
+      PR006.png
+      PR006.webp
+      PR006_mini.webp
+      PR007.png
+      PR007.webp
+      PR007_mini.webp
+      PR008.png
+      PR008.webp
+      PR008_mini.webp
+  [QR] (24)
+      backQR.png
+      backQR.webp
+      backQR_mini.webp
+      QR001.png
+      QR001.webp
+      QR001_mini.webp
+      QR002.png
+      QR002.webp
+      QR002_mini.webp
+      QR003.png
+      QR003.webp
+      QR003_mini.webp
+      QR004.png
+      QR004.webp
+      QR004_mini.webp
+      QR005.png
+      QR005.webp
+      QR005_mini.webp
+      QR006.png
+      QR006.webp
+      QR006_mini.webp
+      QR007.png
+      QR007.webp
+      QR007_mini.webp
+  [RS] (51)
+      backRS.png
+      backRS.webp
+      backRS_mini.webp
+      RS001.png
+      RS001.webp
+      RS001_mini.webp
+      RS002.png
+      RS002.webp
+      RS002_mini.webp
+      RS003.png
+      RS003.webp
+      RS003_mini.webp
+      RS004.png
+      RS004.webp
+      RS004_mini.webp
+      RS005.png
+      RS005.webp
+      RS005_mini.webp
+      RS006.png
+      RS006.webp
+      RS006_mini.webp
+      RS007.png
+      RS007.webp
+      RS007_mini.webp
+      RS008.png
+      RS008.webp
+      RS008_mini.webp
+      RS009.png
+      RS009.webp
+      RS009_mini.webp
+      RS010.png
+      RS010.webp
+      RS010_mini.webp
+      RS011.png
+      RS011.webp
+      RS011_mini.webp
+      RS012.png
+      RS012.webp
+      RS012_mini.webp
+      RS013.png
+      RS013.webp
+      RS013_mini.webp
+      RS014.png
+      RS014.webp
+      RS014_mini.webp
+      RS015.png
+      RS015.webp
+      RS015_mini.webp
+      RS016.png
+      RS016.webp
+      RS016_mini.webp
+  [SAR] (21)
+      backSAR.png
+      backSAR.webp
+      backSAR_mini.webp
+      SAR001.png
+      SAR001.webp
+      SAR001_mini.webp
+      SAR002.png
+      SAR002.webp
+      SAR002_mini.webp
+      SAR003.png
+      SAR003.webp
+      SAR003_mini.webp
+      SAR004.png
+      SAR004.webp
+      SAR004_mini.webp
+      SAR005.png
+      SAR005.webp
+      SAR005_mini.webp
+      SAR006.png
+      SAR006.webp
+      SAR006_mini.webp
+  [SER] (27)
+      backSER.png
+      backSER.webp
+      backSER_mini.webp
+      SER001.png
+      SER001.webp
+      SER001_mini.webp
+      SER002.png
+      SER002.webp
+      SER002_mini.webp
+      SER003.png
+      SER003.webp
+      SER003_mini.webp
+      SER004.png
+      SER004.webp
+      SER004_mini.webp
+      SER005.png
+      SER005.webp
+      SER005_mini.webp
+      SER006.png
+      SER006.webp
+      SER006_mini.webp
+      SER007.png
+      SER007.webp
+      SER007_mini.webp
+      SER008.png
+      SER008.webp
+      SER008_mini.webp
+  [SG] (87)
+      backSG.png
+      backSG.webp
+      backSG_mini.webp
+      SG01.png
+      SG01.webp
+      SG01_mini.webp
+      SG01N.png
+      SG01N.webp
+      SG01N_mini.webp
+      SG02.png
+      SG02.webp
+      SG02_mini.webp
+      SG02N.png
+      SG02N.webp
+      SG02N_mini.webp
+      SG03.png
+      SG03.webp
+      SG03_mini.webp
+      SG03N.png
+      SG03N.webp
+      SG03N_mini.webp
+      SG04.png
+      SG04.webp
+      SG04_mini.webp
+      SG04N.png
+      SG04N.webp
+      SG04N_mini.webp
+      SG05.png
+      SG05.webp
+      SG05_mini.webp
+      SG05N.png
+      SG05N.webp
+      SG05N_mini.webp
+      SG06.png
+      SG06.webp
+      SG06_mini.webp
+      SG06N.png
+      SG06N.webp
+      SG06N_mini.webp
+      SG07.png
+      SG07.webp
+      SG07_mini.webp
+      SG07N.png
+      SG07N.webp
+      SG07N_mini.webp
+      SG08.png
+      SG08.webp
+      SG08_mini.webp
+      SG08N.png
+      SG08N.webp
+      SG08N_mini.webp
+      SG09.png
+      SG09.webp
+      SG09_mini.webp
+      SG09N.png
+      SG09N.webp
+      SG09N_mini.webp
+      SG10.png
+      SG10.webp
+      SG10_mini.webp
+      SG10N.png
+      SG10N.webp
+      SG10N_mini.webp
+      SG11.png
+      SG11.webp
+      SG11_mini.webp
+      SG11N.png
+      SG11N.webp
+      SG11N_mini.webp
+      SG12.png
+      SG12.webp
+      SG12_mini.webp
+      SG12N.png
+      SG12N.webp
+      SG12N_mini.webp
+      SG13.png
+      SG13.webp
+      SG13_mini.webp
+      SG13N.png
+      SG13N.webp
+      SG13N_mini.webp
+      SG14.png
+      SG14.webp
+      SG14_mini.webp
+      SG14N.png
+      SG14N.webp
+      SG14N_mini.webp
+  [SR] (75)
+      backSR.png
+      backSR.webp
+      backSR_mini.webp
+      SR001.png
+      SR001.webp
+      SR001_mini.webp
+      SR002.png
+      SR002.webp
+      SR002_mini.webp
+      SR003.png
+      SR003.webp
+      SR003_mini.webp
+      SR004.png
+      SR004.webp
+      SR004_mini.webp
+      SR005.png
+      SR005.webp
+      SR005_mini.webp
+      SR006.png
+      SR006.webp
+      SR006_mini.webp
+      SR007.png
+      SR007.webp
+      SR007_mini.webp
+      SR008.png
+      SR008.webp
+      SR008_mini.webp
+      SR009.png
+      SR009.webp
+      SR009_mini.webp
+      SR010.png
+      SR010.webp
+      SR010_mini.webp
+      SR011.png
+      SR011.webp
+      SR011_mini.webp
+      SR012.png
+      SR012.webp
+      SR012_mini.webp
+      SR013.png
+      SR013.webp
+      SR013_mini.webp
+      SR014.png
+      SR014.webp
+      SR014_mini.webp
+      SR015.png
+      SR015.webp
+      SR015_mini.webp
+      SR016.png
+      SR016.webp
+      SR016_mini.webp
+      SR017.png
+      SR017.webp
+      SR017_mini.webp
+      SR018.png
+      SR018.webp
+      SR018_mini.webp
+      SR019.png
+      SR019.webp
+      SR019_mini.webp
+      SR020.png
+      SR020.webp
+      SR020_mini.webp
+      SR021.png
+      SR021.webp
+      SR021_mini.webp
+      SR022.png
+      SR022.webp
+      SR022_mini.webp
+      SR023.png
+      SR023.webp
+      SR023_mini.webp
+      SR024.png
+      SR024.webp
+      SR024_mini.webp
+  [SS] (57)
+      backSS.png
+      backSS.webp
+      backSS_mini.webp
+      SS001.png
+      SS001.webp
+      SS001_mini.webp
+      SS002.png
+      SS002.webp
+      SS002_mini.webp
+      SS003.png
+      SS003.webp
+      SS003_mini.webp
+      SS004.png
+      SS004.webp
+      SS004_mini.webp
+      SS005.png
+      SS005.webp
+      SS005_mini.webp
+      SS006.png
+      SS006.webp
+      SS006_mini.webp
+      SS007.png
+      SS007.webp
+      SS007_mini.webp
+      SS008.png
+      SS008.webp
+      SS008_mini.webp
+      SS009.png
+      SS009.webp
+      SS009_mini.webp
+      SS010.png
+      SS010.webp
+      SS010_mini.webp
+      SS011.png
+      SS011.webp
+      SS011_mini.webp
+      SS012.png
+      SS012.webp
+      SS012_mini.webp
+      SS013.png
+      SS013.webp
+      SS013_mini.webp
+      SS014.png
+      SS014.webp
+      SS014_mini.webp
+      SS015.png
+      SS015.webp
+      SS015_mini.webp
+      SS016.png
+      SS016.webp
+      SS016_mini.webp
+      SS017.png
+      SS017.webp
+      SS017_mini.webp
+      SS018.png
+      SS018.webp
+      SS018_mini.webp
+  [SSP] (39)
+      backSSP.png
+      backSSP.webp
+      backSSP_mini.webp
+      SSP001.png
+      SSP001.webp
+      SSP001_mini.webp
+      SSP002.png
+      SSP002.webp
+      SSP002_mini.webp
+      SSP003.png
+      SSP003.webp
+      SSP003_mini.webp
+      SSP004.png
+      SSP004.webp
+      SSP004_mini.webp
+      SSP005.png
+      SSP005.webp
+      SSP005_mini.webp
+      SSP006.png
+      SSP006.webp
+      SSP006_mini.webp
+      SSP007.png
+      SSP007.webp
+      SSP007_mini.webp
+      SSP008.png
+      SSP008.webp
+      SSP008_mini.webp
+      SSP009.png
+      SSP009.webp
+      SSP009_mini.webp
+      SSP010.png
+      SSP010.webp
+      SSP010_mini.webp
+      SSP011.png
+      SSP011.webp
+      SSP011_mini.webp
+      SSP012.png
+      SSP012.webp
+      SSP012_mini.webp
+  [SSR] (48)
+      backSSR.png
+      backSSR.webp
+      backSSR_mini.webp
+      SSR001.png
+      SSR001.webp
+      SSR001_mini.webp
+      SSR002.png
+      SSR002.webp
+      SSR002_mini.webp
+      SSR003.png
+      SSR003.webp
+      SSR003_mini.webp
+      SSR004.png
+      SSR004.webp
+      SSR004_mini.webp
+      SSR005.png
+      SSR005.webp
+      SSR005_mini.webp
+      SSR006.png
+      SSR006.webp
+      SSR006_mini.webp
+      SSR007.png
+      SSR007.webp
+      SSR007_mini.webp
+      SSR008.png
+      SSR008.webp
+      SSR008_mini.webp
+      SSR009.png
+      SSR009.webp
+      SSR009_mini.webp
+      SSR010.png
+      SSR010.webp
+      SSR010_mini.webp
+      SSR011.png
+      SSR011.webp
+      SSR011_mini.webp
+      SSR012.png
+      SSR012.webp
+      SSR012_mini.webp
+      SSR013.png
+      SSR013.webp
+      SSR013_mini.webp
+      SSR014.png
+      SSR014.webp
+      SSR014_mini.webp
+      SSR015.png
+      SSR015.webp
+      SSR015_mini.webp
+  [SUR] (48)
+      SUR001.png
+      SUR001.webp
+      SUR001_mini.webp
+      SUR001d.png
+      SUR001d.webp
+      SUR001d_mini.webp
+      SUR002.png
+      SUR002.webp
+      SUR002_mini.webp
+      SUR002d.png
+      SUR002d.webp
+      SUR002d_mini.webp
+      SUR003.png
+      SUR003.webp
+      SUR003_mini.webp
+      SUR003d.png
+      SUR003d.webp
+      SUR003d_mini.webp
+      SUR004.png
+      SUR004.webp
+      SUR004_mini.webp
+      SUR004d.png
+      SUR004d.webp
+      SUR004d_mini.webp
+      SUR005.png
+      SUR005.webp
+      SUR005_mini.webp
+      SUR005d.png
+      SUR005d.webp
+      SUR005d_mini.webp
+      SUR006.png
+      SUR006.webp
+      SUR006_mini.webp
+      SUR006d.png
+      SUR006d.webp
+      SUR006d_mini.webp
+      SUR007.png
+      SUR007.webp
+      SUR007_mini.webp
+      SUR007d.png
+      SUR007d.webp
+      SUR007d_mini.webp
+      SUR008.png
+      SUR008.webp
+      SUR008_mini.webp
+      SUR008d.png
+      SUR008d.webp
+      SUR008d_mini.webp
+  [TR] (27)
+      backREDTR.png
+      backREDTR.webp
+      backREDTR_mini.webp
+      TR001.png
+      TR001.webp
+      TR001_mini.webp
+      TR002.png
+      TR002.webp
+      TR002_mini.webp
+      TR003.png
+      TR003.webp
+      TR003_mini.webp
+      TR004.png
+      TR004.webp
+      TR004_mini.webp
+      TR005.png
+      TR005.webp
+      TR005_mini.webp
+      TR006.png
+      TR006.webp
+      TR006_mini.webp
+      TR007.png
+      TR007.webp
+      TR007_mini.webp
+      TR008.png
+      TR008.webp
+      TR008_mini.webp
+  [USR] (27)
+      backUSR.png
+      backUSR.webp
+      backUSR_mini.webp
+      USR01.png
+      USR01.webp
+      USR01_mini.webp
+      USR02.png
+      USR02.webp
+      USR02_mini.webp
+      USR03.png
+      USR03.webp
+      USR03_mini.webp
+      USR04.png
+      USR04.webp
+      USR04_mini.webp
+      USR05.png
+      USR05.webp
+      USR05_mini.webp
+      USR06.png
+      USR06.webp
+      USR06_mini.webp
+      USR07.png
+      USR07.webp
+      USR07_mini.webp
+      USR08.png
+      USR08.webp
+      USR08_mini.webp
+  [VR] (27)
+      backVR.png
+      backVR.webp
+      backVR_mini.webp
+      VR01.png
+      VR01.webp
+      VR01_mini.webp
+      VR02.png
+      VR02.webp
+      VR02_mini.webp
+      VR03.png
+      VR03.webp
+      VR03_mini.webp
+      VR04.png
+      VR04.webp
+      VR04_mini.webp
+      VR05.png
+      VR05.webp
+      VR05_mini.webp
+      VR06.png
+      VR06.webp
+      VR06_mini.webp
+      VR07.png
+      VR07.webp
+      VR07_mini.webp
+      VR08.png
+      VR08.webp
+      VR08_mini.webp
+  [VSR] (33)
+      backVSR.png
+      backVSR.webp
+      backVSR_mini.webp
+      VSR001.png
+      VSR001.webp
+      VSR001_mini.webp
+      VSR002.png
+      VSR002.webp
+      VSR002_mini.webp
+      VSR003.png
+      VSR003.webp
+      VSR003_mini.webp
+      VSR004.png
+      VSR004.webp
+      VSR004_mini.webp
+      VSR005.png
+      VSR005.webp
+      VSR005_mini.webp
+      VSR006.png
+      VSR006.webp
+      VSR006_mini.webp
+      VSR007.png
+      VSR007.webp
+      VSR007_mini.webp
+      VSR008.png
+      VSR008.webp
+      VSR008_mini.webp
+      VSR009.png
+      VSR009.webp
+      VSR009_mini.webp
+      VSR010.png
+      VSR010.webp
+      VSR010_mini.webp
+  [WR] (28)
+      4541f7d1-e9d7-4fbe-8d7a-9a3adf8af5bf.webp
+      WR01.png
+      WR01.webp
+      WR01_mini.webp
+      WR02.png
+      WR02.webp
+      WR02_mini.webp
+      WR03.png
+      WR03.webp
+      WR03_mini.webp
+      WR04.png
+      WR04.webp
+      WR04_mini.webp
+      WR05.png
+      WR05.webp
+      WR05_mini.webp
+      WR06.png
+      WR06.webp
+      WR06_mini.webp
+      WR07.png
+      WR07.webp
+      WR07_mini.webp
+      WR08.png
+      WR08.webp
+      WR08_mini.webp
+      WR09.png
+      WR09.webp
+      WR09_mini.webp
+  [XR] (39)
+      backXR.png
+      backXR.webp
+      backXR_mini.webp
+      XR001.png
+      XR001.webp
+      XR001_mini.webp
+      XR002.png
+      XR002.webp
+      XR002_mini.webp
+      XR003.png
+      XR003.webp
+      XR003_mini.webp
+      XR004.png
+      XR004.webp
+      XR004_mini.webp
+      XR005.png
+      XR005.webp
+      XR005_mini.webp
+      XR006.png
+      XR006.webp
+      XR006_mini.webp
+      XR007.png
+      XR007.webp
+      XR007_mini.webp
+      XR008.png
+      XR008.webp
+      XR008_mini.webp
+      XR009.png
+      XR009.webp
+      XR009_mini.webp
+      XR010.png
+      XR010.webp
+      XR010_mini.webp
+      XR011.png
+      XR011.webp
+      XR011_mini.webp
+      XR012.png
+      XR012.webp
+      XR012_mini.webp
+  [YG] (27)
+      backYG.png
+      backYG.webp
+      backYG_mini.webp
+      YG001.png
+      YG001.webp
+      YG001_mini.webp
+      YG002.png
+      YG002.webp
+      YG002_mini.webp
+      YG003.png
+      YG003.webp
+      YG003_mini.webp
+      YG004.png
+      YG004.webp
+      YG004_mini.webp
+      YG005.png
+      YG005.webp
+      YG005_mini.webp
+      YG006.png
+      YG006.webp
+      YG006_mini.webp
+      YG007.png
+      YG007.webp
+      YG007_mini.webp
+      YG008.png
+      YG008.webp
+      YG008_mini.webp
+  [YP] (24)
+      YP001.png
+      YP001.webp
+      YP001_mini.webp
+      YP002.png
+      YP002.webp
+      YP002_mini.webp
+      YP003.png
+      YP003.webp
+      YP003_mini.webp
+      YP004.png
+      YP004.webp
+      YP004_mini.webp
+      YP005.png
+      YP005.webp
+      YP005_mini.webp
+      YP006.png
+      YP006.webp
+      YP006_mini.webp
+      YP007.png
+      YP007.webp
+      YP007_mini.webp
+      YP008.png
+      YP008.webp
+      YP008_mini.webp
+  [YR] (39)
+      backYR.png
+      backYR.webp
+      backYR_mini.webp
+      YR001.png
+      YR001.webp
+      YR001_mini.webp
+      YR002.png
+      YR002.webp
+      YR002_mini.webp
+      YR003.png
+      YR003.webp
+      YR003_mini.webp
+      YR004.png
+      YR004.webp
+      YR004_mini.webp
+      YR005.png
+      YR005.webp
+      YR005_mini.webp
+      YR006.png
+      YR006.webp
+      YR006_mini.webp
+      YR007.png
+      YR007.webp
+      YR007_mini.webp
+      YR008.png
+      YR008.webp
+      YR008_mini.webp
+      YR009.png
+      YR009.webp
+      YR009_mini.webp
+      YR010.png
+      YR010.webp
+      YR010_mini.webp
+      YR011.png
+      YR011.webp
+      YR011_mini.webp
+      YR012.png
+      YR012.webp
+      YR012_mini.webp
+  [ZR] (39)
+      backZR.png
+      backZR.webp
+      backZR_mini.webp
+      ZR001.png
+      ZR001.webp
+      ZR001_mini.webp
+      ZR002.png
+      ZR002.webp
+      ZR002_mini.webp
+      ZR003.png
+      ZR003.webp
+      ZR003_mini.webp
+      ZR004.png
+      ZR004.webp
+      ZR004_mini.webp
+      ZR005.png
+      ZR005.webp
+      ZR005_mini.webp
+      ZR006.png
+      ZR006.webp
+      ZR006_mini.webp
+      ZR007.png
+      ZR007.webp
+      ZR007_mini.webp
+      ZR008.png
+      ZR008.webp
+      ZR008_mini.webp
+      ZR009.png
+      ZR009.webp
+      ZR009_mini.webp
+      ZR010.png
+      ZR010.webp
+      ZR010_mini.webp
+      ZR011.png
+      ZR011.webp
+      ZR011_mini.webp
+      ZR012.png
+      ZR012.webp
+      ZR012_mini.webp
