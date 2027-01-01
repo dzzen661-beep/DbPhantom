@@ -761,6 +761,21 @@
     </div>
 
     <!-- MODALE : CENTRE D'ÉCHANGES -->
+    <!-- Avertissement contenu adulte avant d'entrer dans le dossier SG -->
+    <div id="sg-adult-modal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4" style="z-index:150">
+        <div role="dialog" aria-modal="true" aria-labelledby="sg-adult-title" class="bg-dbz-card border-2 border-dbz-orange/70 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+            <h3 id="sg-adult-title" class="font-display text-lg text-white">Contenu adulte</h3>
+            <div class="text-sm text-gray-300 space-y-2">
+                <p><b class="text-dbz-orange">Attention, contenu réservé aux adultes.</b></p>
+                <p>Le dossier SG (Été / Sensible à l'eau) contient des cartes à caractère sexuel ou très suggestif, non destinées aux mineurs.</p>
+                <p>En entrant, tu confirmes avoir <b>18 ans ou plus</b> et accepter de voir ce type de contenu. Cette confirmation est demandée à chaque fois que tu ouvres le dossier.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="sgAdultCancel()" class="flex-1 py-2.5 rounded-xl bg-dbz-dark border border-dbz-border text-xs font-semibold text-gray-200">Non, retour</button>
+                <button type="button" onclick="sgAdultConfirm()" class="flex-1 py-2.5 rounded-xl bg-dbz-orange text-black font-bold text-xs">J'ai 18 ans ou plus</button>
+            </div>
+        </div>
+    </div>
     <div id="trade-hub-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-dbz-card border-2 border-dbz-cyan rounded-2xl max-w-3xl w-full p-6 space-y-5 shadow-2xl my-auto">
             <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -3447,7 +3462,12 @@
             if (appState.checklistActiveFolder) setChecklistFolder(null);
             else closeModal('checklist-modal');
         }
+        // Dossier SG (contenu adulte) : avertissement demandé à chaque ouverture du dossier
+        function sgAdultCancel() { closeModal('sg-adult-modal'); }
+        let sgAdultJustConfirmed = false;
+        function sgAdultConfirm() { closeModal('sg-adult-modal'); sgAdultJustConfirmed = true; setChecklistFolder('SG'); sgAdultJustConfirmed = false; }
         function setChecklistFolder(code) {
+            if (code === 'SG' && !sgAdultJustConfirmed) { openModal('sg-adult-modal'); return; }
             if (code) {
                 // Entrer dans un dossier crée une étape de retour arrière
                 if (!appState.checklistActiveFolder) { try { history.pushState({ dbzFolder: true }, ''); } catch (_) {} }
