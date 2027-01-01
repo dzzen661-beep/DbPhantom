@@ -193,6 +193,13 @@
             background: linear-gradient(180deg, rgba(var(--theme-accent-rgb), 0.42) 0%, var(--theme-card) 100%);
             border-color: #FFFFFF; color: #FFFFFF;
         }
+        /* Sur téléphone, le survol reste collé sur le dernier bouton touché : il gardait le style "survolé" (flash après Back). On le neutralise au tactile. */
+        @media (hover: none) {
+            .arcade-gold-btn:hover {
+                background: linear-gradient(180deg, rgba(var(--theme-accent-rgb), 0.28) 0%, var(--theme-surface) 100%);
+                border-color: var(--theme-gold); color: var(--theme-gold);
+            }
+        }
         .phantom-banner-box {
             background:
                 radial-gradient(circle at 22% 52%, rgba(var(--theme-accent-rgb), 0.18) 0%, transparent 42%),
@@ -447,11 +454,11 @@
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center justify-center gap-2.5">
-                        <button id="hero-cta-btn" type="button" onclick="handleSellerAction()" class="arcade-gold-btn px-6 py-3 rounded-xl font-display tracking-wider uppercase text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-95">
+                        <button id="hero-cta-btn" type="button" style="min-width:15rem" onclick="handleSellerAction()" class="arcade-gold-btn px-6 py-3 rounded-xl font-display tracking-wider uppercase text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-95">
                             <span>CRÉER MA BOUTIQUE</span><i class="fa-solid fa-bolt text-dbz-gold"></i>
                         </button>
-                        <button type="button" onclick="openChecklistModal()" title="Checklist officielle 2025 (342 cartes)" class="relative px-6 py-3 rounded-xl bg-gradient-to-b from-dbz-card to-dbz-dark border-2 border-dbz-cyan/70 text-dbz-cyan hover:border-dbz-gold hover:text-dbz-gold font-display tracking-wider uppercase text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-95 shadow-md">
-                            <i class="fa-solid fa-list-check text-dbz-gold"></i><span>CHECKLIST</span>
+                        <button type="button" onclick="openChecklistModal()" title="Checklist officielle 2025 (342 cartes)" style="min-width:15rem" class="arcade-gold-btn relative px-6 py-3 rounded-xl font-display tracking-wider uppercase text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-95">
+                            <i class="fa-solid fa-list-check"></i><span>CHECKLIST</span>
                             <span id="header-checklist-news-badge" class="hidden dbz-news-badge">NEWS</span>
                         </button>
                     </div>
